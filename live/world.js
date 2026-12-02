@@ -1020,16 +1020,18 @@ function placeholderShell(){return _phShell??=texture(156,220,(c,w,h)=>{c.scale(
   c.fillStyle='#e8b454';c.font='800 22px "Barlow Condensed",sans-serif';c.textAlign='center';c.fillText('XV',41,50);c.fillStyle='#8f9aa8';c.font='700 7px "Barlow Condensed",sans-serif';c.fillText('SIGN IN TO STOCK',41,62);
   c.fillStyle='#090c11';c.fillRect(8,99,66,7);c.fillStyle='#ddd8bf';letters(c,'DVD',58,105,7,24);c.fillStyle='#e8b454';c.fillRect(10,102,23,3);
   c.fillStyle='#0b0e14';c.fillRect(0,2,3,h-5);c.fillStyle='#8f9aa855';c.fillRect(w-4,3,3,h-7)})}
-let shellClock=0;const shellLRU=[],SHELLCAP=window.FireTV?110:360;
+let shellClock=0,shellSpent=0;const shellLRU=[],SHELLCAP=window.FireTV?110:360;
 function shellKeep(m,img){shellLRU.push([m,img]);if(shellLRU.length>SHELLCAP+60){shellLRU.sort((a,b)=>(cases.get(a[0])?.u||0)-(cases.get(b[0])?.u||0));const out=shellLRU.splice(0,shellLRU.length-SHELLCAP);for(const [mm,im] of out){const c=cases.get(mm);if(c&&c.img===im)cases.delete(mm);try{im.width=0;im.height=0}catch(e){}}}}   // oldest cases are handed back; they are repainted if you walk back to them
-function shell(m){if(window.xvShelfLive&&window.xvShelfLive()===false)return placeholderShell();const a=art(m),rr=window.xvRating?.(m),cached=cases.get(m);if(cached?.a===a&&cached.r===rr?.code){cached.u=shellClock;return cached.img}
+function shell(m){if(window.xvShelfLive&&window.xvShelfLive()===false)return placeholderShell();
+ const _c=cases.get(m);if(window.FireTV&&shellSpent>3){rev++;return _c?_c.img:fillerSleeves[phHash(String(m.title||''))%12]}   // new cases are painted a few at a time: the rest keep their old picture (or a plain sleeve) for one more frame instead of freezing the walk
+ const _t=performance.now(),a=art(m),rr=window.xvRating?.(m),cached=_c;if(cached?.a===a&&cached.r===rr?.code){cached.u=shellClock;return cached.img}
  const img=texture(156,220,(c,w,h)=>{c.scale(2,2);w/=2;h/=2;c.imageSmoothingQuality='high';grad(c,w,h,['#49515a','#151921','#090c11','#313b49']);c.fillStyle='#15171d';c.fillRect(0,2,w,h-5);c.drawImage(a,0,0,a.naturalWidth||a.width,a.naturalHeight||a.height,0,3,w,97);
   {const gl=c.createLinearGradient(0,3,w,100);gl.addColorStop(0,'rgba(255,255,255,.26)');gl.addColorStop(.35,'rgba(255,255,255,.05)');gl.addColorStop(.7,'rgba(0,0,0,0)');gl.addColorStop(1,'rgba(0,0,0,.22)');c.fillStyle=gl;c.fillRect(0,3,w,97)}c.fillStyle='#fff5ce70';c.fillRect(0,3,w,1);c.fillStyle='#090c11';c.fillRect(5,100,71,7);c.fillStyle='#ddd8bf';letters(c,'DVD',58,106,6,24);c.fillStyle='#e8b454';c.fillRect(8,102,23,3);
   c.fillStyle='#e5ac58';c.fillRect(54,78,19,9);c.fillStyle='#723b2d';c.fillRect(57,81,13,2);
   window.xvDrawRating?.(c,10,84,14,rr);
   /* case edges: dark spine band with gold stripe on the left, plastic edge catching light on the right, top lip */
   c.fillStyle='#ffffff26';c.fillRect(0,2,w,1);
- });cases.set(m,{a,img,r:rr?.code,u:shellClock});shellKeep(m,img);return img}
+ });cases.set(m,{a,img,r:rr?.code,u:shellClock});shellKeep(m,img);shellSpent+=performance.now()-_t;return img}
 // Generic sleeves that sit in the unsold slots so a half-built bay still reads
 // as a stocked video shop. Only real titles are ever interactive.
 const fillerSleeves=[];
@@ -1120,7 +1122,7 @@ const sctx=(()=>{
    r=v[0];g=v[1];b=v[2];a=k>3?v[3]:1;
   }
   r=r<0?0:r>255?255:r|0;g=g<0?0:g>255?255:g|0;b=b<0?0:b>255?255:b|0;a=a<0?0:a>1?1:a;
-  c={r,g,b,a};if(COL.size>600)COL.clear();COL.set(s,c);return c;
+  c={r,g,b,a};if(COL.size>6000)COL.clear();COL.set(s,c);return c;
  }
  let fs='#000',fsc=null,ga=1,smooth=false,gr=null,cx0=0,cy0=0,cx1=1e9,cy1=1e9,pr=null;const stack=[];
  function rowFill(y,x0,x1,r,g,b,a){   // a: 0..256
@@ -1211,7 +1213,7 @@ function perfNote(ms,gap){if(forcedScale||quality!=='auto'||params.get('output')
  perfEma=perfEma?perfEma*.6+ms*.4:ms;if(gap>0&&gap<2500)perfSlow=perfSlow?perfSlow*.6+gap*.4:gap;
  const severe=tvLite&&(perfEma>70||perfSlow>150);   // 7 fps or worse: don't wait around, jump straight down
  if(++perfN<(tvLite?(severe?2:5):40))return;const now=performance.now();if(now<perfCool)return;
- const down=tvLite?(perfEma>32||perfSlow>48):perfEma>17,up=tvLite?(perfEma<18&&perfSlow<32):perfEma<6.5,lo=tvLite?.55:.6;
+ const down=tvLite?(perfEma>15||perfSlow>24):perfEma>17,up=tvLite?(perfEma<9&&perfSlow<18.5):perfEma<6.5,lo=tvLite?.42:.6;   // TV aims for 60 fps: the picture gets a little smaller rather than the walk getting choppy
  if(down&&resScale>lo){resScale=Math.max(lo,resScale*(tvLite?(severe?.5:.82):.85))}else if(up&&resScale<(tvLite?1:1)){resScale=Math.min(1,resScale/.88)}else return;
  perfCool=now+(tvLite?(severe?350:700):3000);perfN=0;perfEma=0;perfSlow=0;needSize=true;rev++}
 const params=new URLSearchParams(location.search),isTV=!!window.FireTV||params.get('remote')==='1'||params.get('tv')==='1';
@@ -2356,7 +2358,7 @@ function paintBrowse(){
 }
 paintBrowse();window.__pb=paintBrowse;
 function draw(){
- if(!buf)return;shellClock++;
+ if(!buf)return;shellClock++;shellSpent=0;
  if(needSize){needSize=false;size()}
  const _t0=performance.now(),_gap=last&&last.ts?_t0-last.ts:0,FS=resScale<.85&&W>=96?2:1;
  try{refreshBinTop()}catch(e){}

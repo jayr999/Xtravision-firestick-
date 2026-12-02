@@ -27,7 +27,7 @@ let letter=S.read('letter',[]),trakt=S.read('trakt',[]),picks=S.read('picks',[])
 let genreIndex=S.read('genreIndexV1',{}),catalogue=[],letterShelf=[],traktShelf=[];
 let cfg={music:25,effects:55,trailerVol:55,enabled:true,tvTrailers:true,detail:'auto',street:'auto',...S.read('config',{})};
 window.xvScreen=()=>screen;
-let screen='shop', state={}, previous=null, lastFocus=null, timer, joy={x:0,y:0,id:null}, touchCamera=null, touchWalk=null, touchLook=null, acc=0,t0=0,tStat=0,area='',targetKey='',clockKey='',wxKey='',grabbing=false, caseMesh=null;
+let hudT=0, screen='shop', state={}, previous=null, lastFocus=null, timer, joy={x:0,y:0,id:null}, touchCamera=null, touchWalk=null, touchLook=null, acc=0,t0=0,tStat=0,area='',targetKey='',clockKey='',wxKey='',grabbing=false, caseMesh=null;
 let tvIndex=0, trailerPlayer=null,trailerReady=false,trailerChannel='', trailerPlay=false, wheelSeq=0,timerSpin;
 let spk=[],audio,bus,musicGain,fxGain,pan,filter,beat=0,trackIndex=Math.max(0,Math.min(musicStation.tracks.length-1,cfg.track|0)),nextNote=0;
 function audioInit(){
@@ -2027,7 +2027,7 @@ function step(dt){
 function loop(t){
  if(!t0){t0=t;tStat=t}const dt=Math.min(.05,(t-t0)/1000);t0=t;
  step(dt);
- if(screen==='shop'&&!window.xvIdle){acc=Math.min(.05,acc+dt);const gap=TV?.0155:.028;if(acc>=gap&&world.wantsFrame()){acc%=gap;world.draw();updateHUD()}}
+ if(screen==='shop'&&!window.xvIdle){acc=Math.min(.05,acc+dt);const gap=TV?.0155:.028;if(acc>=gap&&world.wantsFrame()){acc%=gap;world.draw();if(t-hudT>=90){hudT=t;updateHUD()}}}
  if(t-tStat>=750){tStat=t;if(screen==='shop'){soundRefresh();updateHUD()}}
  requestAnimationFrame(loop)
 }
