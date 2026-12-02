@@ -1201,7 +1201,8 @@ const sctx=(()=>{
 })();
 function strip(t,u,dx,top,h,wd=1){if(!t||h<=0)return;let w=t.naturalWidth||t.width,z=t.naturalHeight||t.height;ctx.drawImage(t,clamp(u*w|0,0,w-1),0,1,z,dx,top,wd,h)}
 let G=null,glFailed=false;let glPref='auto',glCrashed=false;try{if(!window.FireTV&&localStorage.getItem('xvGfx')==='soft'&&!localStorage.getItem('xvGfxUser'))localStorage.removeItem('xvGfx');   // phones/computers: an old automatic fallback to software must not stick (it made the iPhone crawl)
-glPref=localStorage.getItem('xvGfx')||(window.FireTV?'soft':'auto');if(localStorage.getItem('xvGlTry')){localStorage.removeItem('xvGlTry');if(window.FireTV){localStorage.setItem('xvGfx','soft');glPref='soft';glCrashed=true}}}catch{}let glFrames=0;const GLON=new URLSearchParams(location.search).get('gl')!=='0'&&glPref!=='soft';let glChk=0;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);window.xvGfxDefault=(window.FireTV||IOS||localStorage.getItem('xvGlSlow'))?'soft':'auto';   // iPhones spent ~250 ms per frame waiting on the GPU path (measured on a real phone), so they start on software drawing
+glPref=localStorage.getItem('xvGfx')||window.xvGfxDefault;if(localStorage.getItem('xvGlTry')){localStorage.removeItem('xvGlTry');if(window.FireTV){localStorage.setItem('xvGfx','soft');glPref='soft';glCrashed=true}}}catch{}let glFrames=0;const GLON=new URLSearchParams(location.search).get('gl')!=='0'&&glPref!=='soft';let glChk=0,glLast=0,glSlow=0;
 function failGL(){G=null;glFailed=true;needSize=true}
 function initGL(){try{if(!window.xvGL){glFailed=true;return}G=window.xvGL.create({parse:sctx.parse,watch:sctx.watch,floorPx,lanePx,ceilPx,matPx,LG,matRev:()=>matRevN,canvas:()=>cv,onLost:failGL});if(!G)glFailed=true}catch(e){console.warn('gl',e);G=null;glFailed=true}}
 let W=1,H=1,buf,pixels,quality=window.xvSafe?'lite':'auto',streetMode=window.xvSafe?'simple':'auto',exposure=1;
@@ -2561,6 +2562,7 @@ function draw(){
  }
 window.__tc=performance.now()-_t0;if(G){try{G.end();rctx.drawImage(G.canvas,0,0);
  glFrames++;
+ {const nt=performance.now();if(window.xvStill===false){if(glLast&&nt-glLast>70)glSlow++;else glSlow=Math.max(0,glSlow-1)}else glSlow=0;glLast=nt;if(glSlow>=20){console.warn('gl: too slow, using software');try{localStorage.setItem('xvGlSlow','1')}catch{}glSlow=0;failGL()}}   // moving but under ~14 fps for 20 frames: the GPU path is the bottleneck on this device, drop to software
  if(glFrames===1){try{localStorage.setItem('xvGlTry',String(Date.now()))}catch{}}   // if the app dies before frame 400, next launch uses software
  if(glFrames===400){try{localStorage.removeItem('xvGlTry')}catch{}}
  if(glFrames===1&&!window.xvGlTryClr){window.xvGlTryClr=1;const clr=()=>{try{localStorage.removeItem('xvGlTry')}catch{}};addEventListener('pagehide',clr);document.addEventListener('visibilitychange',()=>{if(document.hidden)clr()})}

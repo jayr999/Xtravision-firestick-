@@ -1407,7 +1407,7 @@ function settingsPaint(out){
  for(const [id,prop] of [['streetMode','street'],['detailMode','detail']]){const el=$(id);el.value=cfg[prop];el.onchange=()=>{cfg[prop]=el.value;S.write('config',cfg);world.setOptions(cfg.detail,cfg.street);displayNote()}}
  displayNote();
  {const sb=$('specsBtn');if(sb)sb.onclick=()=>window.xvCrash&&window.xvCrash.specs()}
- {const gm=$('gfxMode');if(gm){let v=window.FireTV?'soft':'auto';try{v=localStorage.getItem('xvGfx')||v}catch{}gm.value=v;gm.onchange=()=>{try{localStorage.setItem('xvGfx',gm.value);localStorage.setItem('xvGfxUser','1')}catch{}message('Restart the app to switch graphics.')}}}
+ {const gm=$('gfxMode');if(gm){let v=window.xvGfxDefault||(window.FireTV?'soft':'auto');try{v=localStorage.getItem('xvGfx')||v}catch{}gm.value=v;gm.onchange=()=>{try{localStorage.setItem('xvGfx',gm.value);localStorage.setItem('xvGfxUser','1')}catch{}message('Restart the app to switch graphics.')}}}
  {const om=$('outsideMode');if(om){let v='auto';try{v=localStorage.getItem('xvOutside')||'auto'}catch{}om.value=v;om.onchange=()=>world.setOutside(om.value)}}
  {const fm=$('fpsMode');if(fm){let on=false;try{on=localStorage.getItem('xvFps')==='1'}catch{}fm.value=on?'1':'0';fm.onchange=()=>{try{localStorage.setItem('xvFps',fm.value)}catch{}window.xvFpsShow&&window.xvFpsShow(fm.value==='1')}}}
  {const ab=$('apkBtn'),an=$('apkNote');if(TV&&ab&&an){let busy=false,tm=0;const say=t=>{an.hidden=false;an.textContent=t};
