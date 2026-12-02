@@ -1200,7 +1200,8 @@ const sctx=(()=>{
  api.watch=watch;api.parse=parse;return api;
 })();
 function strip(t,u,dx,top,h,wd=1){if(!t||h<=0)return;let w=t.naturalWidth||t.width,z=t.naturalHeight||t.height;ctx.drawImage(t,clamp(u*w|0,0,w-1),0,1,z,dx,top,wd,h)}
-let G=null,glFailed=false;let glPref='auto',glCrashed=false;try{glPref=localStorage.getItem('xvGfx')||(window.FireTV?'soft':'auto');if(localStorage.getItem('xvGlTry')){localStorage.removeItem('xvGlTry');localStorage.setItem('xvGfx','soft');glPref='soft';glCrashed=true}}catch{}let glFrames=0;const GLON=new URLSearchParams(location.search).get('gl')!=='0'&&glPref!=='soft';let glChk=0;
+let G=null,glFailed=false;let glPref='auto',glCrashed=false;try{if(!window.FireTV&&localStorage.getItem('xvGfx')==='soft'&&!localStorage.getItem('xvGfxUser'))localStorage.removeItem('xvGfx');   // phones/computers: an old automatic fallback to software must not stick (it made the iPhone crawl)
+glPref=localStorage.getItem('xvGfx')||(window.FireTV?'soft':'auto');if(localStorage.getItem('xvGlTry')){localStorage.removeItem('xvGlTry');if(window.FireTV){localStorage.setItem('xvGfx','soft');glPref='soft';glCrashed=true}}}catch{}let glFrames=0;const GLON=new URLSearchParams(location.search).get('gl')!=='0'&&glPref!=='soft';let glChk=0;
 function failGL(){G=null;glFailed=true;needSize=true}
 function initGL(){try{if(!window.xvGL){glFailed=true;return}G=window.xvGL.create({parse:sctx.parse,watch:sctx.watch,floorPx,lanePx,ceilPx,matPx,LG,matRev:()=>matRevN,canvas:()=>cv,onLost:failGL});if(!G)glFailed=true}catch(e){console.warn('gl',e);G=null;glFailed=true}}
 let W=1,H=1,buf,pixels,quality=window.xvSafe?'lite':'auto',streetMode=window.xvSafe?'simple':'auto',exposure=1;
@@ -2561,6 +2562,7 @@ window.__tc=performance.now()-_t0;if(G){try{G.end();rctx.drawImage(G.canvas,0,0)
  glFrames++;
  if(glFrames===1){try{localStorage.setItem('xvGlTry',String(Date.now()))}catch{}}   // if the app dies before frame 400, next launch uses software
  if(glFrames===400){try{localStorage.removeItem('xvGlTry')}catch{}}
+ if(glFrames===1&&!window.xvGlTryClr){window.xvGlTryClr=1;const clr=()=>{try{localStorage.removeItem('xvGlTry')}catch{}};addEventListener('pagehide',clr);document.addEventListener('visibilitychange',()=>{if(document.hidden)clr()})}
  if(glFrames===3){const q=document.createElement('canvas');q.width=24;q.height=14;const qc=q.getContext('2d');qc.drawImage(cv,0,0,24,14);const d=qc.getImageData(0,0,24,14).data;let m=0;for(let k=0;k<d.length;k+=4)m=Math.max(m,d[k],d[k+1],d[k+2]);if(m<4){console.warn('gl: blank frame, using software');failGL()}}
 }catch(e){console.warn('gl',e);failGL()}}else if(SOFT)rctx.putImageData(buf,0,0);window.__tu=performance.now()-_t0;window.__xvMs=(window.__xvMs||window.__tu)*.9+window.__tu*.1;
 if(facing)p.zone=facing;
