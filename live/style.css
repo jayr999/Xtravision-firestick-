@@ -814,8 +814,6 @@ nav .topGames{display:inline-flex!important}
 #top.xvBar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,#d65c43,#f0c75c 45%,#f0c75c00 100%);box-shadow:0 0 10px #f0c75c66}
 #top.xvBar .xvLogo{display:block;flex:0 0 auto;line-height:0;margin:0;padding:0;background:none;border:0;clip-path:none}
 #top.xvBar .xvLogo img{display:block;height:clamp(24px,4.2vh,40px);width:auto;max-width:42vw;filter:drop-shadow(0 2px 6px #0009)}
-#top.xvBar .xvBranch{display:flex;align-items:center;gap:8px;color:#b9b3a1;font:600 10px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
-#top.xvBar .xvBranch i{width:7px;height:7px;border-radius:50%;background:#58e07a;box-shadow:0 0 8px #58e07a;flex:none}
 #top.xvBar .xvNav{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto}
 #top.xvBar .xvNav button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:auto;min-height:0;align-self:center;margin:0;padding:7px 12px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff0d;color:#f2ead6;font:700 11px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;box-shadow:none}
 #top.xvBar .xvNav .xvBtn b{min-width:1.6em;padding:3px 5px;border-radius:999px;background:#f0c75c;color:#241a06;font-size:10px;text-align:center}
@@ -823,7 +821,7 @@ nav .topGames{display:inline-flex!important}
 #top.xvBar .xvNav .xvMenu em{width:12px;height:2px;background:currentColor;box-shadow:0 -4px 0 currentColor,0 4px 0 currentColor;border-radius:1px}
 #top.xvBar .xvNav button:hover,#top.xvBar .xvNav button:focus-visible{outline:2px solid #f0c75c;outline-offset:1px}
 #top.xvBar .xvNav .hud-kiosk,#top.xvBar .xvNav .hud-tv{display:none!important}
-@media(max-width:560px){#top.xvBar .xvBranch{display:none}#top.xvBar .xvNav{gap:4px}#top.xvBar .xvNav button{padding:7px 9px;font-size:10.5px}#top.xvBar .xvNav .xvMenu span{display:none}#top.xvBar .xvLogo img{height:24px;max-width:38vw}}
+@media(max-width:560px){#top.xvBar .xvNav{gap:4px}#top.xvBar .xvNav button{padding:7px 9px;font-size:10.5px}#top.xvBar .xvNav .xvMenu span{display:none}#top.xvBar .xvLogo img{height:24px;max-width:38vw}}
 .tv #top.xvBar .xvLogo img{height:calc(5 * var(--unit))}.tv #top.xvBar .xvNav button{font-size:calc(1.6 * var(--unit));padding:calc(1 * var(--unit)) calc(2 * var(--unit))}
 
 /* iPod by the tills */
@@ -1184,8 +1182,6 @@ input::selection,textarea::selection{background:#4a6fd0aa}
 .tv #heldBasket{width:calc(min(32vw,58vh,380px * var(--k)) * 1.5)!important;bottom:calc(-22px * var(--k))!important}
 .tv #top.xvBar{gap:calc(10px * var(--k))!important;padding-inline:calc(10px * var(--k))!important}
 .tv #top.xvBar .xvLogo img{height:calc(34px * var(--k))}
-.tv #top.xvBar .xvBranch{font-size:calc(10px * var(--k));gap:calc(8px * var(--k))}
-.tv #top.xvBar .xvBranch i{width:calc(7px * var(--k));height:calc(7px * var(--k))}
 .tv #top.xvBar .xvNav{gap:calc(6px * var(--k))}
 .tv #top.xvBar .xvNav button{font-size:calc(11px * var(--k));padding:calc(7px * var(--k)) calc(12px * var(--k))}
 .tv #top.xvBar .xvNav .xvBtn b{font-size:calc(10px * var(--k));padding:calc(3px * var(--k)) calc(5px * var(--k))}
@@ -1228,13 +1224,15 @@ input::selection,textarea::selection{background:#4a6fd0aa}
 #xvLoad.hit88 .ldGaugeSvg{filter:drop-shadow(0 0 12px #ff5a3c)}
 #xvLoad.hit88 .ldCar{filter:drop-shadow(0 0 14px #ffb347)}
 @media (orientation:portrait){#xvLoad .ldGauge{position:static;width:36vmin}#xvLoad .ldRow{width:84vw}#xvLoad{--cw:42vmin}#xvLoad .ldCar{bottom:calc(100% - 2.9vmin)}#xvLoad .ldTip{bottom:calc(66vmin + 30px)}}
-#idlePano{position:fixed;inset:0;z-index:99990;background:#0d1117;overflow:hidden;cursor:none;opacity:0;transition:opacity 1.2s}
+#idlePano{position:fixed;inset:0;z-index:99990;overflow:hidden;cursor:none;opacity:0;transition:opacity 1.2s;pointer-events:none;--lw:clamp(150px,24vmin,320px)}
 #idlePano.on{opacity:1}
-#idlePano .ipBand{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden}
-#idlePano .ipBand::before{content:"";position:absolute;left:0;top:0;height:100%;width:1000vh;background:url(art/shop-pano.jpg) repeat-x;background-size:auto 100%;will-change:transform;animation:xvPan 140s linear infinite}
-#idlePano .ipShade{position:absolute;inset:0;background:radial-gradient(ellipse at center,#0d111700 50%,#0d1117cc 100%)}
-#idlePano p{position:absolute;left:0;right:0;bottom:5vmin;margin:0;text-align:center;font:600 clamp(13px,2.2vmin,24px) "Barlow Condensed",system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#f0c75c;text-shadow:0 2px 6px #000;animation:xvBlink 3.2s ease-in-out infinite}
-@keyframes xvBlink{50%{opacity:.35}}
+body.xvIdleOn #view{filter:blur(2.5px) brightness(.8)}
+#idlePano .ipY,#idlePano .ipX{position:absolute;left:0;top:0;will-change:transform}
+#idlePano .ipY{animation:ipY 11s linear infinite alternate}
+#idlePano .ipX{animation:ipX 17s linear infinite alternate}
+#idlePano img{display:block;width:var(--lw);height:auto;filter:none;box-shadow:0 4px 18px #000a;border-radius:3px}
+@keyframes ipX{from{transform:translateX(0)}to{transform:translateX(calc(100vw - var(--lw)))}}
+@keyframes ipY{from{transform:translateY(0)}to{transform:translateY(calc(100vh - var(--lw) * .206))}}
 
 #xvLoad .ldBottom p{margin:0;font-size:.85em}
 #xvLoad.done{opacity:0;pointer-events:none}

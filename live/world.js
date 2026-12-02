@@ -2358,6 +2358,7 @@ function paintBrowse(){
  c.fillStyle='rgba(255,255,255,.04)';for(let y=0;y<h;y+=4)c.fillRect(0,y,w,1);
 }
 paintBrowse();window.__pb=paintBrowse;
+const FOG1=[],FOG2=[];for(let i=0;i<=48;i++){FOG1.push('rgba(9,14,24,'+(i/48).toFixed(3)+')');FOG2.push('rgba(13,13,19,'+(i/48).toFixed(3)+')')}   // fog shades come from a fixed table: no new colour string (and no colour parse) per column
 function draw(){
  if(!buf)return;shellClock++;shellSpent=0;
  if(needSize){needSize=false;size()}
@@ -2482,7 +2483,7 @@ function draw(){
    if(center&&tvTiles.has(c)&&d<3.8){facing=c;p.hit={kind:'trailer',code:c,aim:clamp((top+h*.40)/H,.22,.70)}}
    /* Only DVDs are targetable. Doors, snacks, posters and arcade props are scenery. */
   }
-  ctx.fillStyle=`rgba(9,14,24,${clamp(d*.050+(side?.025:.13),.03,.78)})`;if(nB>nT){ctx.fillRect(x,top,1,Math.max(0,nT-top));ctx.fillRect(x,nB,1,Math.max(0,top+h-nB))}else ctx.fillRect(x,top,1,h);
+  ctx.fillStyle=FOG1[Math.round(clamp(d*.050+(side?.025:.13),.03,.78)*48)];if(nB>nT){ctx.fillRect(x,top,1,Math.max(0,nT-top));ctx.fillRect(x,nB,1,Math.max(0,top+h-nB))}else ctx.fillRect(x,top,1,h);
   if(props)for(let j=props.length-1;j>=0;j--){
    let [ch,g,rr,sdx,pgy]=props[j];
    if(ch==='j'){   // snack shelf is only a quarter of a tile deep: slide its front face back toward the wall
@@ -2554,7 +2555,7 @@ function draw(){
     // till and a rack of sleeves further along the counter
     if(g===21&&uv>.87&&uv<.97){const th=ph*.11,ty=y0-depth-th;ctx.fillStyle='#2a2d33';ctx.fillRect(x,ty,1,th);ctx.fillStyle='#3b4048';ctx.fillRect(x,ty,1,Math.max(1,th*.2));ctx.fillStyle='#7fd3c6';ctx.fillRect(x,ty+th*.28,1,Math.max(1,th*.3))}
    }
-   ctx.fillStyle=`rgba(13,13,19,${clamp(rr*.058+(sdx?.02:.15),.08,.77)})`;ctx.fillRect(x,y0,1,Math.max(1,bottomY-y0));
+   ctx.fillStyle=FOG2[Math.round(clamp(rr*.058+(sdx?.02:.15),.08,.77)*48)];ctx.fillRect(x,y0,1,Math.max(1,bottomY-y0));
    if(center&&rr<3.6&&ch==='b'){facing=ch;p.hit={kind:'shelf',code:ch,aim:clamp((y0-ph*.02)/H,.42,.78)}}
   }
  }

@@ -1134,6 +1134,15 @@ function coin(canvas, opts) {
 /* Coin flip as two pre-rendered films (art/coin-heads.mp4, art/coin-tails.mp4): the heavy canvas scene is recorded once,
    so any device just plays a video. Corner badges stay live on a small overlay. Falls back to the live scene if a video fails. */
 const COIN_EV = {};
+// The coin film is played from picture sheets on the Fire TV. The first sheet of each possible outcome is fetched and decoded while the player is still choosing,
+// so nothing waits (and the screen never goes black) after heads or tails is picked. Only one call's worth is held (2 sheets), and it is released after use.
+let coinPre = {};
+function coinPreload(call) {
+  if (!(window.FireTV || /[?&]cs=1/.test(location.search))) return;
+  const want = {}; for (const l of [0, 1]) { const n = (call ? 'tails' : 'heads') + '-' + (l ? 'tails' : 'heads'); want[n] = 1; if (!coinPre[n]) { const im = new Image(); im.onload = () => { im.__ok = 1 }; im.onerror = () => { im.__bad = 1 }; im.src = 'art/coin-' + n + '-s01.jpg'; try { im.decode && im.decode().catch(() => {}) } catch {} coinPre[n] = im } }
+  for (const n in coinPre) if (!want[n]) { try { coinPre[n].src = '' } catch {} delete coinPre[n] }
+}
+function coinPreFree() { for (const n in coinPre) { try { coinPre[n].src = '' } catch {} } coinPre = {} }
 function coinVideo(box, opts) {
   const films = opts.films || [], call = (opts.call === 'tails' || opts.side === 'tails') ? 1 : 0;
   const landed = Math.random() < .5 ? 0 : 1, name = (call ? 'tails' : 'heads') + '-' + (landed ? 'tails' : 'heads');
@@ -1151,10 +1160,10 @@ function coinVideo(box, opts) {
     const x = ov.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); coinBadges(x, w, h, t, HOLD, landed, call, films, faces) };
   // Fire TV: play the film as a few big picture sheets instead of a video. Pictures are what every TV browser shows reliably.
   const spr = (window.FireTV || /[?&]cs=1/.test(location.search)) ? { FPS: 15, PER: 16, N: Math.ceil(END * 15 / 16) + 1, sheets: [], t0: 0, last: 0, begun: false, born: performance.now() } : null;
-  const sprLoad = i => { if (i >= spr.N || spr.sheets[i]) return; const im = new Image(); im.onload = () => { im.__ok = 1 }; im.onerror = () => { im.__bad = 1 }; im.src = 'art/coin-' + name + '-s' + String(i + 1).padStart(2, '0') + '.jpg'; spr.sheets[i] = im };
+  const sprLoad = i => { if (i >= spr.N || spr.sheets[i]) return; if (i === 0 && coinPre[name]) { spr.sheets[0] = coinPre[name]; delete coinPre[name]; return } const im = new Image(); im.onload = () => { im.__ok = 1 }; im.onerror = () => { im.__bad = 1 }; im.src = 'art/coin-' + name + '-s' + String(i + 1).padStart(2, '0') + '.jpg'; spr.sheets[i] = im };
   const sprStep = () => {
     const now = performance.now();
-    if (!spr.begun) { sprLoad(0); sprLoad(1); const s0 = spr.sheets[0]; if (s0.__bad || now - spr.born > 6000) { fallback(); return 0 } if (!s0.__ok) return 0; spr.begun = true; spr.t0 = now; spr.last = now }
+    if (!spr.begun) { sprLoad(0); sprLoad(1); const s0 = spr.sheets[0]; if (s0.__bad || now - spr.born > 6000) { fallback(); return 0 } if (!s0.__ok) { vx.fillStyle = '#0d1117'; vx.fillRect(0, 0, 960, 540); vx.fillStyle = '#f0c75c'; vx.font = '700 44px "Barlow Condensed",system-ui,sans-serif'; vx.textAlign = 'center'; vx.fillText('TOSSING THE COIN…', 480, 280); return 0 } coinPreFree(); spr.begun = true; spr.t0 = now; spr.last = now }
     const dt = now - spr.last; spr.last = now;
     let f = Math.floor((now - spr.t0) / 1000 * spr.FPS); f = Math.min(f, spr.N * spr.PER - 1);
     const si = f >> 4, ix = f & 15, im = spr.sheets[si];
@@ -2293,5 +2302,5 @@ function voteHat(canvas, opts) {
   return { stop: () => stop(canvas), skip: () => { t = Math.max(t, END - .05) } };
 }
 
-window.xvGames = { inspect, battle, coin, coinVideo, claw, rps, fish, stop, coinVideo, disc, poster, voteHat };
+window.xvGames = { coinPreload, inspect, battle, coin, coinVideo, claw, rps, fish, stop, coinVideo, disc, poster, voteHat };
 })();

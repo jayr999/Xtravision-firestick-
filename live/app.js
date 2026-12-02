@@ -39,7 +39,7 @@ function audioInit(){
    filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=4200;
    musicGain.connect(filter);spk=[];for(const [sx,sy] of world.speakers){const g=audio.createGain();g.gain.value=1/Math.sqrt(world.speakers.length)*1.5;let n=g;if(audio.createPanner){const pn=audio.createPanner();pn.panningModel='equalpower';pn.distanceModel='inverse';pn.refDistance=2.6;pn.rolloffFactor=1.15;pn.maxDistance=80;try{pn.positionX.value=sx;pn.positionY.value=1;pn.positionZ.value=sy}catch{pn.setPosition(sx,1,sy)}g.connect(pn);n=pn}filter.connect(g);n.connect(bus);spk.push(n)}
    if(!spk.length)filter.connect(bus);
-   fxGain.connect(bus);bus.connect(audio.destination);try{window.xvStreet?.audio(audio,fxGain)}catch{}setInterval(musicBeat,36)
+   fxGain.connect(bus);bus.connect(audio.destination);try{window.xvStreet?.audio(audio,fxGain)}catch{}setInterval(musicBeat,25)
   }if(audio.state==='suspended')audio.resume().catch(()=>{})
  }catch{}
 }
@@ -126,8 +126,8 @@ function trackDisplay(){const track=musicStation.tracks[trackIndex];setupStatus(
 function trackNext(){trackIndex=(trackIndex+1)%musicStation.tracks.length;beat=0;trackDisplay()}
 function musicBeat(){
  if(!audio||!cfg.enabled||document.hidden||screen==='stopped'||trailerPlay||(window.xvSpotify?.connected&&(window.xvSpotify.searching||window.xvSpotify.playing))||audio.state!=='running'){nextNote=0;return}
- if(nextNote<audio.currentTime)nextNote=audio.currentTime+.016;
- while(nextNote<audio.currentTime+.103){
+ if(nextNote<audio.currentTime)nextNote=audio.currentTime+.03;
+ while(nextNote<audio.currentTime+.55){   // schedule half a second ahead on the audio clock, so a slow or stalled picture frame can never make the music stutter or drag
   if(beat>=384)trackNext();
   const track=musicStation.tracks[trackIndex], unit=15/track.bpm;
   for(const {pitch,duration,part,v} of musicStation.notes(track,beat++)){
@@ -1056,7 +1056,7 @@ function chancePaint0(out){
  const tabs=''&&`<div class="tabs"><button data-action="chanceMode" data-choice="0" aria-pressed="${c.mode==='coin'}">Coin flip</button><button data-action="chanceMode" data-choice="1" aria-pressed="${c.mode==='rps'}">Rock paper scissors</button></div>`;
 if(c.phase==='choose'&&c.mode==='coin'){
   out.innerHTML=`${tabs}<div class="voteStage coinCall callClean"><h3 class="callHead">Call it for <b>${E(c.a.title)}</b></h3><div class="coinStage inspectStage"><canvas id="inspectCanvas" aria-label="Your hand holding a one euro coin. Tap to turn it over."></canvas></div><div class="callBtns"><button class="primary" data-action="coinSide" data-choice="0" id="turnH"><b>Heads</b><small>the harp</small></button><button class="primary" data-action="coinSide" data-choice="1" id="turnT"><b>Tails</b><small>the 1</small></button></div><p class="callNote">${E(c.b.title)} gets the other side.</p></div>`;
-  chance.pending='heads';
+  chance.pending='heads';try{Games.coinPreload?.(0)}catch{}
   if(Games?.inspect){inspectRig=Games.inspect($('inspectCanvas'),{sfx:gameSfx});$('inspectCanvas').onclick=()=>coinTurn(inspectRig.side()?0:1);for(const [id,s] of [['turnH',0],['turnT',1]]){const b=$(id);if(b){b.onfocus=b.onmouseenter=()=>coinTurn(s)}}}
   return
  }
@@ -1091,7 +1091,7 @@ if(c.phase==='choose'&&c.mode==='coin'){
  out.innerHTML=tabs
 }
 let inspectRig=null;
-function coinTurn(i){if(!chance)return;chance.pending=i?'tails':'heads';inspectRig?.turn(i);
+function coinTurn(i){if(!chance)return;chance.pending=i?'tails':'heads';try{Games.coinPreload?.(i?1:0)}catch{}inspectRig?.turn(i);
  const h=$('turnH'),t=$('turnT'),b=$('coinChoose');if(h)h.setAttribute('aria-pressed',String(!i));if(t)t.setAttribute('aria-pressed',String(!!i));if(b)b.textContent=i?'Choose tails':'Choose heads'}
 function coinChoose(){if(!chance)return;try{gameSfx('lock')}catch{}coinSide(chance.pending==='tails'?1:0)}
 function coinSide(i){if(!chance)return;chance.side=i?'tails':'heads';flipCoin()}   // picking a side starts the flip straight away: no second player to pass the remote to
@@ -1409,6 +1409,19 @@ function settingsPaint(out){
  {const gm=$('gfxMode');if(gm){let v=window.FireTV?'soft':'auto';try{v=localStorage.getItem('xvGfx')||v}catch{}gm.value=v;gm.onchange=()=>{try{localStorage.setItem('xvGfx',gm.value);localStorage.setItem('xvGfxUser','1')}catch{}message('Restart the app to switch graphics.')}}}
  {const om=$('outsideMode');if(om){let v='auto';try{v=localStorage.getItem('xvOutside')||'auto'}catch{}om.value=v;om.onchange=()=>world.setOutside(om.value)}}
  {const fm=$('fpsMode');if(fm){let on=false;try{on=localStorage.getItem('xvFps')==='1'}catch{}fm.value=on?'1':'0';fm.onchange=()=>{try{localStorage.setItem('xvFps',fm.value)}catch{}window.xvFpsShow&&window.xvFpsShow(fm.value==='1')}}}
+ {const ab=$('apkBtn'),an=$('apkNote');if(TV&&ab&&an){let busy=false,tm=0;const say=t=>{an.hidden=false;an.textContent=t};
+  const poll=()=>{clearTimeout(tm);const st=String(native('apkstate')||'idle');
+   if(st==='checking'){say('Looking for the newest release on GitHub…');ab.disabled=true}
+   else if(st==='none'){say('You already have the newest version.');ab.disabled=false;ab.textContent='Check again';busy=false;return}
+   else if(st==='available'){say('A newer version is on GitHub. Press Install now to download it. The app closes, updates, then opens again.');ab.disabled=false;ab.textContent='Install now';busy=false;return}
+   else if(st.startsWith('downloading')){say('Downloading the update… '+st.split(':')[1]+'%');ab.disabled=true}
+   else if(st==='installing'){say('Confirm “Install” on the system screen. The app reopens when it has finished.');ab.disabled=false}
+   else if(st==='needperm'){say('Allow “Install unknown apps” for Xtravision on the screen that just opened, come back, then press the button again.');ab.disabled=false;ab.textContent='Install now';busy=false;return}
+   else if(st==='done'){say('Updated. Reopening…');return}
+   else if(st.startsWith('error')){say(st.slice(6)||'Something went wrong. Try again.');ab.disabled=false;ab.textContent='Try again';busy=false;return}
+   else {ab.disabled=false;return}
+   tm=setTimeout(poll,600)};
+  ab.hidden=false;ab.onclick=()=>{if(busy)return;busy=true;if(ab.textContent==='Install now'){native('apkinstall')}else{native('apkcheck')}poll()}}}
  {const lb=$('liveBtn'),lr=$('liveResetBtn'),ln=$('liveNote');if(TV&&lb&&ln){const info=()=>{const r=native('liveinfo');const v=parseInt(String(r).split('|')[0],10)||0;ln.hidden=false;ln.textContent=v?`Live update ${v} is running. Press Check for updates to fetch newer changes.`:'Running the version built into the app.';lr.hidden=!v;return r};lb.hidden=false;info();lb.onclick=()=>{native('liveupdate');message('Checking for updates… the shop reloads by itself if there is something new.')};lr.onclick=()=>{native('livereset');message('Back to the built-in version. Reloading…');setTimeout(()=>location.reload(),600)}}}
 {const sm=$('safeMode');if(sm){try{sm.value=localStorage.getItem('xvSafe')==='1'?'1':'0'}catch{}sm.onchange=()=>{try{localStorage.setItem('xvSafe',sm.value);localStorage.setItem('xvStrikes','0');if(sm.value==='1')localStorage.setItem('xvSafeWhy','You turned it on.');else localStorage.removeItem('xvSafeWhy')}catch{}message('Restart the app to apply this.')}}}
  {const fl=$('fpsLock');if(fl){try{fl.value=localStorage.getItem('xvLock')||'auto'}catch{}fl.onchange=()=>{try{localStorage.setItem('xvLock',fl.value)}catch{}try{world.retarget&&world.retarget()}catch{}message(fl.value==='60'?'Aiming for 60 frames a second. The picture gets smaller if the stick cannot keep up.':fl.value==='30'?'Locked at 30 frames a second: steadier on a Fire Stick.':'Automatic: 30 on a Fire TV.')}}}
@@ -1838,6 +1851,7 @@ function warmBay(code){
  for(const m of list.slice(0,18))window.xvPreload&&window.xvPreload(validImage(m.poster),validImage(m.localPoster),validImage(m.bg))
 }
 function updateHUD(force=false){
+ {const n=(typeof picks!=='undefined'&&picks)?picks.length:0;if(window.__pn>0&&n===0&&carry){carry=null;showCarry()}window.__pn=n}   // emptying the basket drops the 'carrying … to the big TV' tag
  const zone=world.sd[p.zone], hit=p.hit, tgt=hit?.m?.title||({shelf:world.sd[hit?.code]?.[0],trailer:'Trailer TV',browse:'Reviews & lists screen',centreTV:carry?`Play ${carry.title}`:'Big screen TV',terminal:'Windows 97 PC',ipod:'iPod music player',snacks:'Popcorn & snacks',door:world.door()?'Close front door':'Open front door',claw:'Xtra-Grab claw machine',deal:world.sd[hit?.code]?.[0]}[hit?.kind]||''), target=hit?hit.kind+tgt:'';
  if(force||area!==p.zone){area=p.zone;$('area').textContent=zone[0];$('areaLine').textContent=zone[1];if(Shelving.bays[p.zone]||p.zone==='b')warmBay(p.zone)}
  $('reticle').style.top=`${(hit?.aim||.5)*100}%`;
@@ -2089,13 +2103,13 @@ syncBasketBadge();world.draw();updateHUD(true);
  // never sit on the loading screen: whatever is still running, open the shop after this long
  setTimeout(()=>{if(fin)return;say('Opening the shop…');clearInterval(mt);setProg(1);finishOnce()},wantAll?36000:14000)}
 
-// after 5 minutes without any input the shop's panorama drifts across the screen; any button wakes it
+// after 30 seconds without any input the picture softens and the Xtra-vision logo bounces round the screen like an old DVD player; any button wakes it
 {const ip=document.getElementById('idlePano');let last=performance.now(),idle=false;
- const wake=e=>{last=performance.now();if(!idle)return;idle=false;window.xvIdle=false;if(e&&e.type!=='pointermove'&&e.type!=='mousemove'){e.preventDefault?.();e.stopImmediatePropagation?.()}ip.classList.remove('on');setTimeout(()=>{if(!idle)ip.hidden=true},1250);world.draw?.()};
+ const wake=e=>{last=performance.now();if(!idle)return;idle=false;window.xvIdle=false;if(e&&e.type!=='pointermove'&&e.type!=='mousemove'){e.preventDefault?.();e.stopImmediatePropagation?.()}ip.classList.remove('on');document.body.classList.remove('xvIdleOn');setTimeout(()=>{if(!idle)ip.hidden=true},1250);world.draw?.()};
  for(const ev of ['keydown','pointerdown','touchstart','wheel','mousedown','pointermove'])addEventListener(ev,wake,true);
- const GAP=(Number(new URLSearchParams(location.search).get('idle'))||300)*1000;
+ const GAP=(Number(new URLSearchParams(location.search).get('idle'))||30)*1000;
  setInterval(()=>{try{for(const g of (navigator.getGamepads?.()||[]))if(g&&(g.buttons.some(b=>b.pressed)||g.axes.some(a=>Math.abs(a)>.5))){wake();return}}catch{}
-  if(ip&&!idle&&screen==='shop'&&overlay.hidden&&!document.hidden&&performance.now()-last>GAP){idle=true;window.xvIdle=true;ip.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>ip.classList.add('on')))}},2000)}
+  if(ip&&!idle&&screen==='shop'&&overlay.hidden&&!document.hidden&&performance.now()-last>GAP){idle=true;window.xvIdle=true;ip.hidden=false;document.body.classList.add('xvIdleOn');requestAnimationFrame(()=>requestAnimationFrame(()=>ip.classList.add('on')))}},2000)}
 // remote / keyboard control for the menu on a case you are holding
 document.addEventListener('keydown',e=>{
  if(!held||screen!=='shop'||!overlay.hidden)return;

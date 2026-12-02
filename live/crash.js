@@ -18,7 +18,11 @@
     let strikes = Number(get('xvStrikes') || 0);
     if (unclean) strikes++; else if (prev) strikes = 0;
     set('xvStrikes', String(strikes));
-    if (!safe && unclean && (prev.phase === 'loading' || strikes >= 2)) {
+    // Phones and computers close pages without any warning (swipe away, tap X), so a missing 'clean exit' means nothing there: automatic safe mode is for the Fire TV only.
+    const tv = !!window.FireTV || /AFT[A-Z0-9]+|Fire ?TV/i.test(navigator.userAgent || '') || /[?&](tv|remote)=1/.test(location.search);
+    if (!tv && safe && get('xvSafe') === '1' && !/^You (turned it on|asked for it)/.test(why)) { safe = false; set('xvSafe', '0'); set('xvStrikes', '0'); why = ''; set('xvSafeWhy', '') }
+    if (!tv) { strikes = 0; set('xvStrikes', '0') }
+    if (tv && !safe && unclean && (prev.phase === 'loading' || strikes >= 2)) {
       safe = autoSafe = true; why = prev.phase === 'loading' ? 'The app closed while the shop was loading.' : 'The app closed unexpectedly twice in a row.';
       set('xvSafe', '1'); set('xvSafeWhy', why);
     }
