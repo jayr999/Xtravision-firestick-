@@ -943,7 +943,40 @@ function image(m,wide){
  }return null
 }
 const fallback=new Map();
-function art(m){const im=image(m);if(im)return im;if(!fallback.has(m.title)){fallback.set(m.title,texture(88,132,(c,w,h)=>{grad(c,w,h,['#77362c','#293546','#191a22']);c.fillStyle='#e9cc79';c.fillRect(0,0,w,7);c.font='bold 15px sans-serif';c.textAlign='center';m.title.split(' ').slice(0,6).forEach((v,i)=>c.fillText(v,44,36+i*14,80))}));if(fallback.size>(window.FireTV?90:260)){const k=fallback.keys().next().value,o=fallback.get(k);fallback.delete(k);try{o.width=0;o.height=0}catch(e){}}}return fallback.get(m.title)}
+// Stand-in box art, drawn from the film's own title, year and genre so every case on the shelf looks like its own film while the real cover loads (or if there is none).
+const PH_PAL=[['#6b1d1d','#2a1020','#0d0a12','#f0c75c'],['#16405a','#102235','#070d16','#7fe0ff'],['#5a3a12','#2b1c10','#0e0a07','#ffd27a'],['#2d1b4e','#161033','#08061a','#d9a3ff'],['#1e4a36','#102a22','#06120e','#9cf0a8'],['#5a1f3c','#2b1030','#0d0714','#ff9fc4'],['#3b3f47','#1d2128','#0a0c10','#e9cc79'],['#7a3b10','#331a0c','#100805','#ffb04a']];
+const PH_GENRE=[[/horror|thriller|mystery/i,0],[/sci|fantasy|space/i,3],[/animation|family|kids|adventure/i,4],[/comedy|music/i,7],[/romance|drama/i,5],[/crime|war|western|history/i,2],[/action/i,1],[/documentary|biograph/i,6]];
+function phHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function phArtDraw(c,m){   // drawn on an 88 x 132 sheet
+ const title=String(m.title||'Untitled'),gen=(Array.isArray(m.genre)?m.genre.join(' '):String(m.genre||'')),seed=phHash(title+(m.year||''));
+ let r=seed;const rnd=()=>{r=(r+0x6D2B79F5)|0;let t=Math.imul(r^r>>>15,1|r);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ let pi=seed%PH_PAL.length;for(const [re,i] of PH_GENRE)if(re.test(gen)){pi=i;break}
+ const [c0,c1,c2,ac]=PH_PAL[pi],W=88,H=132;
+ let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,c0);g.addColorStop(.55,c1);g.addColorStop(1,c2);c.fillStyle=g;c.fillRect(0,0,W,H);
+ const motif=(seed>>>5)%6;c.save();c.beginPath();c.rect(0,9,W,72);c.clip();
+ if(motif===0){c.translate(44,62);for(let i=0;i<16;i++){c.rotate(Math.PI/8);c.fillStyle=i%2?'rgba(255,255,255,.10)':'rgba(255,255,255,.03)';c.beginPath();c.moveTo(0,0);c.lineTo(90,-10);c.lineTo(90,10);c.fill()}c.fillStyle=ac;c.globalAlpha=.9;c.beginPath();c.arc(0,0,9,0,7);c.fill()}
+ else if(motif===1){c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(20+rnd()*48,24,8,0,7);c.fill();let x=-2;while(x<W){const bw=7+rnd()*9|0,bh=16+rnd()*40|0;c.fillStyle='rgba(6,8,14,.92)';c.fillRect(x,81-bh,bw,bh);c.fillStyle=ac;c.globalAlpha=.7;for(let wy=81-bh+3;wy<78;wy+=5)for(let wx=x+2;wx<x+bw-2;wx+=3)if(rnd()>.55)c.fillRect(wx,wy,1,2);c.globalAlpha=1;x+=bw+1}}
+ else if(motif===2){c.fillStyle=ac;c.globalAlpha=.85;c.beginPath();c.arc(30+rnd()*30,34,10,0,7);c.fill();c.globalAlpha=1;for(let L=0;L<3;L++){c.fillStyle=`rgba(${8+L*10},${10+L*8},${20+L*12},${.55+L*.2})`;c.beginPath();c.moveTo(0,81);let x=0;while(x<W){c.lineTo(x,50+L*9-rnd()*22);x+=10+rnd()*12}c.lineTo(W,81);c.fill()}}
+ else if(motif===3){c.translate(44,46);c.strokeStyle=ac;c.globalAlpha=.8;c.lineWidth=3;c.beginPath();c.arc(0,0,27,0,7);c.stroke();c.fillStyle='rgba(0,0,0,.5)';for(let i=0;i<5;i++){c.beginPath();c.arc(Math.cos(i*1.2566)*15,Math.sin(i*1.2566)*15,5,0,7);c.fill()}c.fillStyle=ac;c.beginPath();c.arc(0,0,4,0,7);c.fill();c.globalAlpha=.5;c.fillStyle='#000';c.fillRect(-44,-40,88,5);c.fillRect(-44,35,88,5)}
+ else if(motif===4){c.fillStyle='rgba(255,255,255,.07)';for(let i=-4;i<12;i++){c.save();c.translate(i*14,0);c.transform(1,0,-.6,1,0,0);c.fillRect(0,0,6,90);c.restore()}c.fillStyle=ac;c.globalAlpha=.8;c.beginPath();c.arc(44,48,22,0,7);c.fill();c.fillStyle=c1;c.globalAlpha=.85;c.beginPath();c.arc(52,43,19,0,7);c.fill()}
+ else{c.fillStyle='#fff';for(let i=0;i<46;i++){c.globalAlpha=.2+rnd()*.7;c.fillRect(rnd()*W,10+rnd()*70,1,1)}c.globalAlpha=1;c.fillStyle=ac;c.beginPath();c.arc(48,44,13,0,7);c.fill();c.strokeStyle=ac;c.lineWidth=1.5;c.beginPath();c.ellipse(48,44,24,6,-.35,0,7);c.stroke()}
+ c.restore();c.globalAlpha=1;
+ g=c.createLinearGradient(0,66,0,84);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.74)');c.fillStyle=g;c.fillRect(0,66,W,18);
+ c.fillStyle='rgba(0,0,0,.74)';c.fillRect(0,84,W,48);
+ c.fillStyle=ac;c.fillRect(0,0,W,8);c.fillStyle='rgba(0,0,0,.75)';c.font='bold 5px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('★ XTRA-VISION VIDEO CLUB ★',44,4.3);
+ // title: as large as fits on up to three lines
+ const words=title.toUpperCase().split(/\s+/).filter(Boolean);let size=14,lines=[];
+ for(;size>=7;size-=1){c.font=`bold ${size}px "Barlow Condensed",Impact,sans-serif`;lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(c.measureText(t).width<=78||!cur)cur=t;else{lines.push(cur);cur=w}}lines.push(cur);if(lines.length<=3&&lines.length*size*1.02<=31&&lines.every(l=>c.measureText(l).width<=80))break}
+ lines=lines.slice(0,3);const lh=size*1.02,y0=85+(33-lines.length*lh)/2+lh/2;c.textBaseline='middle';c.lineJoin='round';
+ lines.forEach((l,i)=>{c.lineWidth=2.4;c.strokeStyle='rgba(0,0,0,.9)';c.strokeText(l,44,y0+i*lh,80);c.fillStyle='#fff6df';c.fillText(l,44,y0+i*lh,80)});
+ c.font='bold 5.6px sans-serif';c.fillStyle=ac;c.textBaseline='alphabetic';c.textAlign='left';const sub=[m.year,(Array.isArray(m.genre)?m.genre[0]:m.genre)].filter(Boolean).join(' · ').toUpperCase().replace(/^(\d+ · \S+).*/,'$1');if(sub)c.fillText(sub.slice(0,18),7,125,52);c.textAlign='center';
+ // billing block + barcode
+ c.fillStyle='rgba(255,255,255,.22)';c.fillRect(7,127.2,44,1.2);c.fillRect(13,129.4,32,1);
+ c.fillStyle='#f4f1e6';c.fillRect(62,122,20,8);c.fillStyle='#111';let bx=63.5;while(bx<80.5){const bw=rnd()>.6?1.4:.7;c.fillRect(bx,123,bw,6);bx+=bw+.7}
+ c.strokeStyle=ac;c.globalAlpha=.55;c.lineWidth=1;c.strokeRect(1.5,1.5,W-3,H-3);c.globalAlpha=1
+}
+function art(m){const im=image(m);if(im)return im;if(!fallback.has(m.title)){const K=window.FireTV?1:1.5;fallback.set(m.title,texture(Math.round(88*K),Math.round(132*K),(c)=>{c.scale(K,K);phArtDraw(c,m)}));if(fallback.size>(window.FireTV?90:260)){const k=fallback.keys().next().value,o=fallback.get(k);fallback.delete(k);try{o.width=0;o.height=0}catch(e){}}}return fallback.get(m.title)}
+window.xvPlaceholderArt=m=>art({...m,title:m.title||'x'});
 
 // Printed one-sheet posters: the artwork, then the shop's own print furniture —
 // frame, tagline ribbon, starburst price flash and a late-night sticker.
