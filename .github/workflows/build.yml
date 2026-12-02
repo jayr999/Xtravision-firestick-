@@ -4,6 +4,7 @@ on:
   push:
     paths-ignore:
       - 'live/**'
+      - 'blueprint/**'
   workflow_dispatch:
 
 permissions:
