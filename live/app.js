@@ -2041,10 +2041,10 @@ const clamp=(v)=>Math.max(-1,Math.min(1,v)), k=x=>keyMap.has(x)?1:0;
 function step(dt){
  world.clock(dt);heldBasket.style.visibility=screen==='shop'?'visible':'hidden';
  if(screen!=='shop'||grabbing){pollPad(true);setWalking(false);return}
- const gp=pollPad();let fw=clamp(k('ArrowUp')+k('w')-k('ArrowDown')-k('s')+joy.y+gp.y),tu=clamp(k('ArrowRight')-k('ArrowLeft')+joy.x+gp.turn),sd2=clamp(k('d')-k('a')+gp.x);if((fw||tu||sd2)&&screen==='shop'&&(!audio||audio.state!=='running'))window.xvUnlock?.();{const lk=screen==='shop'&&p.hit?.kind==='shelf'&&p.hit.code!=='b'&&p.hit.m&&(p.hit.d??9)<1.35;if(lk){sd2=0;const ay=p.aimY??.5;if(fw>0)p.aimY=Math.max(.2,ay-fw*dt*.55);else if(fw<0&&ay<.8){p.aimY=Math.min(.8,ay-fw*dt*.55);fw=0}   /* locked at a shelf: up/down picks the DVD row; keep pressing down past the bottom row to step away */ if(fw>0)fw=0}else if(remote&&screen==='shop'&&p.aimY!=null&&Math.abs((p.aimY??.5)-.5)>.01&&!(p.hit?.kind==='shelf'))p.aimY=.5}world.update(dt,fw,tu,sd2);setWalking(Math.abs(fw)+Math.abs(sd2)>.08)
+ const gp=pollPad();let fw=clamp(k('ArrowUp')+k('w')-k('ArrowDown')-k('s')+joy.y+gp.y),tu=clamp(k('ArrowRight')-k('ArrowLeft')+joy.x+gp.turn),sd2=clamp(k('d')-k('a')+gp.x);if(fw||tu||sd2)window.xvMoveT=performance.now();if((fw||tu||sd2)&&screen==='shop'&&(!audio||audio.state!=='running'))window.xvUnlock?.();{const lk=screen==='shop'&&p.hit?.kind==='shelf'&&p.hit.code!=='b'&&p.hit.m&&(p.hit.d??9)<1.35;if(lk){sd2=0;const ay=p.aimY??.5;if(fw>0)p.aimY=Math.max(.2,ay-fw*dt*.55);else if(fw<0&&ay<.8){p.aimY=Math.min(.8,ay-fw*dt*.55);fw=0}   /* locked at a shelf: up/down picks the DVD row; keep pressing down past the bottom row to step away */ if(fw>0)fw=0}else if(remote&&screen==='shop'&&p.aimY!=null&&Math.abs((p.aimY??.5)-.5)>.01&&!(p.hit?.kind==='shelf'))p.aimY=.5}world.update(dt,fw,tu,sd2);setWalking(Math.abs(fw)+Math.abs(sd2)>.08)
 }
 function loop(t){
- if(!t0){t0=t;tStat=t}const dt=Math.min(.05,(t-t0)/1000);t0=t;
+ if(!t0){t0=t;tStat=t}const dt=Math.min(.05,(t-t0)/1000);t0=t;window.xvStill=t-(window.xvMoveT||0)>350;   // standing still: new box art may be painted three times faster, nothing is moving to stutter
  step(dt);
  if(screen==='shop'&&!window.xvIdle){acc=Math.min(.05,acc+dt);const lk=window.xvLockFps(),gap=lk===30?.0325:lk===60?.0155:(TV?.0155:.028);if(acc>=gap&&world.wantsFrame()){acc%=gap;world.draw();if(t-hudT>=90){hudT=t;updateHUD()}}}
  if(t-tStat>=750){tStat=t;if(screen==='shop'){soundRefresh();updateHUD()}}
