@@ -27,6 +27,8 @@ let letter=S.read('letter',[]),trakt=S.read('trakt',[]),picks=S.read('picks',[])
 let genreIndex=S.read('genreIndexV1',{}),catalogue=[],letterShelf=[],traktShelf=[];
 let cfg={music:25,effects:55,trailerVol:55,enabled:true,tvTrailers:true,detail:'auto',street:'auto',...S.read('config',{})};
 window.xvScreen=()=>screen;
+try{if(window.xvSafe){const b=document.getElementById('safeBadge');if(b)b.hidden=false}}catch{}
+window.xvLockFps=()=>{if(window.xvSafe)return 30;let v='auto';try{v=localStorage.getItem('xvLock')||'auto'}catch{}return v==='60'?60:v==='30'?30:(TV?30:0)};   // frame lock: the Fire TV holds a steady 30 unless you pick 60
 let hudT=0, screen='shop', state={}, previous=null, lastFocus=null, timer, joy={x:0,y:0,id:null}, touchCamera=null, touchWalk=null, touchLook=null, acc=0,t0=0,tStat=0,area='',targetKey='',clockKey='',wxKey='',grabbing=false, caseMesh=null;
 let tvIndex=0, trailerPlayer=null,trailerReady=false,trailerChannel='', trailerPlay=false, wheelSeq=0,timerSpin;
 let spk=[],audio,bus,musicGain,fxGain,pan,filter,beat=0,trackIndex=Math.max(0,Math.min(musicStation.tracks.length-1,cfg.track|0)),nextNote=0;
@@ -1313,17 +1315,17 @@ var fishRig=null,fishCatch=null;
 function fishPaint(out){
  let films=bayItems('b').filter(m=>m&&m.title);if(!films.length)films=catalogue.filter(m=>m&&m.title).slice(0,24);
  fishCatch=null;
- out.innerHTML=`<div class="fishLayout"><div class="fishStage"><canvas id="fishCanvas" aria-label="First person view of a fishing rod over the bargain bin full of DVD cases. Hold Select to cast and reel."></canvas><div class="fishCatch" id="fishCatch" hidden></div></div><p class="subline" id="fishNote" role="status">Press and hold REEL to cast into the bin.</p><div class="actions" id="fishActions"><button class="primary fishReel" id="fishReel" type="button">Hold to cast / reel</button></div></div>`;
- fishRig=Games.fish($('fishCanvas'),{sfx:gameSfx,films,onEvent:fishEvent});
- [60,250].forEach(d=>setTimeout(()=>{if(screen==='fish'&&!fishCatch)$('fishReel')?.focus({preventScroll:true})},d));
+ out.innerHTML=`<div class="fishLayout"><div class="fishStage"><canvas id="fishCanvas" aria-label="First person view of a fishing rod over the bargain bin full of DVD cases. Hold Select to cast and reel."></canvas><div class="fishCatch" id="fishCatch" hidden></div></div><p class="subline" id="fishNote" role="status">${remote?'Press SELECT to cast. Press it again at the bite, then tap SELECT to keep the green bar on the disc.':'Press and hold REEL to cast into the bin.'}</p><div class="actions" id="fishActions"><button class="primary fishReel" id="fishReel" type="button"${remote?' hidden':''}>Hold to cast / reel</button></div></div>`;
+ fishRig=Games.fish($('fishCanvas'),{sfx:gameSfx,films,onEvent:fishEvent,easy:remote});
+ [60,250].forEach(d=>setTimeout(()=>{if(screen==='fish'&&!fishCatch){if(remote){const st=document.querySelector('.fishStage');if(st){st.tabIndex=-1;st.focus({preventScroll:true})}}else $('fishReel')?.focus({preventScroll:true})}},d));
  $('fishCanvas').closest('.fishLayout').addEventListener('contextmenu',e=>e.preventDefault());
  const rb=$('fishReel');const dn=e=>{e.preventDefault();fishRig?.hold(true)},up=()=>fishRig?.hold(false);
  rb.addEventListener('pointerdown',dn);rb.addEventListener('pointerup',up);rb.addEventListener('pointerleave',up);rb.addEventListener('pointercancel',up);
 }
 function fishEvent(type,m){
  const note=$('fishNote');if(!note)return;
- const say={idle:'Press and hold REEL to cast into the bin.',cast:'Casting…',wait:'Waiting for a bite… keep still.',bite:'BITE! Press now!',reel:'Hold to lift the green bar. Keep it on the disc.',caught:'Got one!',away:'It slipped off the hook.',lost:'It got away…',early:'Too soon. Reeled in.'};
- if(type==='phase'){if(say[m])note.textContent=say[m];if(m==='idle'){const r=$('fishReel');if(r)r.hidden=false}return}
+ const say={idle:remote?'Press SELECT to cast into the bin.':'Press and hold REEL to cast into the bin.',cast:'Casting…',wait:'Waiting for a bite… keep still.',bite:remote?'BITE! Press SELECT!':'BITE! Press now!',reel:remote?'Tap SELECT to lift the green bar. Keep it on the disc.':'Hold to lift the green bar. Keep it on the disc.',caught:'Got one!',away:'It slipped off the hook.',lost:'It got away…',early:'Too soon. Reeled in.'};
+ if(type==='phase'){if(say[m])note.textContent=say[m];if(m==='idle'){const r=$('fishReel');if(r&&!remote)r.hidden=false}return}
  if(type==='away'||type==='lost'||type==='early'){note.textContent=say[type];return}
  if(type==='caught'){
   fishCatch=m;const box=$('fishCatch');if(!box)return;
@@ -1333,7 +1335,7 @@ function fishEvent(type,m){
   if(remote||matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('fishKeep')?.focus(),50);else $('fishKeep')?.focus()
  }
 }
-function fishDone(){const box=$('fishCatch');if(box){box.hidden=true;box.innerHTML=''}fishCatch=null;fishRig?.again();const r=$('fishReel');if(r)r.hidden=false}
+function fishDone(){const box=$('fishCatch');if(box){box.hidden=true;box.innerHTML=''}fishCatch=null;fishRig?.again();const r=$('fishReel');if(r&&!remote)r.hidden=false}
 function fishKeep(){const m=fishCatch;if(!m)return;if(!picks.some(x=>sameMovie(x,m))){picks.push(m);S.write('picks',picks);syncBasketBadge()}
  try{gameSfx('prize')}catch{}message(`${m.title} added to your basket.`);fishDone()}
 function fishThrow(){const m=fishCatch;if(!m)return;try{gameSfx('splash')}catch{}message(`${m.title} thrown back.`);fishDone()}
@@ -1408,7 +1410,9 @@ function settingsPaint(out){
  {const om=$('outsideMode');if(om){let v='auto';try{v=localStorage.getItem('xvOutside')||'auto'}catch{}om.value=v;om.onchange=()=>world.setOutside(om.value)}}
  {const fm=$('fpsMode');if(fm){let on=false;try{on=localStorage.getItem('xvFps')==='1'}catch{}fm.value=on?'1':'0';fm.onchange=()=>{try{localStorage.setItem('xvFps',fm.value)}catch{}window.xvFpsShow&&window.xvFpsShow(fm.value==='1')}}}
  {const lb=$('liveBtn'),lr=$('liveResetBtn'),ln=$('liveNote');if(TV&&lb&&ln){const info=()=>{const r=native('liveinfo');const v=parseInt(String(r).split('|')[0],10)||0;ln.hidden=false;ln.textContent=v?`Live update ${v} is running. Press Check for updates to fetch newer changes.`:'Running the version built into the app.';lr.hidden=!v;return r};lb.hidden=false;info();lb.onclick=()=>{native('liveupdate');message('Checking for updates… the shop reloads by itself if there is something new.')};lr.onclick=()=>{native('livereset');message('Back to the built-in version. Reloading…');setTimeout(()=>location.reload(),600)}}}
-{const am=$('artMode');if(am){try{am.value=localStorage.getItem('xvNoArt')==='1'?'1':'0'}catch{}am.onchange=()=>{try{localStorage.setItem('xvNoArt',am.value);localStorage.setItem('xvNoArtAuto','0')}catch{}message('Restart the app to apply this.')}}}
+{const sm=$('safeMode');if(sm){try{sm.value=localStorage.getItem('xvSafe')==='1'?'1':'0'}catch{}sm.onchange=()=>{try{localStorage.setItem('xvSafe',sm.value);localStorage.setItem('xvStrikes','0');if(sm.value==='1')localStorage.setItem('xvSafeWhy','You turned it on.');else localStorage.removeItem('xvSafeWhy')}catch{}message('Restart the app to apply this.')}}}
+ {const fl=$('fpsLock');if(fl){try{fl.value=localStorage.getItem('xvLock')||'auto'}catch{}fl.onchange=()=>{try{localStorage.setItem('xvLock',fl.value)}catch{}try{world.retarget&&world.retarget()}catch{}message(fl.value==='60'?'Aiming for 60 frames a second. The picture gets smaller if the stick cannot keep up.':fl.value==='30'?'Locked at 30 frames a second: steadier on a Fire Stick.':'Automatic: 30 on a Fire TV.')}}}
+ {const am=$('artMode');if(am){try{am.value=localStorage.getItem('xvNoArt')==='1'?'1':'0'}catch{}am.onchange=()=>{try{localStorage.setItem('xvNoArt',am.value);localStorage.setItem('xvNoArtAuto','0')}catch{}message('Restart the app to apply this.')}}}
  {const pm=$('preloadMode');if(pm){try{pm.value=localStorage.getItem('xvPreload')==='1'?'1':'0'}catch{}pm.onchange=()=>{try{localStorage.setItem('xvPreload',pm.value)}catch{}}}}
  const wx=window.xvStreet;
  const wxStatus=()=>{const el=$('wxStatus');if(!el)return;const st=wx?.state||{};el.textContent=st.updated?`${st.text}, ${Math.round(st.temp)}°C · feels ${Math.round(st.feels)}° · ${st.cloud}% cloud · ${st.wind} km/h wind · ${st.place} · ${st.source}`:'Waiting for the first forecast.'};
@@ -1648,6 +1652,7 @@ const ops={heldInspect,heldBasket:discToBasket,heldTV,heldBack:()=>{heldClear();
  playChanceWinner:()=>playWinnerFilm(chance?.winner===0?chance?.a:chance?.b),
  skyInspect:()=>takeFromShelf(state.index||0),skySave:()=>{const m=(state.view||state.items)?.[state.index||0];if(!m)return;const i=picks.findIndex(x=>sameMovie(x,m));if(i<0)picks.push(m);else picks.splice(i,1);S.write('picks',picks);syncBasketBadge();skyCard(m);message(i<0?'Added to your basket.':'Taken out of your basket.');sfx()},
  restart:restartVisit,quit:()=>show('quit',{},true),confirmQuit:quitVisit};
+if(/[?&]debug=1/.test(location.search))window.xvShow=(k,o)=>show(k,o||{});   // test hook
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,#heldBasket');if(!b||b.disabled)return;toneOnGesture();
  if(b.dataset.action){ops[b.dataset.action]?.(Number(b.dataset.choice));return}if(b.dataset.go){goTo(b.dataset.go);return}
@@ -2027,7 +2032,7 @@ function step(dt){
 function loop(t){
  if(!t0){t0=t;tStat=t}const dt=Math.min(.05,(t-t0)/1000);t0=t;
  step(dt);
- if(screen==='shop'&&!window.xvIdle){acc=Math.min(.05,acc+dt);const gap=TV?.0155:.028;if(acc>=gap&&world.wantsFrame()){acc%=gap;world.draw();if(t-hudT>=90){hudT=t;updateHUD()}}}
+ if(screen==='shop'&&!window.xvIdle){acc=Math.min(.05,acc+dt);const lk=window.xvLockFps(),gap=lk===30?.0325:lk===60?.0155:(TV?.0155:.028);if(acc>=gap&&world.wantsFrame()){acc%=gap;world.draw();if(t-hudT>=90){hudT=t;updateHUD()}}}
  if(t-tStat>=750){tStat=t;if(screen==='shop'){soundRefresh();updateHUD()}}
  requestAnimationFrame(loop)
 }
@@ -2073,7 +2078,7 @@ syncBasketBadge();world.draw();updateHUD(true);
  };
  // accounts first, so the box art list is complete
  const accounts=Promise.all(tasks).then(()=>wantAll?preload():null);
- const finish=()=>{clearInterval(creepT);window.xvBootDone=true;try{native('livegood')}catch{}try{window.xvStage&&window.xvStage('shop open')}catch{}try{if(window.xvProfile&&window.xvProfile.fresh&&window.xvProfile.kind==='tv'){window.xvProfile.fresh=false;setTimeout(()=>message(`Detected ${window.xvProfile.label}. Settings tuned for it (${window.xvProfile.preset.note}). You can change these in Settings.`),3200)}}catch{}try{window.xvCrash&&window.xvCrash.ready();setTimeout(()=>window.xvCrash&&window.xvCrash.report(),1200)}catch{}setTimeout(()=>{try{if(world.glCrashed&&world.glCrashed())message('The app closed last time while using GPU graphics, so it is now using software graphics. You can change this in Settings.')}catch{}},2500);const wait=Math.max(0,(location.search.includes('hold=1')?9000:1300)-(performance.now()-t00));setTimeout(()=>{clearInterval(tipT);ld?.classList.add('done');setTimeout(()=>{ld?.remove()},500);world.draw();updateHUD(true);requestAnimationFrame(loop);
+ const finish=()=>{clearInterval(creepT);window.xvBootDone=true;try{native('livegood')}catch{}try{if(window.xvSafe)setTimeout(()=>message('Safe mode is on'+(window.xvSafeWhy?' ('+window.xvSafeWhy+')':'')+'. Turn it off in Settings → Safe mode.'),2600)}catch{}try{window.xvStage&&window.xvStage('shop open')}catch{}try{if(window.xvProfile&&window.xvProfile.fresh&&window.xvProfile.kind==='tv'){window.xvProfile.fresh=false;setTimeout(()=>message(`Detected ${window.xvProfile.label}. Settings tuned for it (${window.xvProfile.preset.note}). You can change these in Settings.`),3200)}}catch{}try{window.xvCrash&&window.xvCrash.ready();setTimeout(()=>window.xvCrash&&window.xvCrash.report(),1200)}catch{}setTimeout(()=>{try{if(world.glCrashed&&world.glCrashed())message('The app closed last time while using GPU graphics, so it is now using software graphics. You can change this in Settings.')}catch{}},2500);const wait=Math.max(0,(location.search.includes('hold=1')?9000:1300)-(performance.now()-t00));setTimeout(()=>{clearInterval(tipT);ld?.classList.add('done');setTimeout(()=>{ld?.remove()},500);world.draw();updateHUD(true);requestAnimationFrame(loop);
    try{if(window.xvSpotify?.connected)setTimeout(()=>window.xvSpotify.playLiked().catch(()=>{}),1500)}catch{}
    try{let first=true;try{first=!localStorage.getItem('xvFirstRun');localStorage.setItem('xvFirstRun','1')}catch{}if(first)show('settings')}catch(e){console.warn(e)}},wait)};
  const steps=['Stocking the shelves…','Rewinding the tapes…','Dusting the cases…','Checking this TV…'];

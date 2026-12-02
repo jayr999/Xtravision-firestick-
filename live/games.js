@@ -1889,7 +1889,8 @@ function fish(canvas, opts = {}) {
   const P = (x, y, z) => { const yy = y * ca + z * sa, zz = -y * sa + z * ca, s = F / Math.max(.06, zz); return [W / 2 + x * s, CY - yy * s, s, zz] };
   const E3 = p => 1 - Math.pow(1 - clamp(p, 0, 1), 3), IO = p => { p = clamp(p, 0, 1); return p * p * (3 - 2 * p) };
   // ---- state
-  let t = 0, phase = 'idle', pt = 0, hold = false, was = false, filmNow = null, diff = .4, away = 0;
+  let t = 0, phase = 'idle', pt = 0, hold = false, was = false, filmNow = null, diff = .4, away = 0, pulse = 0;
+  const EASY = !!opts.easy;   // remote control: tap Select instead of holding it
   const rod = { yaw: .3, elev: .66, bend: .06, sway: 0, spin: 0 };
   const bob = { x: 0, z: 2.9, dip: 0, vis: false, fly: 0, from: [0, 0, 0], to: [0, 0, 0], retract: 0 };
   let waitT = 2, nibble = 0, ripples = [], biteT = 0, clickT = 0;
@@ -1900,10 +1901,10 @@ function fish(canvas, opts = {}) {
     else if (phase === 'wait') { bob.retract = 1; setPhase('idle'); emit('early'); sfx('reelin') }
     else if (phase === 'bite') {
       filmNow = films()[Math.floor(Math.random() * films().length)]; diff = hashOf(filmNow.title);
-      bar.size = .34 - diff * .08; bar.b = .15; bar.v = 0; fsh.p = .55; fsh.tgt = .55; fsh.tt = 0; prog = .3; setPhase('reel'); sfx('hook');
+      if (EASY) diff *= .4; bar.size = (EASY ? .46 : .34) - diff * .08; bar.b = .15; bar.v = 0; fsh.p = .55; fsh.tgt = .55; fsh.tt = 0; prog = .3; setPhase('reel'); sfx('hook');
     }
   }
-  function setHold(v) { hold = !!v; if (hold && !was && phase !== 'reel') press(); was = hold }
+  function setHold(v) { hold = !!v; if (hold && !was && phase !== 'reel') press(); if (hold && !was && EASY) pulse = .55; was = hold }
   // ---- scene pieces
   function quadPath(x, c) { x.beginPath(); c.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath() }
   function drawCase(x, c, near) {
@@ -1936,7 +1937,7 @@ function fish(canvas, opts = {}) {
     }
     // glowing "BARGAIN" strip along the back rim
     const r1 = P(XL, TOP, ZB), r2 = P(XR, TOP, ZB); x.save(); x.shadowColor = '#ff7a2e'; x.shadowBlur = 14; x.strokeStyle = '#ffb35a'; x.lineWidth = 3; x.beginPath(); x.moveTo(r1[0], r1[1]); x.lineTo(r2[0], r2[1]); x.stroke(); x.restore();
-    const mid = P(0, FLOOR + .42, ZB); x.font = `900 ${Math.max(14, mid[2] * .22)}px Impact,"Arial Black",sans-serif`; x.textAlign = 'center'; x.fillStyle = '#ffedbb'; x.fillText('BARGAIN BIN', mid[0], mid[1]);
+    const mid = P(0, FLOOR + .42, ZB); const bfs = Math.max(14, mid[2] * .22); x.font = `900 ${bfs}px Impact,"Arial Black",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#ffedbb'; x.fillText('BARGAIN BIN', mid[0], Math.max(mid[1], bfs * 1.15));
     for (const sd of [XL, XR]) { const a = P(sd, TOP, 1), b = P(sd, TOP, ZB); x.save(); x.strokeStyle = '#d9a34a'; x.lineWidth = 3; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.restore() }
   }
   function bobPos() {
@@ -2060,20 +2061,20 @@ function fish(canvas, opts = {}) {
       rod.elev = lerp(rod.elev, .5, Math.min(1, dt * 3)); rod.bend = lerp(rod.bend, .1 + Math.sin(t * 2) * .02, Math.min(1, dt * 4));
       bob.dip = lerp(bob.dip, 0, Math.min(1, dt * 6));
       if (nibble > 0 && pt > nibble) { nibble = -1; bob.dip = .05; ripples.push({ x: bob.x, z: bob.z, r: .03, a: .3 }); rod.bend += .1; sfx('plink') }
-      if (pt > waitT) { biteT = 1.1; setPhase('bite'); sfx('bite'); bob.dip = .12; ripples.push({ x: bob.x, z: bob.z, r: .04, a: 0 }) }
+      if (pt > waitT) { biteT = EASY ? 2.6 : 1.1; setPhase('bite'); sfx('bite'); bob.dip = .12; ripples.push({ x: bob.x, z: bob.z, r: .04, a: 0 }) }
     } else if (phase === 'bite') {
       bob.dip = .08 + Math.abs(Math.sin(t * 16)) * .08; rod.bend = .3 + Math.sin(t * 22) * .12; rod.elev = .5 + Math.sin(t * 20) * .02;
       if (Math.random() < dt * 8) ripples.push({ x: bob.x, z: bob.z, r: .03, a: .35 });
       if (pt > biteT) { bob.retract = 1; setPhase('idle'); emit('away'); sfx('sink'); sfx('reelin') }
     } else if (phase === 'reel') {
-      const acc = hold ? 4.2 : -3.4; bar.v = clamp(bar.v + acc * dt, -1.15, 1.2); bar.b += bar.v * dt;
-      if (bar.b < 0) { bar.b = 0; bar.v = hold ? 0 : Math.abs(bar.v) * .35 } if (bar.b > 1 - bar.size) { bar.b = 1 - bar.size; bar.v = -Math.abs(bar.v) * .2 }
+      pulse = Math.max(0, pulse - dt); const lift = hold || pulse > 0, acc = lift ? 4.2 : -3.4; bar.v = clamp(bar.v + acc * dt, -1.15, 1.2); bar.b += bar.v * dt;
+      if (bar.b < 0) { bar.b = 0; bar.v = lift ? 0 : Math.abs(bar.v) * .35 } if (bar.b > 1 - bar.size) { bar.b = 1 - bar.size; bar.v = -Math.abs(bar.v) * .2 }
       fsh.tt -= dt; if (fsh.tt <= 0) { fsh.tt = (.95 + Math.random() * 1.2) / (.65 + diff * .6); fsh.tgt = clamp(fsh.p + (Math.random() - .5) * (.4 + diff * .35), .06, .94) }
       fsh.p += (fsh.tgt - fsh.p) * Math.min(1, dt * (1.5 + diff * 1.8)); fsh.p = clamp(fsh.p + Math.sin(t * 13) * .0016, .02, .98);
       const inz = fsh.p >= bar.b && fsh.p <= bar.b + bar.size;
-      prog += (inz ? .24 * (1.15 - diff * .4) : -.09) * dt;
-      clickT -= dt; if (clickT <= 0) { clickT = hold ? .08 : .2; sfx('reelclick', inz ? 1 : 0) }
-      rod.spin += dt * (hold ? 16 : 5); rod.elev = lerp(rod.elev, .46 + (inz ? 0 : .04), Math.min(1, dt * 6)); rod.bend = lerp(rod.bend, .42 + Math.abs(fsh.tgt - fsh.p) * .5 + (inz ? 0 : .12), Math.min(1, dt * 7)); rod.yaw = .3 + Math.sin(t * 9) * .02 * (inz ? .5 : 1.4);
+      prog += (inz ? .24 * (1.15 - diff * .4) * (EASY ? 1.35 : 1) : -.09 * (EASY ? .5 : 1)) * dt;
+      clickT -= dt; if (clickT <= 0) { clickT = lift ? .08 : .2; sfx('reelclick', inz ? 1 : 0) }
+      rod.spin += dt * (lift ? 16 : 5); rod.elev = lerp(rod.elev, .46 + (inz ? 0 : .04), Math.min(1, dt * 6)); rod.bend = lerp(rod.bend, .42 + Math.abs(fsh.tgt - fsh.p) * .5 + (inz ? 0 : .12), Math.min(1, dt * 7)); rod.yaw = .3 + Math.sin(t * 9) * .02 * (inz ? .5 : 1.4);
       bob.dip = .02 + Math.abs(Math.sin(t * 12)) * .04; bob.z = lerp(bob.z, 2.4 + (1 - prog) * 1.3, Math.min(1, dt * 1.5));
       if (Math.random() < dt * 5) ripples.push({ x: bob.x + (Math.random() - .5) * .2, z: bob.z, r: .03, a: .3 });
       if (prog >= 1) { flyT = 0; setPhase('caught'); sfx('splash'); sfx('prize') }
@@ -2105,10 +2106,10 @@ function fish(canvas, opts = {}) {
     const vg = x.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = vg; x.fillRect(0, 0, W, H);
     if (phase === 'reel') drawMeter(x, clamp(pt / .35, 0, 1));
     const fz = Math.max(16, H * .06);
-    if (phase === 'idle') label(x, 'PRESS TO CAST', W / 2, H * .9, fz, '#ffe14a');
+    if (phase === 'idle') label(x, EASY ? 'PRESS SELECT TO CAST' : 'PRESS TO CAST', W / 2, H * .9, fz, '#ffe14a');
     else if (phase === 'wait') label(x, 'WAITING FOR A BITE…', W / 2, H * .9, fz * .9, '#bfe3ff');
-    else if (phase === 'bite') label(x, 'BITE! PRESS NOW!', W / 2, H * .9, fz * 1.1, '#ff6a3a');
-    else if (phase === 'reel') label(x, 'HOLD TO LIFT THE BAR', W / 2, H * .96, fz * .6, '#ffffff');
+    else if (phase === 'bite') label(x, EASY ? 'BITE! PRESS SELECT!' : 'BITE! PRESS NOW!', W / 2, H * .9, fz * 1.1, '#ff6a3a');
+    else if (phase === 'reel') label(x, EASY ? 'TAP SELECT TO LIFT THE GREEN BAR' : 'HOLD TO LIFT THE BAR', W / 2, H * .96, fz * .6, '#ffffff');
     else if (phase === 'caught') label(x, 'GOT ONE!', W / 2, H * .13, fz * 1.5, '#7dff6a');
   }
   const down = e => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId) } catch {} setHold(true) }, up = () => setHold(false);

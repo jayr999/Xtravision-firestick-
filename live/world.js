@@ -1203,7 +1203,7 @@ function strip(t,u,dx,top,h,wd=1){if(!t||h<=0)return;let w=t.naturalWidth||t.wid
 let G=null,glFailed=false;let glPref='auto',glCrashed=false;try{glPref=localStorage.getItem('xvGfx')||(window.FireTV?'soft':'auto');if(localStorage.getItem('xvGlTry')){localStorage.removeItem('xvGlTry');localStorage.setItem('xvGfx','soft');glPref='soft';glCrashed=true}}catch{}let glFrames=0;const GLON=new URLSearchParams(location.search).get('gl')!=='0'&&glPref!=='soft';let glChk=0;
 function failGL(){G=null;glFailed=true;needSize=true}
 function initGL(){try{if(!window.xvGL){glFailed=true;return}G=window.xvGL.create({parse:sctx.parse,watch:sctx.watch,floorPx,lanePx,ceilPx,matPx,LG,matRev:()=>matRevN,canvas:()=>cv,onLost:failGL});if(!G)glFailed=true}catch(e){console.warn('gl',e);G=null;glFailed=true}}
-let W=1,H=1,buf,pixels,quality='auto',streetMode='auto',exposure=1;
+let W=1,H=1,buf,pixels,quality=window.xvSafe?'lite':'auto',streetMode=window.xvSafe?'simple':'auto',exposure=1;
 // adaptive resolution: if frames get slow on a weak phone or TV, drop the internal render size a notch (and win it back when there's headroom)
 const FARD=(!!window.FireTV||/[?&](tv|remote)=1/.test(location.search))?20:1e9;
 let tvLite=!!window.FireTV||/[?&](tv|remote)=1/.test(location.search),resScale=tvLite?(window.xvProfile&&window.xvProfile.scale)||.62:1,perfEma=0,perfSlow=0,perfN=0,perfPrev=0,perfCool=performance.now()+(tvLite?2500:5000),needSize=false;
@@ -1213,7 +1213,7 @@ function perfNote(ms,gap){if(forcedScale||quality!=='auto'||params.get('output')
  perfEma=perfEma?perfEma*.6+ms*.4:ms;if(gap>0&&gap<2500)perfSlow=perfSlow?perfSlow*.6+gap*.4:gap;
  const severe=tvLite&&(perfEma>70||perfSlow>150);   // 7 fps or worse: don't wait around, jump straight down
  if(++perfN<(tvLite?(severe?2:5):40))return;const now=performance.now();if(now<perfCool)return;
- const down=tvLite?(perfEma>15||perfSlow>24):perfEma>17,up=tvLite?(perfEma<9&&perfSlow<18.5):perfEma<6.5,lo=tvLite?.42:.6;   // TV aims for 60 fps: the picture gets a little smaller rather than the walk getting choppy
+ const LK=(window.xvLockFps&&window.xvLockFps())||60,T=1000/LK,hd=LK===30?.62:.9,down=tvLite?(perfEma>T*hd||perfSlow>T*1.45):perfEma>17,up=tvLite?(perfEma<T*hd*.6&&perfSlow<T*1.12):perfEma<6.5,lo=tvLite?.42:.6;   // TV aims for 60 fps: the picture gets a little smaller rather than the walk getting choppy
  if(down&&resScale>lo){resScale=Math.max(lo,resScale*(tvLite?(severe?.5:.82):.85))}else if(up&&resScale<(tvLite?1:1)){resScale=Math.min(1,resScale/.88)}else return;
  perfCool=now+(tvLite?(severe?350:700):3000);perfN=0;perfEma=0;perfSlow=0;needSize=true;rev++}
 const params=new URLSearchParams(location.search),isTV=!!window.FireTV||params.get('remote')==='1'||params.get('tv')==='1';
@@ -1270,8 +1270,8 @@ function clock(dt=0){
  exposure*=1-(cloud/100)*.28;
  return {mode:streetMode,minute:localMinute,daylight:exposure,period:exposure>.72?'Daytime':exposure>.07?'Twilight':'Night'}
 }
-let streetX=-9,outsideMode='auto';try{outsideMode=localStorage.getItem('xvOutside')||'auto'}catch{}
-function setOutside(v){outsideMode=v;try{localStorage.setItem('xvOutside',v)}catch{}invalidate()}
+let streetX=-9,outsideMode='auto';try{outsideMode=window.xvSafe?'simple':(localStorage.getItem('xvOutside')||'auto')}catch{}
+function setOutside(v){if(window.xvSafe)v='simple';outsideMode=v;try{localStorage.setItem('xvOutside',v)}catch{}invalidate()}
 function street(x,y,h,rx,ry){
  if(window.xvStreet&&(outsideMode==='simple'||(outsideMode==='auto'&&isTV&&resScale<.85))){
   // simple outside view: a flat sky over a flat pavement, tinted by the time of day. Two rectangles a column instead of a whole street scene
@@ -2572,10 +2572,10 @@ function toggleDoor(){
  door=!door;return true
 }
 window.shopWorld={setOutside,gpu:()=>!!G,glCrashed:()=>glCrashed,glFrames:()=>glFrames,free,neonState,setBasket:list=>{const n=(list||[]).map(String);if(n.join('|')!==tillItems.join('|')){tillItems=n;paintTill();invalidate()}},setBrowseNet:ok=>{const n=ok?'ok':'off';if(n!==browseNet){browseNet=n;paintBrowse()}},ps2Time:()=>ps2T%42,_faces:faces,setCutouts,p,cover:m=>shell(m),sd:ordered,draw,wantsFrame,update,setStock,teleport,speakers,clock,toggleDoor,restart,rows,cols,door:()=>door,buffer:()=>[W,H],physical:()=>physicalStock.slice(),setTrailers,tvOn:()=>tvOn,
- setOptions(q,s){quality=q||'auto';if(quality!=='auto'&&!forcedScale)resScale=1;streetMode=s||'auto';clock();size()},poster:image};
+ setOptions(q,s){quality=window.xvSafe?'lite':(q||'auto');if(quality!=='auto'&&!forcedScale)resScale=window.xvSafe?.6:1;streetMode=window.xvSafe?'simple':(s||'auto');clock();size()},poster:image};
 // Loading-screen speed test: try picture sizes from sharp to soft on this very device and keep the sharpest one that holds ~50 fps
 window.shopWorld.calibrate=async function(setMsg){
- if(quality!=='auto'&&!forcedScale)resScale=1;if(forcedScale||!tvLite||quality!=='auto'||params.get('output')||(window.xvProfile&&window.xvProfile.skipCal))return resScale;   // a known stick starts from its tuned size; the live speed check still adjusts it as you walk
+ if(quality!=='auto'&&!forcedScale)resScale=window.xvSafe?.6:1;if(forcedScale||!tvLite||quality!=='auto'||params.get('output')||(window.xvProfile&&window.xvProfile.skipCal))return resScale;   // a known stick starts from its tuned size; the live speed check still adjusts it as you walk
  const raf=()=>new Promise(r=>requestAnimationFrame(r)),steps=[1,.85,.72,.62,.55],t00=performance.now();let pick=steps[steps.length-1];
  resScale=steps[0];size();rev++;last=null;try{draw()}catch(e){}await raf();rev++;last=null;try{draw()}catch(e){}await raf();   // warm up: the first frames read every texture back once, which says nothing about steady speed
  for(let i=0;i<steps.length&&performance.now()-t00<6000;i++){

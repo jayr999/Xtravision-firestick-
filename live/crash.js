@@ -7,17 +7,26 @@
   const get = k => { try { return ls.getItem(k) } catch (e) { return null } }, set = (k, v) => { try { ls.setItem(k, v) } catch (e) {} };
   let prev = null;
   try { const raw = get(KEY); if (raw) prev = JSON.parse(raw) } catch (e) {}
-  // crash loop guard: if the last run died while loading, start lean this time (no box-art pictures, simple street, software graphics, smaller picture)
-  let autoSafe = false;
+  // SAFE MODE: one switch that makes the shop as light as it can be. It is applied while the app runs and never rewrites your own settings,
+  // so turning it off puts everything back exactly as you had it. It switches itself on after a crash while loading or two unexpected closes in a row.
+  let safe = get('xvSafe') === '1', autoSafe = false, why = get('xvSafeWhy') || '';
   try {
-    if (prev && !prev.clean && prev.phase === 'loading' && prev.t && Date.now() - prev.t < 864e5) {
-      autoSafe = true; set('xvNoArt', '1'); set('xvPreload', '0'); set('xvOutside', 'simple'); set('xvGfx', 'soft');
-      try { const c = JSON.parse(get('xv:v3:config') || '{}'); c.detail = 'lite'; set('xv:v3:config', JSON.stringify(c)) } catch (e) {}
+    const q = new URLSearchParams(location.search).get('safe');
+    if (q === '1') { safe = true; set('xvSafe', '1'); set('xvSafeWhy', 'You asked for it.'); why = 'You asked for it.' }
+    if (q === '0') { safe = false; set('xvSafe', '0'); set('xvStrikes', '0'); why = '' }
+    const unclean = prev && !prev.clean && prev.t && Date.now() - prev.t < 864e5;
+    let strikes = Number(get('xvStrikes') || 0);
+    if (unclean) strikes++; else if (prev) strikes = 0;
+    set('xvStrikes', String(strikes));
+    if (!safe && unclean && (prev.phase === 'loading' || strikes >= 2)) {
+      safe = autoSafe = true; why = prev.phase === 'loading' ? 'The app closed while the shop was loading.' : 'The app closed unexpectedly twice in a row.';
+      set('xvSafe', '1'); set('xvSafeWhy', why);
     }
   } catch (e) {}
+  window.xvSafe = safe; window.xvSafeWhy = why;
   // box art was only switched off automatically: if the last run then ended cleanly, try the pictures again
-  try { if (!autoSafe && get('xvNoArt') === '1' && get('xvNoArtAuto') !== '0' && prev && prev.clean) { set('xvNoArt', '0') } } catch (e) {}
-  window.xvNoArt = get('xvNoArt') === '1'; window.xvAutoSafe = autoSafe;
+  try { if (get('xvNoArt') === '1' && get('xvNoArtAuto') !== '0' && prev && prev.clean && !safe) { set('xvNoArt', '0') } } catch (e) {}
+  window.xvNoArt = get('xvNoArt') === '1' || safe; window.xvAutoSafe = autoSafe;
   const startT = Date.now();
   const rec = { stage: 'start', t: startT, ua: navigator.userAgent, phase: 'loading', screen: 'loading', clean: 0, errors: [], gpu: null, gpuFrames: 0, size: null, ms: 0, heapMB: 0, fps: 0, pre: get('xvPreload') === '1' ? 1 : 0, gfx: get('xvGfx') || 'auto', out: get('xvOutside') || 'auto', up: 0, sess: 0 };
   let frames = 0, f0 = 0, t0 = performance.now(), fpsEma = 0;
@@ -65,7 +74,7 @@
     const why = [], tips = [];
     const mb = r.heapMB || 0;
     if (r.phase === 'loading' || r.screen === 'loading') {
-      if (window.xvAutoSafe) why.push('So the shop can start, box-art pictures were switched off and the safe settings applied automatically. Turn pictures back on in Settings → Box art pictures once it runs well.');
+      if (window.xvAutoSafe) why.push('Safe mode switched itself on so the shop can start: smallest picture, simple street, no box-art pictures (drawn covers instead) and a steady 30 frames a second. Your own settings are untouched. Turn Safe mode off in Settings once it runs well.');
       why.push('The app closed while it was still loading the shop' + (r.stage ? ' (last step reached: "' + r.stage + '")' : '') + '. On a Fire Stick the shop can take a minute or two to build, so closing early can look like a freeze.');
       if (r.pre) why.push('"Load all box art before I enter" was on. It loads every poster at once, which uses a lot of memory on a Fire Stick.');
       tips.push('Set Settings → Box art loading to "Load as I walk".');
