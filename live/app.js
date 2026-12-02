@@ -146,6 +146,7 @@ function musicBeat(){
 }
 /* remember where you were standing so a page reload never drops you back at the entrance */
 try{let raw=null;try{raw=localStorage.getItem('xvPos')}catch{}if(!raw){try{raw=JSON.stringify(JSON.parse(window.name||'{}').pos||null)}catch{}}const sv=JSON.parse(raw||'null');if(sv&&Date.now()-sv.t<864e5&&Number.isFinite(sv.x)&&Number.isFinite(sv.y)){Object.assign(world.p,{x:sv.x,y:sv.y,a:sv.a});if(sv.door&&world.toggleDoor&&!world.door())world.toggleDoor()}}catch{}
+try{if(!/[?&]spawn=0/.test(location.search))world.teleport('$')}catch{}   // every launch starts at the computer by the tills (add ?spawn=0 to the address to keep your last spot)
 try{window.xvSpotify?.on?.(()=>soundRefresh());setInterval(()=>{if(window.xvSpotify?.connected&&!document.hidden)window.xvSpotify.poll()},12000)}catch{}
 function savePos(){const v={x:world.p.x,y:world.p.y,a:world.p.a,t:Date.now(),door:world.door()};try{localStorage.setItem('xvPos',JSON.stringify(v))}catch{}try{const o=JSON.parse(window.name||'null');const n=o&&o.xv===1?o:{xv:1};n.pos=v;window.name=JSON.stringify(n)}catch{}}
 setInterval(()=>{if(typeof screen==='undefined'||screen!=='stopped')savePos()},1500);
@@ -2129,6 +2130,6 @@ document.addEventListener('keydown',e=>{
 ;(function(){const fb=document.getElementById('fpsBadge');let tm=0,f0=0,t0=0,fr=0,run=false;
  const pump=()=>{fr++;if(run)requestAnimationFrame(pump)};
  window.xvFpsShow=on=>{if(!fb)return;fb.hidden=!on;clearInterval(tm);if(on&&!run){run=true;requestAnimationFrame(pump)}if(!on){run=false;return}
-  t0=performance.now();f0=fr;fb.textContent='… fps';tm=setInterval(()=>{const t=performance.now(),n=fr-f0;f0=fr;const v=Math.round(n*1000/(t-t0));t0=t;fb.textContent=v+' fps'+(window.shopWorld&&window.shopWorld.gpu&&window.shopWorld.gpu()?' · GPU':'')},500)};
+  t0=performance.now();f0=fr;fb.textContent='… fps';tm=setInterval(()=>{const t=performance.now(),n=fr-f0;f0=fr;const v=Math.round(n*1000/(t-t0));t0=t;fb.textContent=v+' fps'+(window.shopWorld&&window.shopWorld.gpu&&window.shopWorld.gpu()?' · GPU':' · soft')+' · draw '+Math.round(window.__xvMs||0)+' ms'},500)};
  let on=false;try{on=localStorage.getItem('xvFps')==='1'}catch{}if(on)window.xvFpsShow(true)})();
 

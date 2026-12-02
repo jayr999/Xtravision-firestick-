@@ -1,6 +1,6 @@
 {
  "files": {
-  "app.js": "3a90d6e51a795c3bba180968a829d87d8b0569e7e8b5b9ac5f0404b3c31a49be",
+  "app.js": "81e1f601166e1a9e8f8c9f8760890ed59a03d2d17926e692fdd866a6f05c7d6d",
   "bargain.js": "ef3567940ee8acf7e2e101df1e20a1bccde18aa251d97a5b0ed13ce75caa59ef",
   "cache.js": "0929b495ef0dfce511aaf4d344598e970f962f3c6c12af89d5dbbafbbc77f1fe",
   "case3d.js": "5253e0bb1d05a26a9b51a6e22f229644a58e1af0221b542eb73d13020bcc2215",
@@ -30,5 +30,5 @@
   "style.css": "c984d60c09078672234cf0b52338a49e435b640e5fc7c89d9291a9e80aa70848",
   "world.js": "b16a1ea662037821e7c415361d9aa3412bf413e1235268aac5612f46efa958b2"
  },
- "v": 8
+ "v": 9
 }
