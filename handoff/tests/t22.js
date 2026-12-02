@@ -1,0 +1,10 @@
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const pg=await ctx.newPage();
+const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('http://localhost:8123/index.html?device=ios');await pg.waitForTimeout(3000);
+await pg.evaluate(()=>{const p=shopWorld.p;p.x=12.5;p.y=4.2;p.a=-Math.PI/2+.7;shopWorld.draw()});await pg.waitForTimeout(3000);await pg.screenshot({path:'../w-a.png'});
+await pg.evaluate(()=>{const p=shopWorld.p;p.x=11.8;p.y=4.3;p.a=-Math.PI/2-.6;shopWorld.draw()});await pg.waitForTimeout(800);await pg.screenshot({path:'../w-b.png'});
+await pg.evaluate(()=>{const p=shopWorld.p;p.x=22.5;p.y=4.9;p.a=-Math.PI/2;shopWorld.draw()});
+await pg.evaluate(()=>document.getElementById('touch-use').click());await pg.waitForTimeout(600);
+console.log(await pg.evaluate(()=>{const p=document.getElementById('panel');return [p.dataset.screen,p.scrollWidth,p.clientWidth]}));
+await pg.screenshot({path:'../w-c.png'});console.log(errs);await b.close()})();

@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:393,height:760},hasTouch:true,deviceScaleFactor:2});
+p.on('pageerror',e=>console.log('ERR',e.message));
+await p.addInitScript(()=>{try{localStorage.setItem('xv:v3:picks',JSON.stringify([{id:1,title:'The Matrix',year:'1999',type:'movie'},{id:2,title:'Alien',year:'1979',type:'movie'}]))}catch(e){}});
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2500);
+const which=process.argv[2]||'battleSetup';
+await p.evaluate(w=>{const b=document.createElement('button');b.dataset.action=w;b.style.display='none';document.body.appendChild(b);b.click()},which);
+await p.waitForTimeout(800);
+await p.screenshot({path:`rip_${which}.png`});
+const r=await p.evaluate(()=>{const o={};const bt=[...document.querySelectorAll('button')].filter(x=>x.dataset.action==='lockSpin'||x.dataset.action==='coinChoose')[0];if(!bt)return 'nobtn';const r=bt.getBoundingClientRect();const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {rect:[r.x,r.y,r.width,r.height],top:e&&(e.tagName+'.'+e.className+'#'+e.id),vh:innerHeight}});
+console.log(JSON.stringify(r));
+await b.close()})();

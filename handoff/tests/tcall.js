@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:720}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{try{localStorage.setItem('xvFirstRun','1')}catch(e){}});
+await p.goto('http://localhost:8765/index.html?tv=1');await p.waitForSelector('#xvLoad',{state:'detached',timeout:90000});await p.waitForTimeout(800);
+await p.evaluate(()=>{const b=document.createElement('button');b.dataset.action='coinSetup';document.body.appendChild(b);b.click()});await p.waitForTimeout(1000);
+await p.click('[data-action=chancePick][data-choice="0"]');await p.waitForTimeout(300);await p.click('[data-action=chancePick][data-choice="1"]');await p.waitForTimeout(1500);
+console.log('focus',await p.evaluate(()=>document.activeElement.id||document.activeElement.textContent));
+await p.screenshot({path:'call.png'});
+await p.keyboard.press('ArrowRight');await p.waitForTimeout(500);console.log('focus2',await p.evaluate(()=>document.activeElement.id));
+await p.evaluate(()=>{const b=document.createElement('button');b.dataset.action='rpsSetup';document.body.appendChild(b);b.click()});await p.waitForTimeout(1000);
+await p.click('[data-action=chancePick][data-choice="0"]').catch(()=>{});await p.waitForTimeout(300);await p.click('[data-action=chancePick][data-choice="1"]').catch(()=>{});await p.waitForTimeout(1200);
+console.log('rps focus',await p.evaluate(()=>document.activeElement.textContent));
+console.log(errs);await b.close()})();

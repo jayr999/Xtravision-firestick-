@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#000"><canvas id=c style="width:393px;height:380px"></canvas>
+<script src="games.js"></script>
+<script>
+const q=new URLSearchParams(location.search),g=q.get('g')||'coin';
+const films=[{title:'The Matrix',poster:'art/tt0133093-wide.jpg'},{title:'Alien',poster:'art/tt0078748-wide.jpg'}];
+window.rig=xvGames[g](document.getElementById('c'),{films,moves:[+(q.get('a')||0),+(q.get('b')||1)],power:[.9,1],onEnd:w=>{window.ended=w}});
+</script>

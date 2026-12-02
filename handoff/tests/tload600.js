@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:960,height:540}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const N=+process.argv[2]||600;
+await p.addInitScript(N=>{try{localStorage.setItem('xvFirstRun','1');
+ const a=[];for(let i=0;i<N;i++)a.push({id:'tt'+(1000000+i),tmdb:50000+i,title:'Film number '+i,year:String(1960+i%60),type:'movie',poster:'https://image.tmdb.org/t/p/w342/x'+i+'.jpg',source:'Test'});
+ localStorage.setItem('xv:v3:trakt',JSON.stringify(a))}catch(e){}},N);
+const t0=Date.now();
+await p.goto('http://localhost:8765/index.html?tv=1&gl=0');
+await p.waitForSelector('#xvLoad',{state:'detached',timeout:120000});
+console.log('N',N,'load ms',Date.now()-t0);
+const prof=await p.evaluate(()=>window.__xvCacheTop?1:0);console.log(errs.slice(0,3));await b.close()})();

@@ -1,0 +1,18 @@
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const pg=await ctx.newPage();
+const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('http://localhost:8123/index.html');await pg.waitForTimeout(3500);
+await pg.click('#heldBasket');await pg.waitForTimeout(400);
+await pg.click('button[data-action=inventory]');await pg.waitForTimeout(1200);
+await pg.click('#panel button[data-item]');await pg.waitForTimeout(1200);
+await pg.click('#caseSave');await pg.waitForTimeout(300);
+await pg.click('#panel .close,#panel [data-action=close]').catch(()=>{});await pg.waitForTimeout(500);
+await pg.evaluate(()=>document.querySelector('#heldBasket').click());await pg.waitForTimeout(500);
+await pg.click('button[data-action=basket]');await pg.waitForTimeout(1200);
+await pg.screenshot({path:'sv/b-a.png'});
+await pg.click('button[data-action=close]').catch(()=>{});await pg.waitForTimeout(400);
+await pg.evaluate(()=>document.querySelector('#heldBasket').click());await pg.waitForTimeout(500);
+await pg.click('button[data-action=directory]');await pg.waitForTimeout(800);
+await pg.click('#panel [data-go]');await pg.waitForTimeout(500);
+await pg.evaluate(()=>document.getElementById('touch-use').click());await pg.waitForTimeout(1500);
+await pg.screenshot({path:'sv/b-b.png'});console.log(await pg.evaluate(()=>document.querySelector('.skyKeys')?.textContent),errs);await b.close()})();

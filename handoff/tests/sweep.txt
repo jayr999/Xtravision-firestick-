@@ -1,0 +1,121 @@
+### det=lite out=simple noArt=0 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"14.3","errs":[]}
+  fwd {"n":77,"fps":18.1,"p50":40,"p95":138,"p99":209,"worst":209,"over33":54,"over50":27,"over100":9}
+  turn {"n":13,"fps":12.5,"p50":73,"p95":209,"p99":209,"worst":209,"over33":11,"over50":8,"over100":2}
+  all {"n":90,"fps":17,"p50":41,"p95":147,"p99":209,"worst":209,"over33":65,"over50":35,"over100":11}
+### det=lite out=simple noArt=0 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"14.4","errs":[]}
+  fwd {"n":109,"fps":26.2,"p50":28,"p95":84,"p99":152,"worst":192,"over33":44,"over50":24,"over100":4}
+  turn {"n":13,"fps":12.7,"p50":39,"p95":319,"p99":319,"worst":319,"over33":10,"over50":3,"over100":3}
+  all {"n":122,"fps":23.5,"p50":31,"p95":118,"p99":194,"worst":319,"over33":54,"over50":27,"over100":7}
+### det=lite out=simple noArt=1 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"13.0","errs":[]}
+  fwd {"n":101,"fps":24.3,"p50":34,"p95":83,"p99":177,"worst":234,"over33":54,"over50":18,"over100":3}
+  turn {"n":13,"fps":12.7,"p50":56,"p95":258,"p99":258,"worst":258,"over33":10,"over50":7,"over100":3}
+  all {"n":114,"fps":22,"p50":34,"p95":106,"p99":234,"worst":258,"over33":64,"over50":25,"over100":6}
+### det=lite out=simple noArt=1 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"13.7","errs":[]}
+  fwd {"n":126,"fps":30,"p50":25,"p95":84,"p99":172,"worst":192,"over33":40,"over50":15,"over100":4}
+  turn {"n":13,"fps":16.9,"p50":44,"p95":153,"p99":153,"worst":153,"over33":10,"over50":6,"over100":2}
+  all {"n":139,"fps":27.9,"p50":26,"p95":93,"p99":172,"worst":192,"over33":50,"over50":21,"over100":6}
+### det=lite out=full noArt=0 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"13.2","errs":[]}
+  fwd {"n":99,"fps":23.8,"p50":35,"p95":102,"p99":141,"worst":141,"over33":56,"over50":20,"over100":6}
+  turn {"n":12,"fps":14.9,"p50":36,"p95":238,"p99":238,"worst":238,"over33":8,"over50":3,"over100":2}
+  all {"n":111,"fps":22.4,"p50":35,"p95":103,"p99":197,"worst":238,"over33":64,"over50":23,"over100":8}
+### det=lite out=full noArt=0 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"16.3","errs":[]}
+  fwd {"n":104,"fps":24.7,"p50":29,"p95":115,"p99":156,"worst":199,"over33":43,"over50":24,"over100":6}
+  turn {"n":17,"fps":15.2,"p50":35,"p95":317,"p99":317,"worst":317,"over33":10,"over50":7,"over100":3}
+  all {"n":121,"fps":22.7,"p50":30,"p95":129,"p99":199,"worst":317,"over33":53,"over50":31,"over100":9}
+### det=lite out=full noArt=1 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"14.9","errs":[]}
+  fwd {"n":94,"fps":22.5,"p50":33,"p95":109,"p99":268,"worst":268,"over33":47,"over50":24,"over100":6}
+  turn {"n":14,"fps":13.6,"p50":59,"p95":317,"p99":317,"worst":317,"over33":11,"over50":7,"over100":2}
+  all {"n":108,"fps":20.8,"p50":34,"p95":118,"p99":268,"worst":317,"over33":58,"over50":31,"over100":8}
+### det=lite out=full noArt=1 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"14.1","errs":[]}
+  fwd {"n":130,"fps":30.8,"p50":25,"p95":87,"p99":128,"worst":158,"over33":41,"over50":16,"over100":5}
+  turn {"n":13,"fps":11.5,"p50":37,"p95":382,"p99":382,"worst":382,"over33":10,"over50":6,"over100":3}
+  all {"n":143,"fps":26.8,"p50":27,"p95":105,"p99":188,"worst":382,"over33":51,"over50":22,"over100":8}
+### det=auto out=simple noArt=0 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"15.3","errs":[]}
+  fwd {"n":104,"fps":24.5,"p50":33,"p95":98,"p99":190,"worst":202,"over33":54,"over50":19,"over100":5}
+  turn {"n":14,"fps":15,"p50":43,"p95":267,"p99":267,"worst":267,"over33":9,"over50":3,"over100":3}
+  all {"n":118,"fps":22.7,"p50":33,"p95":139,"p99":202,"worst":267,"over33":63,"over50":22,"over100":8}
+### det=auto out=simple noArt=0 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"13.5","errs":[]}
+  fwd {"n":131,"fps":30.9,"p50":25,"p95":82,"p99":157,"worst":178,"over33":40,"over50":17,"over100":5}
+  turn {"n":15,"fps":13.9,"p50":43,"p95":338,"p99":338,"worst":338,"over33":10,"over50":6,"over100":3}
+  all {"n":146,"fps":27.4,"p50":26,"p95":106,"p99":178,"worst":338,"over33":50,"over50":23,"over100":8}
+### det=auto out=simple noArt=1 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"14.8","errs":[]}
+  fwd {"n":115,"fps":27.8,"p50":33,"p95":60,"p99":119,"worst":132,"over33":60,"over50":10,"over100":4}
+  turn {"n":16,"fps":15.1,"p50":36,"p95":286,"p99":286,"worst":286,"over33":10,"over50":5,"over100":3}
+  all {"n":131,"fps":25.2,"p50":33,"p95":107,"p99":143,"worst":286,"over33":70,"over50":15,"over100":7}
+### det=auto out=simple noArt=1 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"15.3","errs":[]}
+  fwd {"n":134,"fps":32.1,"p50":24,"p95":67,"p99":172,"worst":279,"over33":36,"over50":16,"over100":2}
+  turn {"n":12,"fps":15.1,"p50":55,"p95":169,"p99":169,"worst":169,"over33":8,"over50":8,"over100":2}
+  all {"n":146,"fps":29.4,"p50":25,"p95":74,"p99":172,"worst":279,"over33":44,"over50":24,"over100":4}
+### det=auto out=full noArt=0 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"15.0","errs":[]}
+  fwd {"n":110,"fps":26.6,"p50":33,"p95":71,"p99":152,"worst":173,"over33":57,"over50":13,"over100":4}
+  turn {"n":14,"fps":16.2,"p50":48,"p95":194,"p99":194,"worst":194,"over33":11,"over50":5,"over100":2}
+  all {"n":124,"fps":24.8,"p50":34,"p95":85,"p99":173,"worst":194,"over33":68,"over50":18,"over100":6}
+### det=auto out=full noArt=0 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"13.1","errs":[]}
+  fwd {"n":144,"fps":34.9,"p50":21,"p95":61,"p99":158,"worst":181,"over33":32,"over50":9,"over100":5}
+  turn {"n":15,"fps":19.5,"p50":37,"p95":164,"p99":164,"worst":164,"over33":8,"over50":5,"over100":2}
+  all {"n":159,"fps":32.5,"p50":22,"p95":67,"p99":164,"worst":181,"over33":40,"over50":14,"over100":7}
+### det=auto out=full noArt=1 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"13.2","errs":[]}
+  fwd {"n":112,"fps":27.2,"p50":34,"p95":68,"p99":121,"worst":161,"over33":62,"over50":12,"over100":3}
+  turn {"n":15,"fps":15.8,"p50":39,"p95":217,"p99":217,"worst":217,"over33":14,"over50":3,"over100":3}
+  all {"n":127,"fps":25.1,"p50":34,"p95":84,"p99":161,"worst":217,"over33":76,"over50":15,"over100":6}
+### det=auto out=full noArt=1 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"14.1","errs":[]}
+  fwd {"n":161,"fps":38.5,"p50":18,"p95":52,"p99":181,"worst":259,"over33":26,"over50":10,"over100":3}
+  turn {"n":17,"fps":20.5,"p50":29,"p95":145,"p99":145,"worst":145,"over33":7,"over50":3,"over100":3}
+  all {"n":178,"fps":35.5,"p50":19,"p95":85,"p99":181,"worst":259,"over33":33,"over50":13,"over100":6}
+### det=detail out=simple noArt=0 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"14.9","errs":[]}
+  fwd {"n":62,"fps":14,"p50":60,"p95":142,"p99":199,"worst":199,"over33":62,"over50":49,"over100":8}
+  turn {"n":10,"fps":10.1,"p50":95,"p95":181,"p99":181,"worst":181,"over33":10,"over50":8,"over100":4}
+  all {"n":72,"fps":13.3,"p50":61,"p95":173,"p99":199,"worst":199,"over33":72,"over50":57,"over100":12}
+### det=detail out=simple noArt=0 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"14.3","errs":[]}
+  fwd {"n":66,"fps":14.8,"p50":58,"p95":124,"p99":260,"worst":260,"over33":64,"over50":45,"over100":8}
+  turn {"n":12,"fps":10.4,"p50":79,"p95":220,"p99":220,"worst":220,"over33":12,"over50":11,"over100":3}
+  all {"n":78,"fps":13.9,"p50":60,"p95":192,"p99":260,"worst":260,"over33":76,"over50":56,"over100":11}
+### det=detail out=simple noArt=1 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"14.3","errs":[]}
+  fwd {"n":56,"fps":12.3,"p50":71,"p95":129,"p99":287,"worst":287,"over33":56,"over50":49,"over100":13}
+  turn {"n":12,"fps":13.3,"p50":71,"p95":184,"p99":184,"worst":184,"over33":10,"over50":7,"over100":3}
+  all {"n":68,"fps":12.5,"p50":71,"p95":135,"p99":287,"worst":287,"over33":66,"over50":56,"over100":16}
+### det=detail out=simple noArt=1 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"14.0","errs":[]}
+  fwd {"n":70,"fps":16.3,"p50":56,"p95":99,"p99":146,"worst":146,"over33":69,"over50":46,"over100":3}
+  turn {"n":11,"fps":8.6,"p50":70,"p95":332,"p99":332,"worst":332,"over33":11,"over50":10,"over100":4}
+  all {"n":81,"fps":14.5,"p50":58,"p95":146,"p99":332,"worst":332,"over33":80,"over50":56,"over100":7}
+### det=detail out=full noArt=0 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"14.6","errs":[]}
+  fwd {"n":65,"fps":15.5,"p50":60,"p95":97,"p99":219,"worst":219,"over33":65,"over50":47,"over100":3}
+  turn {"n":10,"fps":10,"p50":61,"p95":236,"p99":236,"worst":236,"over33":10,"over50":10,"over100":3}
+  all {"n":75,"fps":14.4,"p50":61,"p95":200,"p99":236,"worst":236,"over33":75,"over50":57,"over100":6}
+### det=detail out=full noArt=0 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"14.2","errs":[]}
+  fwd {"n":57,"fps":12.5,"p50":66,"p95":190,"p99":216,"worst":216,"over33":56,"over50":50,"over100":12}
+  turn {"n":8,"fps":8.3,"p50":140,"p95":238,"p99":238,"worst":238,"over33":8,"over50":7,"over100":4}
+  all {"n":65,"fps":11.8,"p50":67,"p95":190,"p99":238,"worst":238,"over33":64,"over50":57,"over100":16}
+### det=detail out=full noArt=1 lock=30
+{"preset":"mid","rate":4,"films":300,"loadS":"13.7","errs":[]}
+  fwd {"n":66,"fps":14.9,"p50":60,"p95":123,"p99":274,"worst":274,"over33":64,"over50":47,"over100":8}
+  turn {"n":10,"fps":9.7,"p50":86,"p95":195,"p99":195,"worst":195,"over33":10,"over50":9,"over100":4}
+  all {"n":76,"fps":13.9,"p50":61,"p95":156,"p99":274,"worst":274,"over33":74,"over50":56,"over100":12}
+### det=detail out=full noArt=1 lock=60
+{"preset":"mid","rate":4,"films":300,"loadS":"13.2","errs":[]}
+  fwd {"n":70,"fps":15.6,"p50":53,"p95":134,"p99":205,"worst":205,"over33":68,"over50":37,"over100":8}
+  turn {"n":11,"fps":11.6,"p50":64,"p95":268,"p99":268,"worst":268,"over33":11,"over50":8,"over100":2}
+  all {"n":81,"fps":14.9,"p50":55,"p95":135,"p99":268,"worst":268,"over33":79,"over50":45,"over100":10}
+DONE

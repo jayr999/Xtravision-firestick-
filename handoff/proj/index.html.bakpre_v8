@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10151c">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Xtra-Vision">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="art/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Xtra-Vision | Dundalk Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron&family=Black+Ops+One&family=Cinzel&family=Cinzel+Decorative&family=Fredoka&family=Bangers&family=Special+Elite&family=Playfair+Display&family=Creepster&family=Monoton&family=Great+Vibes&family=Press+Start+2P&family=Rye&family=Yesteryear&family=Anton&family=Pirata+One&family=Chewy&family=Luckiest+Guy&family=Oswald:wght@700&family=Lilita+One&family=MedievalSharp&family=Limelight&family=Bebas+Neue&family=Teko:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261207j">
+<script>if(new URLSearchParams(location.search).get('tv')==='1'&&location.hostname==='appassets.androidplatform.net')window.FireTV=true;</script>
+<script src="persist.js?v=3"></script>
+<script src="profile.js?v=1"></script><script src="crash.js?v=7"></script>
+<script src="cache.js?v=20261202s" type="text/xv-defer"></script><script src="rating.js?v=2" type="text/xv-defer"></script><script src="native-entry.js?v=20261125g" type="text/xv-defer"></script><script src="street.js?v=20261207a" type="text/xv-defer"></script><script src="snacks.js?v=20261201zu" type="text/xv-defer"></script><script src="catalog.js?v=20261125g" type="text/xv-defer"></script><script src="bargain.js?v=20261125g" type="text/xv-defer"></script><script src="services.js?v=20261201zu" type="text/xv-defer"></script><script src="shelving.js?v=20261205l" type="text/xv-defer"></script><script src="music.js?v=20261125g" type="text/xv-defer"></script><script src="redroom.js?v=20261205c"></script>
+<script src="spotify.js?v=20261201zv"></script>
+<script src="device.js?v=20261130b"></script><script src="diecut.js?v=20261202a" type="text/xv-defer"></script><script src="glr.js?v=2"></script>
+<script src="world.js?v=20261207s" type="text/xv-defer"></script><script src="case3d.js?v=20261125g" type="text/xv-defer"></script><script src="hands.js?v=20261206b" type="text/xv-defer"></script><script src="photohands.js?v=20261206i" type="text/xv-defer"></script><script src="coinworld.js?v=2" type="text/xv-defer"></script><script src="games.js?v=20261207d" type="text/xv-defer"></script><script src="qr.js?v=1" type="text/xv-defer"></script><script src="app.js?v=20261207v" type="text/xv-defer"></script><script>
+/* Start-up: paint the loading screen (and any crash report from the last run) first, then bring the app's scripts in one at a time, in order,
+   so a slow device shows progress instead of a frozen 0% while the shop is built. */
+(function(){
+ var list=[],ld,stage=function(t){try{window.xvStage&&window.xvStage(t)}catch(e){}};
+ var set=function(f,t){window.xvBootF=Math.max(window.xvBootF||0,f);try{ld=ld||document.getElementById('xvLoad');if(!ld)return;
+  var P=Math.round(f*100),v=Math.round(f*88),a=function(id){return document.getElementById(id)};
+  if(a('ldPct'))a('ldPct').textContent=P+'%';if(a('ldMph'))a('ldMph').textContent=v;if(a('ldNeedle'))a('ldNeedle').style.transform='rotate('+(-120+v/100*240)+'deg)';
+  var i=ld.querySelector('.ldBar i');if(i)i.style.width='';ld.style.setProperty('--lp',f.toFixed(2));if(t&&a('ldMsg'))a('ldMsg').textContent=t}catch(e){}};
+ window.xvBootSet=set;
+ var NAMES={'world.js':'Building the shop…','app.js':'Opening the doors…','games.js':'Wiring up the arcade…','services.js':'Connecting accounts…'};
+ addEventListener('error',function(e){try{if(window.xvBootDone)return;var m=document.getElementById('ldMsg');if(m)m.textContent='Start-up problem: '+String(e.message||e).slice(0,90);stage('error: '+String(e.message||e).slice(0,80))}catch(x){}});
+ function go(){
+  list=[].slice.call(document.querySelectorAll('script[type="text/xv-defer"]')).filter(function(o){return !(window.FireTV&&/^glr\.js/.test(o.getAttribute('src')||''))});var total=list.length,k=0,tags=[];
+  var creep=function(){try{ld=document.getElementById('xvLoad');if(!ld)return;var s=ld.querySelector('.ldCarSvg'),n=document.getElementById('ldNeedle');
+   if(s){s.style.transition='transform 45s cubic-bezier(.1,.7,.3,1)';s.style.transform='translateX(16vmin)'}if(n){n.style.transition='transform 45s cubic-bezier(.1,.7,.3,1)';n.style.transform='rotate(-70deg)'}}catch(e){}};
+  list.forEach(function(o,i){var s=document.createElement('script');s.async=false;s.onload=s.onerror=function(ev){k++;stage('loaded '+(o.getAttribute('src')||'').split('?')[0]);
+    if(ev&&ev.type==='error')stage('could not load '+o.getAttribute('src'));
+    var nx=list[i+1];set(Math.min(.2,.2*k/total),nx?(NAMES[(nx.getAttribute('src')||'').split('?')[0]]||'Starting up…'):'Opening the doors…')};
+   s.src=o.getAttribute('src');tags.push(s)});
+  stage('start-up');set(.02,'Starting up…');creep();
+  tags.forEach(function(s){document.head.appendChild(s)})}
+ function start(){
+  try{window.xvCrash&&window.xvCrash.report&&window.xvCrash.report()}catch(e){}
+  requestAnimationFrame(function(){setTimeout(go,40)})}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()
+})();
+</script>
+</head>
+<body>
+<div id="idlePano" hidden><div class="ipBand"></div><div class="ipShade"></div><p>Press any button</p></div><div id="fpsBadge" hidden aria-hidden="true"></div><div id="safeBadge" hidden aria-hidden="true">SAFE MODE</div>
+<div id="xvLoad" role="status" aria-live="polite"><div class="ldPano"></div><div class="ldShade"></div><img id="ldLogo" src="art/xtra-vision-logo.png" alt="Xtra-Vision" width="466" height="96"><div class="ldTip"><small>Did you know</small><p id="ldTip"></p></div><div class="ldBottom"><div class="ldGauge"><svg class="ldGaugeSvg" viewBox="0 0 120 96" aria-hidden="true"><circle cx="60" cy="60" r="55" fill="#0a0d12" stroke="#f0c75c" stroke-width="2"/><circle cx="60" cy="60" r="51" fill="none" stroke="#f0c75c33" stroke-width=".8"/><path d="M19.3 83.5 A47 47 0 1 1 100.7 83.5" fill="none" stroke="#f0c75c55" stroke-width="2"/><path d="M104.7 45.5 A47 47 0 0 1 107.0 61.0" fill="none" stroke="#ff5a3c" stroke-width="3"/><line x1="19.3" y1="83.5" x2="24.5" y2="80.5" stroke="#f6ecd0" stroke-width="1.6"/><text x="31.4" y="79.0" text-anchor="middle" font-size="7" fill="#f6ecd0">0</text><line x1="15.3" y1="74.5" x2="18.2" y2="73.6" stroke="#f6ecd0" stroke-width="0.8"/><line x1="13.3" y1="64.9" x2="19.2" y2="64.3" stroke="#f6ecd0" stroke-width="1.6"/><line x1="13.3" y1="55.1" x2="16.2" y2="55.4" stroke="#f6ecd0" stroke-width="0.8"/><line x1="15.3" y1="45.5" x2="21.0" y2="47.3" stroke="#f6ecd0" stroke-width="1.6"/><text x="28.6" y="52.3" text-anchor="middle" font-size="7" fill="#f6ecd0">20</text><line x1="19.3" y1="36.5" x2="21.9" y2="38.0" stroke="#f6ecd0" stroke-width="0.8"/><line x1="25.1" y1="28.6" x2="29.5" y2="32.6" stroke="#f6ecd0" stroke-width="1.6"/><line x1="32.4" y1="22.0" x2="34.1" y2="24.4" stroke="#f6ecd0" stroke-width="0.8"/><line x1="40.9" y1="17.1" x2="43.3" y2="22.5" stroke="#f6ecd0" stroke-width="1.6"/><text x="46.6" y="32.4" text-anchor="middle" font-size="7" fill="#f6ecd0">40</text><line x1="50.2" y1="14.0" x2="50.9" y2="17.0" stroke="#f6ecd0" stroke-width="0.8"/><line x1="60.0" y1="13.0" x2="60.0" y2="19.0" stroke="#f6ecd0" stroke-width="1.6"/><line x1="69.8" y1="14.0" x2="69.1" y2="17.0" stroke="#f6ecd0" stroke-width="0.8"/><line x1="79.1" y1="17.1" x2="76.7" y2="22.5" stroke="#f6ecd0" stroke-width="1.6"/><text x="73.4" y="32.4" text-anchor="middle" font-size="7" fill="#f6ecd0">60</text><line x1="87.6" y1="22.0" x2="85.9" y2="24.4" stroke="#f6ecd0" stroke-width="0.8"/><line x1="94.9" y1="28.6" x2="90.5" y2="32.6" stroke="#f6ecd0" stroke-width="1.6"/><line x1="100.7" y1="36.5" x2="98.1" y2="38.0" stroke="#f6ecd0" stroke-width="0.8"/><line x1="104.7" y1="45.5" x2="99.0" y2="47.3" stroke="#f6ecd0" stroke-width="1.6"/><text x="91.4" y="52.3" text-anchor="middle" font-size="7" fill="#f6ecd0">80</text><line x1="106.7" y1="55.1" x2="103.8" y2="55.4" stroke="#f6ecd0" stroke-width="0.8"/><line x1="106.7" y1="64.9" x2="100.8" y2="64.3" stroke="#f6ecd0" stroke-width="1.6"/><line x1="104.7" y1="74.5" x2="101.8" y2="73.6" stroke="#f6ecd0" stroke-width="0.8"/><line x1="100.7" y1="83.5" x2="95.5" y2="80.5" stroke="#f6ecd0" stroke-width="1.6"/><text x="88.6" y="79.0" text-anchor="middle" font-size="7" fill="#f6ecd0">100</text><line x1="109.0" y1="61.0" x2="98.0" y2="60.8" stroke="#ff5a3c" stroke-width="2.4"/><text x="90.0" y="63.6" text-anchor="middle" font-size="8" font-weight="700" fill="#ff7a5c">88</text><text id="ldMph" x="60" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#ffe08a">0</text><text x="60" y="88" text-anchor="middle" font-size="5.5" letter-spacing="1.5" fill="#c9a247">MPH</text><g id="ldNeedle" style="transform-origin:60px 60px;transform:rotate(-120deg)"><polygon points="58.8,60 61.2,60 60.4,17 59.6,17" fill="#ff5a3c"/></g><circle cx="60" cy="60" r="4" fill="#f0c75c"/></svg></div><div class="ldRow"><div class="ldBar"><i></i><b class="ldCar"><svg class="ldCarSvg" viewBox="0 0 220 64" aria-hidden="true"><defs><linearGradient id="ldSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f6"/><stop offset=".55" stop-color="#aab2ba"/><stop offset="1" stop-color="#5d656e"/></linearGradient><linearGradient id="ldFire" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0"/><stop offset=".4" stop-color="#ff9a2e"/><stop offset="1" stop-color="#ff5a3c00"/></linearGradient></defs>
+<g class="ldFire"><path d="M30 44 L-70 40 L30 50 Z" fill="url(#ldFire)"/><path d="M30 46 L-40 44 L30 52 Z" fill="url(#ldFire)" opacity=".7"/></g>
+<path d="M30 46 L30 36 L66 29 L104 17 L146 15 L180 28 L214 34 L218 46 Z" fill="url(#ldSteel)" stroke="#2a3038" stroke-width="1.2"/>
+<path d="M108 20 L144 18 L170 28 L112 29 Z" fill="#1c2733" stroke="#2a3038" stroke-width="1"/>
+<path d="M66 30 L108 28 L110 44 L60 44 Z" fill="none" stroke="#6b737c" stroke-width=".9"/>
+<g stroke="#2a3038" stroke-width="1.3"><line x1="40" y1="34" x2="58" y2="31"/><line x1="40" y1="38" x2="58" y2="35"/><line x1="40" y1="42" x2="58" y2="39"/></g>
+<rect x="206" y="35" width="10" height="4" rx="1" fill="#ffe28a"/><rect x="30" y="37" width="5" height="4" rx="1" fill="#e5352b"/>
+<g><circle cx="62" cy="46" r="12" fill="#14171c"/><circle cx="62" cy="46" r="6" fill="#aeb6be"/><circle cx="62" cy="46" r="2" fill="#14171c"/></g>
+<g><circle cx="176" cy="46" r="12" fill="#14171c"/><circle cx="176" cy="46" r="6" fill="#aeb6be"/><circle cx="176" cy="46" r="2" fill="#14171c"/></g></svg></b></div><span id="ldPct">0%</span></div><p id="ldMsg">Stocking the shelves…</p></div></div>
+<main id="shell">
+ <header id="top" class="xvBar">
+  <a class="xvLogo" href="#" data-action="front" aria-label="Xtra-Vision, back to the front entrance"><img src="art/xtra-vision-logo.png" alt="Xtra-Vision" width="233" height="48"></a>
+  <span class="xvBranch"><i></i>Dundalk · Branch 001</span>
+   </header>
+ <section id="stage" aria-label="First person video store">
+  <canvas id="view" aria-label="Walk and browse the video store"></canvas>
+  <div class="vignette"></div>
+  <div class="aisle"><span><b></b> Store open</span><strong id="area">Front Entrance</strong><small id="areaLine">Dundalk high street</small></div>
+  <button id="clock" class="clock" data-action="front" title="Look out onto the high street"><span id="weatherIcon" aria-hidden="true"></span><strong id="storeTime">--:--</strong><small id="storePeriod">Local time</small></button>
+  <div id="reticle" aria-hidden="true"><b></b></div>
+  <div id="target" class="target" hidden><small id="targetType"></small><b id="targetTitle"></b><span id="targetKey"></span></div>
+  <div class="touchControls"><div id="joy" aria-label="Movement joystick"><div id="knob"></div></div><div class="touchButtons"><button id="touch-use" data-action="use">SELECT</button></div></div>
+  <div id="focusCard" hidden aria-hidden="true"><img id="targetArt" alt="" hidden><div><small id="fcType"></small><b id="fcTitle"></b><span id="fcKey"></span></div></div>
+  <div id="tip" aria-live="polite" role="status"></div>
+ </section>
+<footer id="hud" aria-label="Store status">
+  <div class="hudWeather"><span id="wxIcon" aria-hidden="true">☁</span><div><b id="wxTemp">--°</b><span id="wxText">Reading the sky…</span><small id="wxPlace">Dundalk</small></div></div>
+  <div class="hudNow"><span class="eyebrow">Ceiling speakers</span><b id="hudTrack">—</b><small id="hudTime">—</small></div>
+  <div class="hudKeys" id="hudKeys"><span><kbd>↑↓←→</kbd> walk</span><span><kbd>OK</kbd> browse discs</span><span><kbd>Menu</kbd> basket menu</span></div>
+ </footer>
+</main>
+<div id="overlay" hidden><section id="panel" role="dialog" aria-modal="true" aria-label="Store menu"></section></div>
+<template id="settingsTemplate">
+ <div class="settingsGrid">
+  <section><span class="eyebrow">01 / Sound desk</span><h3>Store audio</h3>
+   <label>Speaker music <output id="musicOut"></output><input type="range" min="0" max="100" id="music" step="5"></label>
+   <label>Sound effects <output id="effectsOut"></output><input type="range" min="0" max="100" id="effects" step="5"></label>
+   <label>Trailer volume <output id="trailerVolOut"></output><input type="range" min="0" max="100" id="trailerVol" step="5"></label>
+   <div class="actions"><button id="musicToggle"></button><button id="musicNext">Next track</button><button id="musicDownload">Save MIDI</button></div><p id="nowPlaying" role="status"></p><p>Original MIDI arrangements: in-house pastiches and public-domain melodies. No samples and no copyrighted pop recordings. The ceiling speakers get louder as you approach.</p>
+  </section>
+  <section><span class="eyebrow">04 / High street</span><h3>Live weather</h3><p>The window looks onto the real Dundalk forecast, updated every few minutes. Cars, walkers and the odd siren are generated live and never come inside.</p><p id="wxStatus" role="status">Reading the sky…</p><div class="actions"><button id="wxRefresh">Refresh weather</button><button id="wxLocate">Use my location</button></div><label for="wxStreet">Window light</label><select id="wxStreet"><option value="auto">Follow real time</option><option value="day">Always daytime</option><option value="night">Always night</option></select><p class="fine" id="saveStatus"></p></section>
+  <section><span class="eyebrow">02 / Metadata</span><h3>TMDB</h3><p>Load posters, descriptions and genres once. Browsing uses the saved details. Only the buttons below or in a DVD case make a new metadata request.</p>
+   <label for="tmdb">TMDB v3 API key or read access token</label><input id="tmdb" type="password" autocomplete="off" spellcheck="false"><div class="actions"><button id="tmdbSave">Save &amp; test TMDB</button><button data-action="qrTmdb">Get key via QR</button></div><p id="tmdbStatus" role="status"></p><div class="actions"><button id="tmdbSort">Load TMDB catalogue</button><button id="tmdbRefresh">Refresh TMDB catalogue</button></div><p id="sortStatus" role="status"></p>
+  </section>
+  <section><span class="eyebrow">03 / Personal shelf</span><h3>Letterboxd</h3><p>Export your data, unzip it, and choose watchlist.csv, watched.csv, ratings.csv or any list CSV. You can also paste CSV text.</p>
+   <label class="filebox" for="csvFile">Choose Letterboxd CSV files</label><input id="csvFile" type="file" accept=".csv,text/csv,text/plain" multiple>
+   <label for="csvPaste">Or paste CSV</label><textarea id="csvPaste" rows="2" placeholder="Name,Year,…"></textarea><div class="actions"><button id="csvImport">Import pasted CSV</button><button data-action="qrLetter">Open export QR</button><button id="csvDrop" aria-expanded="false" aria-controls="csvLinkBox">Import from a link ▾</button></div>
+   <div id="csvLinkBox" class="helpDrop" hidden><label for="csvUrl">Or import from a link</label><input id="csvUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://gist.github.com/you/…"><div class="actions"><button id="csvLink">Import from link</button></div><div id="csvHelpBox"><b>Easiest: GitHub Gist (free, works on the TV)</b><ol><li>On your phone or computer open <b>gist.github.com</b> and sign in.</li><li>Open your Letterboxd CSV (for example <i>watched.csv</i>) in any text editor, select all and copy.</li><li>Paste it into the Gist box, name the file <i>watched.csv</i>, then tap <b>Create public gist</b>.</li><li>Copy the page address from the browser bar. It looks like <i>gist.github.com/yourname/abc123…</i></li><li>On the TV, type or paste that address into the box above and press <b>Import from link</b>. Repeat for each CSV.</li></ol><b>Dropbox or Google Drive</b><p>Both can work if the file is shared to “anyone with the link” (Dropbox: end the link with <i>?dl=1</i>; Drive: Share, Anyone with the link). They often block apps from reading the file, so if you see an error use a Gist instead.</p></div></div><p id="letterStatus" role="status"></p>
+  </section>
+  <section><span class="eyebrow">04 / Personal shelf</span><h3>Trakt</h3><p>Link with a phone using a device code to import your watchlist, watched history and your own Trakt lists, each as its own shelf. Top lists loads Trakt’s weekly charts and only needs the Client ID below.</p>
+   <label for="traktId">Trakt application Client ID</label><input id="traktId" autocomplete="off" spellcheck="false">
+   <label for="traktSecret">Legacy Client Secret (only if your Trakt app has one)</label><input id="traktSecret" type="password" autocomplete="off" spellcheck="false">
+   <div class="actions"><button id="traktLink">Link Trakt</button><button id="traktCharts">Load top lists</button><button id="traktWatching">Load what I'm watching</button><button id="traktSync">Sync shelves</button><button id="traktDisconnect">Disconnect</button><button data-action="qrTraktApp">Get Client ID via QR</button></div><div id="traktCode"></div><p id="traktStatus" role="status"></p>
+  </section>
+    <section><span class="eyebrow">05 / Music link</span><h3>Spotify</h3><p>Link Spotify so inspecting a film for a few seconds plays its theme, and the iPod by the tills controls it. Needs Spotify Premium, your own app Client ID from developer.spotify.com, and this page address added there as a Redirect URI.</p>
+   <label for="spotClient">Spotify Client ID</label><input id="spotClient" autocomplete="off" spellcheck="false" placeholder="paste Client ID"><p>Redirect URI: <code id="spotRedirect"></code></p>
+   <div class="actions"><button id="spotConnect">Connect Spotify</button><button id="spotDisconnect">Disconnect</button></div><p id="spotStatus" role="status"></p></section>
+  <section><span class="eyebrow">06 / Storage</span><h3>Clear cache</h3><p>Frees up space (handy on a Fire Stick) by deleting saved cover art, cached film details and the shelf layout. Your accounts, keys, picks and settings are kept. Covers download again as you browse.</p>
+   <div class="actions"><button id="clearCache">Clear cache</button></div><p id="cacheStatus" role="status"></p></section>
+  <section><span class="eyebrow">05 / Shop floor</span><h3>Display &amp; Street</h3><label for="streetMode">Street lighting</label><select id="streetMode"><option value="auto">Automatic day / night cycle</option><option value="day">Hold daytime</option><option value="night">Hold nighttime</option></select><p>Automatic follows this device’s local time. The clock always shows local time, even when you preview daytime or night. The four in-store television sets loop a silent trailer reel; untick the box to switch them off.</p>
+  <label for="detailMode">Render detail</label><select id="detailMode"><option value="auto">Auto for this display</option><option value="lite">Performance</option><option value="detail">Sharpest (needs a fast device)</option></select><button type="button" id="specsBtn">Show device info</button><button type="button" id="liveBtn" hidden>Check for updates</button><button type="button" id="liveResetBtn" hidden>Use built-in version</button><label for="gfxMode">Graphics</label><select id="gfxMode"><option value="auto">GPU (experimental on Fire TV)</option><option value="soft">Software (safe)</option></select><label for="outsideMode">Outside the window</label><select id="outsideMode"><option value="auto">Auto (simple if the shop is slow)</option><option value="full">Full street, cars and people</option><option value="simple">Simple and fast</option></select><label for="artMode">Box art pictures</label><select id="artMode"><option value="0">Show (needs a restart to change)</option><option value="1">Off (uses far less memory)</option></select><label for="preloadMode">Box art loading</label><select id="preloadMode"><option value="0">Load as I walk (fastest start)</option><option value="1">Load all box art before I enter</option></select><label for="fpsLock">Frame rate</label><select id="fpsLock"><option value="auto">Automatic (30 locked on Fire TV)</option><option value="30">Locked at 30 (steadiest)</option><option value="60">Aim for 60 (picture shrinks to keep up)</option></select><label for="fpsMode">FPS counter</label><select id="fpsMode"><option value="0">Hidden</option><option value="1">Show in the top right</option></select><p>Loading everything first makes the opening screen last longer, then every case is ready on the shelves. It waits for your Trakt, Letterboxd and film database titles.</p><p id="displayNote"></p><p id="liveNote" hidden></p><label for="safeMode">Safe mode</label><select id="safeMode"><option value="0">Off (your own settings)</option><option value="1">On (lightest possible)</option></select><p id="safeNote">Safe mode uses the smallest picture, a simple street, drawn box covers instead of pictures and a steady 30 frames a second. It never changes your own settings, so turning it off puts everything back.</p>
+  <label for="deviceMode">Controls shown</label><select id="deviceMode"><option value="auto">Detect my device</option><option value="firetv">Fire TV remote</option><option value="ios">iPhone / iPad</option><option value="desktop">Keyboard and mouse</option></select><p id="deviceNote"></p></section>
+ </div><p id="saveStatus" class="credits" role="status"></p><p class="credits">Unofficial fan project, not affiliated with Xtra-Vision, Stremio, Letterboxd or Trakt. Built-in artwork and metadata via Cinemeta / MetaHub. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</template>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  const DEFAULT_LINE_HEIGHT = 16;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  const PICK_CAPABILITIES = ["pick"];
+  const PICK_CHAIN_LENGTH = 4;
+  const PICK_MAX_TEXT_CHARS = 120;
+  const PICK_MAX_HTML_CHARS = 300;
+
+  function truncate(value, maxChars) {
+    return value.length > maxChars ? value.slice(0, maxChars - 1) + "…" : value;
+  }
+
+  function isPickableElement(element) {
+    return (
+      element instanceof Element &&
+      element !== document.documentElement &&
+      element !== document.body
+    );
+  }
+
+  function resolvePickTarget(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const element = document.elementFromPoint(x, y);
+    return isPickableElement(element) ? element.closest("svg") || element : null;
+  }
+
+  function pickLabel(element) {
+    if (element.id) return element.localName + "#" + element.id;
+    return [element.localName].concat(Array.from(element.classList).slice(0, 2)).join(".");
+  }
+
+  // Only attributes that help find the element in source. data-* values and URL
+  // query strings or fragments can carry tokens.
+  const PICK_ATTRIBUTES = new Set([
+    "id",
+    "class",
+    "name",
+    "type",
+    "role",
+    "alt",
+    "aria-label",
+    "href",
+    "src",
+  ]);
+
+  function pickAttributeValue(attribute) {
+    return attribute.name === "href" || attribute.name === "src"
+      ? attribute.value.split(/[?#]/)[0]
+      : attribute.value;
+  }
+
+  function describePickElement(element) {
+    const chain = [];
+    for (
+      let current = element;
+      isPickableElement(current) && chain.length < PICK_CHAIN_LENGTH;
+      current = current.parentElement
+    ) {
+      chain.unshift(current);
+    }
+    const attributes = Array.from(element.attributes)
+      .filter((attribute) => PICK_ATTRIBUTES.has(attribute.name))
+      .map((attribute) => ` ${attribute.name}="${pickAttributeValue(attribute).replace(/"/g, "&quot;")}"`)
+      .join("");
+    const text = (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
+    return {
+      chain: chain.map(pickLabel),
+      html: truncate(`<${element.localName}${attributes}>`, PICK_MAX_HTML_CHARS),
+      text: text ? truncate(text, PICK_MAX_TEXT_CHARS) : undefined,
+    };
+  }
+
+  // Hover asks once per frame, and innerText on a large section forces layout,
+  // so only the rect is re-read while the pointer stays on the same element.
+  // Clicks ask for fresh details since the page may have changed the element.
+  let lastPick = null;
+
+  function describePickTarget(element, fresh) {
+    if (fresh || lastPick?.element !== element) {
+      lastPick = { element, details: describePickElement(element) };
+    }
+    const rect = element.getBoundingClientRect();
+    return {
+      rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+      ...lastPick.details,
+    };
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+      capabilities: PICK_CAPABILITIES,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_PICK") {
+      const element = resolvePickTarget(event.data.x, event.data.y);
+      postToTrustedTop({
+        type: "INLINE_EDIT_PICK_RESULT",
+        seq: event.data.seq,
+        target: element ? describePickTarget(element, event.data.fresh === true) : null,
+      });
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_BY") {
+      const { deltaX, deltaY, deltaMode } = event.data;
+      if (!scrollForwarding || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
+      if (deltaMode !== 0 && deltaMode !== 1 && deltaMode !== 2) return;
+      const lineHeight =
+        parseFloat(getComputedStyle(document.documentElement).lineHeight) || DEFAULT_LINE_HEIGHT;
+      const scaleX = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerWidth : 1;
+      const scaleY = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerHeight : 1;
+      // The selection overlay receives the wheel event instead of this iframe.
+      // Instant scrolling preserves trackpad deltas even on smooth-scroll sites.
+      window.scrollBy({ left: deltaX * scaleX, top: deltaY * scaleY, behavior: "instant" });
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>

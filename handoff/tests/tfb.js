@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:393,height:760},hasTouch:true});
+p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2500);
+await p.evaluate(()=>{const b=document.createElement('button');b.dataset.action='fish';document.body.appendChild(b);b.click()});
+await p.waitForTimeout(600);
+console.log(await p.evaluate(()=>typeof fishEvent));
+await p.evaluate(()=>fishEvent('caught',{title:'Plan 9 from Outer Space',year:'1959',genre:['Sci-Fi'],id:'p9'}));
+await p.waitForTimeout(500);await p.screenshot({path:'fb_0.png'});
+await p.keyboard.press('Enter');await p.waitForTimeout(500);
+console.log(await p.evaluate(()=>[document.getElementById('fishCatch').hidden,document.getElementById('fishNote').textContent,JSON.parse(localStorage.getItem('xv:v3:picks')||'[]').length]));
+await b.close()})();

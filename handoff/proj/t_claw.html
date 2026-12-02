@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#000"><canvas id=c style="width:393px;height:420px"></canvas>
+<script src="games.js"></script><script>
+const prizes=Array.from({length:8},(_,i)=>({title:'Film '+i,poster:'art/test-p.jpg'}));
+window.rig=xvGames.claw(document.getElementById('c'),{prizes,refill:()=>prizes,onEvent:()=>{}});
+</script>

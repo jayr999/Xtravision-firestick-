@@ -1,0 +1,7661 @@
+{
+ "units": "tiles",
+ "zones": [
+  {
+   "code": "c",
+   "name": "New Releases"
+  },
+  {
+   "code": "I",
+   "name": "Classics"
+  },
+  {
+   "code": "T",
+   "name": "Trakt"
+  },
+  {
+   "code": "B",
+   "name": "History"
+  },
+  {
+   "code": "L",
+   "name": "Letterboxd"
+  },
+  {
+   "code": "F",
+   "name": "Family"
+  },
+  {
+   "code": "e",
+   "name": "80s & 90s"
+  },
+  {
+   "code": "D",
+   "name": "Drama"
+  },
+  {
+   "code": "N",
+   "name": "Sci-Fi"
+  },
+  {
+   "code": "E",
+   "name": "Adventure"
+  },
+  {
+   "code": "V",
+   "name": "TV Box Sets"
+  },
+  {
+   "code": "W",
+   "name": "Animation"
+  },
+  {
+   "code": "d",
+   "name": "2000s Hits"
+  },
+  {
+   "code": "H",
+   "name": "Horror"
+  },
+  {
+   "code": "S",
+   "name": "Fantasy"
+  },
+  {
+   "code": "P",
+   "name": "TV Movies"
+  },
+  {
+   "code": "A",
+   "name": "Action"
+  },
+  {
+   "code": "X",
+   "name": "Crime"
+  },
+  {
+   "code": "f",
+   "name": "Top Rated"
+  },
+  {
+   "code": "Z",
+   "name": "Thrillers"
+  },
+  {
+   "code": "Y",
+   "name": "Mystery"
+  },
+  {
+   "code": "R",
+   "name": "Romance"
+  },
+  {
+   "code": "M",
+   "name": "Music & Musicals"
+  },
+  {
+   "code": "Q",
+   "name": "War"
+  },
+  {
+   "code": "i",
+   "name": "Quick Watch"
+  },
+  {
+   "code": "J",
+   "name": "Westerns"
+  },
+  {
+   "code": "K",
+   "name": "Short Films"
+  },
+  {
+   "code": "C",
+   "name": "Comedy"
+  },
+  {
+   "code": "O",
+   "name": "World Cinema"
+  },
+  {
+   "code": "G",
+   "name": "Documentaries"
+  },
+  {
+   "code": "q",
+   "name": "Reviews screen"
+  },
+  {
+   "code": "U",
+   "name": "Trailer TV"
+  },
+  {
+   "code": "u",
+   "name": "Aisle Trailer TV"
+  },
+  {
+   "code": "v",
+   "name": "Front Trailer TV"
+  },
+  {
+   "code": "w",
+   "name": "Back Wall Trailer TV"
+  },
+  {
+   "code": "@",
+   "name": "Front Entrance"
+  },
+  {
+   "code": "$",
+   "name": "Concessions & terminal"
+  },
+  {
+   "code": "b",
+   "name": "Bargain Bin"
+  },
+  {
+   "code": "k",
+   "name": "Coke fridge"
+  },
+  {
+   "code": "j",
+   "name": "Snack shelf"
+  },
+  {
+   "code": "?",
+   "name": "Claw machine"
+  },
+  {
+   "code": "m",
+   "name": "Movie Deal"
+  },
+  {
+   "code": "g",
+   "name": "Games Deal"
+  }
+ ],
+ "d": {
+  "c": {
+   "c": {
+    "straight": 0,
+    "walk": 0
+   },
+   "I": {
+    "straight": 4,
+    "walk": 4
+   },
+   "T": {
+    "straight": 8,
+    "walk": 8
+   },
+   "B": {
+    "straight": 16,
+    "walk": 16
+   },
+   "L": {
+    "straight": 20,
+    "walk": 20
+   },
+   "F": {
+    "straight": 24,
+    "walk": 24
+   },
+   "e": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "D": {
+    "straight": 5,
+    "walk": 7
+   },
+   "N": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "E": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "V": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "W": {
+    "straight": 24.19,
+    "walk": 27
+   },
+   "d": {
+    "straight": 6,
+    "walk": 9.5
+   },
+   "H": {
+    "straight": 6.42,
+    "walk": 9
+   },
+   "S": {
+    "straight": 10,
+    "walk": 14
+   },
+   "P": {
+    "straight": 17.09,
+    "walk": 22
+   },
+   "A": {
+    "straight": 20.88,
+    "walk": 26
+   },
+   "X": {
+    "straight": 24.52,
+    "walk": 29
+   },
+   "f": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "Z": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "Y": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "R": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "M": {
+    "straight": 22.36,
+    "walk": 30
+   },
+   "Q": {
+    "straight": 26,
+    "walk": 34
+   },
+   "i": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "J": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "K": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "C": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "O": {
+    "straight": 24.41,
+    "walk": 34
+   },
+   "G": {
+    "straight": 27.78,
+    "walk": 38
+   },
+   "q": {
+    "straight": 17.72,
+    "walk": 25.25
+   },
+   "U": {
+    "straight": 28.23,
+    "walk": 38.25
+   },
+   "u": {
+    "straight": 2.56,
+    "walk": 4.5
+   },
+   "v": {
+    "straight": 25.05,
+    "walk": 26.5
+   },
+   "w": {
+    "straight": 10.22,
+    "walk": 12.5
+   },
+   "@": {
+    "straight": 12.99,
+    "walk": 17.25
+   },
+   "$": {
+    "straight": 21.68,
+    "walk": 24.5
+   },
+   "b": {
+    "straight": 9,
+    "walk": 12.25
+   },
+   "k": {
+    "straight": 25.35,
+    "walk": 29.25
+   },
+   "j": {
+    "straight": 25.01,
+    "walk": 29
+   },
+   "?": {
+    "straight": 7.04,
+    "walk": 9.75
+   },
+   "m": {
+    "straight": 16.79,
+    "walk": 21.25
+   },
+   "g": {
+    "straight": 19.67,
+    "walk": 24.25
+   }
+  },
+  "I": {
+   "c": {
+    "straight": 4,
+    "walk": 4
+   },
+   "I": {
+    "straight": 0,
+    "walk": 0
+   },
+   "T": {
+    "straight": 4,
+    "walk": 4
+   },
+   "B": {
+    "straight": 12,
+    "walk": 12
+   },
+   "L": {
+    "straight": 16,
+    "walk": 16
+   },
+   "F": {
+    "straight": 20,
+    "walk": 20
+   },
+   "e": {
+    "straight": 5,
+    "walk": 7
+   },
+   "D": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "N": {
+    "straight": 5,
+    "walk": 7
+   },
+   "E": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "V": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "W": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "d": {
+    "straight": 7.21,
+    "walk": 10
+   },
+   "H": {
+    "straight": 5.02,
+    "walk": 8.5
+   },
+   "S": {
+    "straight": 7.21,
+    "walk": 10
+   },
+   "P": {
+    "straight": 13.42,
+    "walk": 18
+   },
+   "A": {
+    "straight": 17.09,
+    "walk": 22
+   },
+   "X": {
+    "straight": 20.62,
+    "walk": 25
+   },
+   "f": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "Z": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "Y": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "R": {
+    "straight": 15.62,
+    "walk": 22
+   },
+   "M": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "Q": {
+    "straight": 22.36,
+    "walk": 30
+   },
+   "i": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "J": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "K": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "C": {
+    "straight": 18.44,
+    "walk": 26
+   },
+   "O": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "G": {
+    "straight": 24.41,
+    "walk": 34
+   },
+   "q": {
+    "straight": 15.29,
+    "walk": 21.25
+   },
+   "U": {
+    "straight": 24.76,
+    "walk": 34.25
+   },
+   "u": {
+    "straight": 5.83,
+    "walk": 7.5
+   },
+   "v": {
+    "straight": 21.05,
+    "walk": 22.5
+   },
+   "w": {
+    "straight": 11.47,
+    "walk": 15.5
+   },
+   "@": {
+    "straight": 9.41,
+    "walk": 13.25
+   },
+   "$": {
+    "straight": 17.73,
+    "walk": 20.5
+   },
+   "b": {
+    "straight": 5.73,
+    "walk": 8.25
+   },
+   "k": {
+    "straight": 21.41,
+    "walk": 25.25
+   },
+   "j": {
+    "straight": 21.08,
+    "walk": 25
+   },
+   "?": {
+    "straight": 4.2,
+    "walk": 5.75
+   },
+   "m": {
+    "straight": 13.02,
+    "walk": 17.25
+   },
+   "g": {
+    "straight": 15.83,
+    "walk": 20.25
+   }
+  },
+  "T": {
+   "c": {
+    "straight": 8,
+    "walk": 8
+   },
+   "I": {
+    "straight": 4,
+    "walk": 4
+   },
+   "T": {
+    "straight": 0,
+    "walk": 0
+   },
+   "B": {
+    "straight": 8,
+    "walk": 8
+   },
+   "L": {
+    "straight": 12,
+    "walk": 12
+   },
+   "F": {
+    "straight": 16,
+    "walk": 16
+   },
+   "e": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "D": {
+    "straight": 5,
+    "walk": 7
+   },
+   "N": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "E": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "V": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "W": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "d": {
+    "straight": 10,
+    "walk": 14
+   },
+   "H": {
+    "straight": 6.42,
+    "walk": 9
+   },
+   "S": {
+    "straight": 6,
+    "walk": 9.5
+   },
+   "P": {
+    "straight": 10,
+    "walk": 14
+   },
+   "A": {
+    "straight": 13.42,
+    "walk": 18
+   },
+   "X": {
+    "straight": 16.77,
+    "walk": 21
+   },
+   "f": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "Z": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "Y": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "R": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "M": {
+    "straight": 15.62,
+    "walk": 22
+   },
+   "Q": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "i": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "J": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "K": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "C": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "O": {
+    "straight": 18.44,
+    "walk": 26
+   },
+   "G": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "q": {
+    "straight": 13.63,
+    "walk": 17.25
+   },
+   "U": {
+    "straight": 21.47,
+    "walk": 30.25
+   },
+   "u": {
+    "straight": 9.67,
+    "walk": 11.5
+   },
+   "v": {
+    "straight": 17.06,
+    "walk": 18.5
+   },
+   "w": {
+    "straight": 13.81,
+    "walk": 19.5
+   },
+   "@": {
+    "straight": 6.36,
+    "walk": 9.25
+   },
+   "$": {
+    "straight": 13.8,
+    "walk": 16.5
+   },
+   "b": {
+    "straight": 4.08,
+    "walk": 7.75
+   },
+   "k": {
+    "straight": 17.5,
+    "walk": 21.25
+   },
+   "j": {
+    "straight": 17.19,
+    "walk": 21
+   },
+   "?": {
+    "straight": 4.2,
+    "walk": 5.75
+   },
+   "m": {
+    "straight": 9.46,
+    "walk": 13.25
+   },
+   "g": {
+    "straight": 12.1,
+    "walk": 16.25
+   }
+  },
+  "B": {
+   "c": {
+    "straight": 16,
+    "walk": 16
+   },
+   "I": {
+    "straight": 12,
+    "walk": 12
+   },
+   "T": {
+    "straight": 8,
+    "walk": 8
+   },
+   "B": {
+    "straight": 0,
+    "walk": 0
+   },
+   "L": {
+    "straight": 4,
+    "walk": 4
+   },
+   "F": {
+    "straight": 8,
+    "walk": 8
+   },
+   "e": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "D": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "N": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "E": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "V": {
+    "straight": 5,
+    "walk": 7
+   },
+   "W": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "d": {
+    "straight": 17.09,
+    "walk": 22
+   },
+   "H": {
+    "straight": 13.01,
+    "walk": 17
+   },
+   "S": {
+    "straight": 10,
+    "walk": 14
+   },
+   "P": {
+    "straight": 6,
+    "walk": 9.5
+   },
+   "A": {
+    "straight": 7.21,
+    "walk": 10
+   },
+   "X": {
+    "straight": 9.44,
+    "walk": 13
+   },
+   "f": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "Z": {
+    "straight": 15.62,
+    "walk": 22
+   },
+   "Y": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "R": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "M": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "Q": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "i": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "J": {
+    "straight": 18.44,
+    "walk": 26
+   },
+   "K": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "C": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "O": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "G": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "q": {
+    "straight": 13.61,
+    "walk": 16.75
+   },
+   "U": {
+    "straight": 15.91,
+    "walk": 22.25
+   },
+   "u": {
+    "straight": 17.56,
+    "walk": 19.5
+   },
+   "v": {
+    "straight": 9.09,
+    "walk": 10.5
+   },
+   "w": {
+    "straight": 20.13,
+    "walk": 27.5
+   },
+   "@": {
+    "straight": 6.34,
+    "walk": 8.75
+   },
+   "$": {
+    "straight": 6.21,
+    "walk": 8.5
+   },
+   "b": {
+    "straight": 8.96,
+    "walk": 11.75
+   },
+   "k": {
+    "straight": 9.9,
+    "walk": 13.25
+   },
+   "j": {
+    "straight": 9.67,
+    "walk": 13
+   },
+   "?": {
+    "straight": 10.66,
+    "walk": 13.75
+   },
+   "m": {
+    "straight": 5.01,
+    "walk": 8.75
+   },
+   "g": {
+    "straight": 5.84,
+    "walk": 8.25
+   }
+  },
+  "L": {
+   "c": {
+    "straight": 20,
+    "walk": 20
+   },
+   "I": {
+    "straight": 16,
+    "walk": 16
+   },
+   "T": {
+    "straight": 12,
+    "walk": 12
+   },
+   "B": {
+    "straight": 4,
+    "walk": 4
+   },
+   "L": {
+    "straight": 0,
+    "walk": 0
+   },
+   "F": {
+    "straight": 4,
+    "walk": 4
+   },
+   "e": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "D": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "N": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "E": {
+    "straight": 5,
+    "walk": 7
+   },
+   "V": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "W": {
+    "straight": 5,
+    "walk": 7
+   },
+   "d": {
+    "straight": 20.88,
+    "walk": 26
+   },
+   "H": {
+    "straight": 16.77,
+    "walk": 21
+   },
+   "S": {
+    "straight": 13.42,
+    "walk": 18
+   },
+   "P": {
+    "straight": 7.21,
+    "walk": 10
+   },
+   "A": {
+    "straight": 6,
+    "walk": 9.5
+   },
+   "X": {
+    "straight": 6.42,
+    "walk": 9
+   },
+   "f": {
+    "straight": 22.36,
+    "walk": 30
+   },
+   "Z": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "Y": {
+    "straight": 15.62,
+    "walk": 22
+   },
+   "R": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "M": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "Q": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "i": {
+    "straight": 24.41,
+    "walk": 34
+   },
+   "J": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "K": {
+    "straight": 18.44,
+    "walk": 26
+   },
+   "C": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "O": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "G": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "q": {
+    "straight": 15.27,
+    "walk": 20.75
+   },
+   "U": {
+    "straight": 14.04,
+    "walk": 18.25
+   },
+   "u": {
+    "straight": 21.53,
+    "walk": 23.5
+   },
+   "v": {
+    "straight": 5.14,
+    "walk": 6.5
+   },
+   "w": {
+    "straight": 23.67,
+    "walk": 31.5
+   },
+   "@": {
+    "straight": 9.38,
+    "walk": 12.75
+   },
+   "$": {
+    "straight": 3.26,
+    "walk": 5.5
+   },
+   "b": {
+    "straight": 12.66,
+    "walk": 15.75
+   },
+   "k": {
+    "straight": 6.47,
+    "walk": 9.25
+   },
+   "j": {
+    "straight": 6.37,
+    "walk": 9
+   },
+   "?": {
+    "straight": 14.48,
+    "walk": 17.75
+   },
+   "m": {
+    "straight": 6.4,
+    "walk": 8.75
+   },
+   "g": {
+    "straight": 5.1,
+    "walk": 7.75
+   }
+  },
+  "F": {
+   "c": {
+    "straight": 24,
+    "walk": 24
+   },
+   "I": {
+    "straight": 20,
+    "walk": 20
+   },
+   "T": {
+    "straight": 16,
+    "walk": 16
+   },
+   "B": {
+    "straight": 8,
+    "walk": 8
+   },
+   "L": {
+    "straight": 4,
+    "walk": 4
+   },
+   "F": {
+    "straight": 0,
+    "walk": 0
+   },
+   "e": {
+    "straight": 24.19,
+    "walk": 27
+   },
+   "D": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "N": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "E": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "V": {
+    "straight": 5,
+    "walk": 7
+   },
+   "W": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "d": {
+    "straight": 24.74,
+    "walk": 30
+   },
+   "H": {
+    "straight": 20.62,
+    "walk": 25
+   },
+   "S": {
+    "straight": 17.09,
+    "walk": 22
+   },
+   "P": {
+    "straight": 10,
+    "walk": 14
+   },
+   "A": {
+    "straight": 7.21,
+    "walk": 10
+   },
+   "X": {
+    "straight": 5.02,
+    "walk": 8.5
+   },
+   "f": {
+    "straight": 26,
+    "walk": 34
+   },
+   "Z": {
+    "straight": 22.36,
+    "walk": 30
+   },
+   "Y": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "R": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "M": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "Q": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "i": {
+    "straight": 27.78,
+    "walk": 38
+   },
+   "J": {
+    "straight": 24.41,
+    "walk": 34
+   },
+   "K": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "C": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "O": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "G": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "q": {
+    "straight": 17.69,
+    "walk": 24.75
+   },
+   "U": {
+    "straight": 13.16,
+    "walk": 16.25
+   },
+   "u": {
+    "straight": 25.52,
+    "walk": 27.5
+   },
+   "v": {
+    "straight": 1.51,
+    "walk": 2.5
+   },
+   "w": {
+    "straight": 27.34,
+    "walk": 35.5
+   },
+   "@": {
+    "straight": 12.95,
+    "walk": 16.75
+   },
+   "$": {
+    "straight": 3.84,
+    "walk": 5.5
+   },
+   "b": {
+    "straight": 16.49,
+    "walk": 19.75
+   },
+   "k": {
+    "straight": 4.21,
+    "walk": 6.75
+   },
+   "j": {
+    "straight": 4.42,
+    "walk": 7.5
+   },
+   "?": {
+    "straight": 18.37,
+    "walk": 21.75
+   },
+   "m": {
+    "straight": 9.42,
+    "walk": 12.75
+   },
+   "g": {
+    "straight": 7.06,
+    "walk": 9.75
+   }
+  },
+  "e": {
+   "c": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "I": {
+    "straight": 5,
+    "walk": 7
+   },
+   "T": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "B": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "L": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "F": {
+    "straight": 24.19,
+    "walk": 27
+   },
+   "e": {
+    "straight": 0,
+    "walk": 0
+   },
+   "D": {
+    "straight": 4,
+    "walk": 4
+   },
+   "N": {
+    "straight": 8,
+    "walk": 8
+   },
+   "E": {
+    "straight": 16,
+    "walk": 16
+   },
+   "V": {
+    "straight": 20,
+    "walk": 20
+   },
+   "W": {
+    "straight": 24,
+    "walk": 24
+   },
+   "d": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "H": {
+    "straight": 4.48,
+    "walk": 6
+   },
+   "S": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "P": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "A": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "X": {
+    "straight": 24.08,
+    "walk": 26
+   },
+   "f": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "Z": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "Y": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "R": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "M": {
+    "straight": 21.19,
+    "walk": 27
+   },
+   "Q": {
+    "straight": 25,
+    "walk": 31
+   },
+   "i": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "J": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "K": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "C": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "O": {
+    "straight": 22.83,
+    "walk": 31
+   },
+   "G": {
+    "straight": 26.4,
+    "walk": 35
+   },
+   "q": {
+    "straight": 15.65,
+    "walk": 22.25
+   },
+   "U": {
+    "straight": 26.97,
+    "walk": 35.25
+   },
+   "u": {
+    "straight": 1.68,
+    "walk": 2
+   },
+   "v": {
+    "straight": 25.09,
+    "walk": 25.5
+   },
+   "w": {
+    "straight": 7.26,
+    "walk": 9.5
+   },
+   "@": {
+    "straight": 14.4,
+    "walk": 20.25
+   },
+   "$": {
+    "straight": 22.29,
+    "walk": 27.5
+   },
+   "b": {
+    "straight": 10.7,
+    "walk": 15.25
+   },
+   "k": {
+    "straight": 26,
+    "walk": 32.25
+   },
+   "j": {
+    "straight": 25.7,
+    "walk": 32
+   },
+   "?": {
+    "straight": 8.99,
+    "walk": 12.75
+   },
+   "m": {
+    "straight": 17.91,
+    "walk": 24.25
+   },
+   "g": {
+    "straight": 20.63,
+    "walk": 27.25
+   }
+  },
+  "D": {
+   "c": {
+    "straight": 5,
+    "walk": 7
+   },
+   "I": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "T": {
+    "straight": 5,
+    "walk": 7
+   },
+   "B": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "L": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "F": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "e": {
+    "straight": 4,
+    "walk": 4
+   },
+   "D": {
+    "straight": 0,
+    "walk": 0
+   },
+   "N": {
+    "straight": 4,
+    "walk": 4
+   },
+   "E": {
+    "straight": 12,
+    "walk": 12
+   },
+   "V": {
+    "straight": 16,
+    "walk": 16
+   },
+   "W": {
+    "straight": 20,
+    "walk": 20
+   },
+   "d": {
+    "straight": 5,
+    "walk": 7
+   },
+   "H": {
+    "straight": 2.02,
+    "walk": 5.5
+   },
+   "S": {
+    "straight": 5,
+    "walk": 7
+   },
+   "P": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "A": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "X": {
+    "straight": 20.1,
+    "walk": 22
+   },
+   "f": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "Z": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "Y": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "R": {
+    "straight": 13.89,
+    "walk": 19
+   },
+   "M": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "Q": {
+    "straight": 21.19,
+    "walk": 27
+   },
+   "i": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "J": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "K": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "C": {
+    "straight": 16.28,
+    "walk": 23
+   },
+   "O": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "G": {
+    "straight": 22.83,
+    "walk": 31
+   },
+   "q": {
+    "straight": 12.83,
+    "walk": 18.25
+   },
+   "U": {
+    "straight": 23.31,
+    "walk": 31.25
+   },
+   "u": {
+    "straight": 5.5,
+    "walk": 6
+   },
+   "v": {
+    "straight": 21.1,
+    "walk": 21.5
+   },
+   "w": {
+    "straight": 8.94,
+    "walk": 12.5
+   },
+   "@": {
+    "straight": 11.28,
+    "walk": 16.25
+   },
+   "$": {
+    "straight": 18.46,
+    "walk": 23.5
+   },
+   "b": {
+    "straight": 8.14,
+    "walk": 11.25
+   },
+   "k": {
+    "straight": 22.18,
+    "walk": 28.25
+   },
+   "j": {
+    "straight": 21.9,
+    "walk": 28
+   },
+   "?": {
+    "straight": 6.98,
+    "walk": 8.75
+   },
+   "m": {
+    "straight": 14.44,
+    "walk": 20.25
+   },
+   "g": {
+    "straight": 17.02,
+    "walk": 23.25
+   }
+  },
+  "N": {
+   "c": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "I": {
+    "straight": 5,
+    "walk": 7
+   },
+   "T": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "B": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "L": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "F": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "e": {
+    "straight": 8,
+    "walk": 8
+   },
+   "D": {
+    "straight": 4,
+    "walk": 4
+   },
+   "N": {
+    "straight": 0,
+    "walk": 0
+   },
+   "E": {
+    "straight": 8,
+    "walk": 8
+   },
+   "V": {
+    "straight": 12,
+    "walk": 12
+   },
+   "W": {
+    "straight": 16,
+    "walk": 16
+   },
+   "d": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "H": {
+    "straight": 4.48,
+    "walk": 6
+   },
+   "S": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "P": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "A": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "X": {
+    "straight": 16.13,
+    "walk": 18
+   },
+   "f": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "Z": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "Y": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "R": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "M": {
+    "straight": 13.89,
+    "walk": 19
+   },
+   "Q": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "i": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "J": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "K": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "C": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "O": {
+    "straight": 16.28,
+    "walk": 23
+   },
+   "G": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "q": {
+    "straight": 10.8,
+    "walk": 14.25
+   },
+   "U": {
+    "straight": 19.78,
+    "walk": 27.25
+   },
+   "u": {
+    "straight": 9.47,
+    "walk": 10
+   },
+   "v": {
+    "straight": 17.12,
+    "walk": 17.5
+   },
+   "w": {
+    "straight": 11.79,
+    "walk": 16.5
+   },
+   "@": {
+    "straight": 8.89,
+    "walk": 12.25
+   },
+   "$": {
+    "straight": 14.72,
+    "walk": 19.5
+   },
+   "b": {
+    "straight": 7.08,
+    "walk": 10.75
+   },
+   "k": {
+    "straight": 18.43,
+    "walk": 24.25
+   },
+   "j": {
+    "straight": 18.18,
+    "walk": 24
+   },
+   "?": {
+    "straight": 6.98,
+    "walk": 8.75
+   },
+   "m": {
+    "straight": 11.33,
+    "walk": 16.25
+   },
+   "g": {
+    "straight": 13.62,
+    "walk": 19.25
+   }
+  },
+  "E": {
+   "c": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "I": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "T": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "B": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "L": {
+    "straight": 5,
+    "walk": 7
+   },
+   "F": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "e": {
+    "straight": 16,
+    "walk": 16
+   },
+   "D": {
+    "straight": 12,
+    "walk": 12
+   },
+   "N": {
+    "straight": 8,
+    "walk": 8
+   },
+   "E": {
+    "straight": 0,
+    "walk": 0
+   },
+   "V": {
+    "straight": 4,
+    "walk": 4
+   },
+   "W": {
+    "straight": 8,
+    "walk": 8
+   },
+   "d": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "H": {
+    "straight": 12.17,
+    "walk": 14
+   },
+   "S": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "P": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "A": {
+    "straight": 5,
+    "walk": 7
+   },
+   "X": {
+    "straight": 8.25,
+    "walk": 10
+   },
+   "f": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "Z": {
+    "straight": 13.89,
+    "walk": 19
+   },
+   "Y": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "R": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "M": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "Q": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "i": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "J": {
+    "straight": 16.28,
+    "walk": 23
+   },
+   "K": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "C": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "O": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "G": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "q": {
+    "straight": 10.78,
+    "walk": 13.75
+   },
+   "U": {
+    "straight": 13.54,
+    "walk": 19.25
+   },
+   "u": {
+    "straight": 17.45,
+    "walk": 18
+   },
+   "v": {
+    "straight": 9.21,
+    "walk": 9.5
+   },
+   "w": {
+    "straight": 18.8,
+    "walk": 24.5
+   },
+   "@": {
+    "straight": 8.87,
+    "walk": 11.75
+   },
+   "$": {
+    "straight": 8.06,
+    "walk": 11.5
+   },
+   "b": {
+    "straight": 10.67,
+    "walk": 14.75
+   },
+   "k": {
+    "straight": 11.47,
+    "walk": 16.25
+   },
+   "j": {
+    "straight": 11.35,
+    "walk": 16
+   },
+   "?": {
+    "straight": 12.03,
+    "walk": 16.75
+   },
+   "m": {
+    "straight": 8.01,
+    "walk": 11.75
+   },
+   "g": {
+    "straight": 8.55,
+    "walk": 11.25
+   }
+  },
+  "V": {
+   "c": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "I": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "T": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "B": {
+    "straight": 5,
+    "walk": 7
+   },
+   "L": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "F": {
+    "straight": 5,
+    "walk": 7
+   },
+   "e": {
+    "straight": 20,
+    "walk": 20
+   },
+   "D": {
+    "straight": 16,
+    "walk": 16
+   },
+   "N": {
+    "straight": 12,
+    "walk": 12
+   },
+   "E": {
+    "straight": 4,
+    "walk": 4
+   },
+   "V": {
+    "straight": 0,
+    "walk": 0
+   },
+   "W": {
+    "straight": 4,
+    "walk": 4
+   },
+   "d": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "H": {
+    "straight": 16.13,
+    "walk": 18
+   },
+   "S": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "P": {
+    "straight": 5,
+    "walk": 7
+   },
+   "A": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "X": {
+    "straight": 4.48,
+    "walk": 6
+   },
+   "f": {
+    "straight": 21.19,
+    "walk": 27
+   },
+   "Z": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "Y": {
+    "straight": 13.89,
+    "walk": 19
+   },
+   "R": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "M": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "Q": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "i": {
+    "straight": 22.83,
+    "walk": 31
+   },
+   "J": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "K": {
+    "straight": 16.28,
+    "walk": 23
+   },
+   "C": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "O": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "G": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "q": {
+    "straight": 12.81,
+    "walk": 17.75
+   },
+   "U": {
+    "straight": 11.29,
+    "walk": 15.25
+   },
+   "u": {
+    "straight": 21.45,
+    "walk": 22
+   },
+   "v": {
+    "straight": 5.36,
+    "walk": 5.5
+   },
+   "w": {
+    "straight": 22.55,
+    "walk": 28.5
+   },
+   "@": {
+    "straight": 11.25,
+    "walk": 15.75
+   },
+   "$": {
+    "straight": 6.09,
+    "walk": 8.5
+   },
+   "b": {
+    "straight": 13.92,
+    "walk": 18.75
+   },
+   "k": {
+    "straight": 8.68,
+    "walk": 12.25
+   },
+   "j": {
+    "straight": 8.71,
+    "walk": 12
+   },
+   "?": {
+    "straight": 15.52,
+    "walk": 20.75
+   },
+   "m": {
+    "straight": 8.94,
+    "walk": 11.75
+   },
+   "g": {
+    "straight": 8.06,
+    "walk": 10.75
+   }
+  },
+  "W": {
+   "c": {
+    "straight": 24.19,
+    "walk": 27
+   },
+   "I": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "T": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "B": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "L": {
+    "straight": 5,
+    "walk": 7
+   },
+   "F": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "e": {
+    "straight": 24,
+    "walk": 24
+   },
+   "D": {
+    "straight": 20,
+    "walk": 20
+   },
+   "N": {
+    "straight": 16,
+    "walk": 16
+   },
+   "E": {
+    "straight": 8,
+    "walk": 8
+   },
+   "V": {
+    "straight": 4,
+    "walk": 4
+   },
+   "W": {
+    "straight": 0,
+    "walk": 0
+   },
+   "d": {
+    "straight": 24.19,
+    "walk": 27
+   },
+   "H": {
+    "straight": 20.1,
+    "walk": 22
+   },
+   "S": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "P": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "A": {
+    "straight": 5,
+    "walk": 7
+   },
+   "X": {
+    "straight": 2.02,
+    "walk": 5.5
+   },
+   "f": {
+    "straight": 25,
+    "walk": 31
+   },
+   "Z": {
+    "straight": 21.19,
+    "walk": 27
+   },
+   "Y": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "R": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "M": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "Q": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "i": {
+    "straight": 26.4,
+    "walk": 35
+   },
+   "J": {
+    "straight": 22.83,
+    "walk": 31
+   },
+   "K": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "C": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "O": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "G": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "q": {
+    "straight": 15.62,
+    "walk": 21.75
+   },
+   "U": {
+    "straight": 10.17,
+    "walk": 13.25
+   },
+   "u": {
+    "straight": 25.45,
+    "walk": 26
+   },
+   "v": {
+    "straight": 2.14,
+    "walk": 1.5
+   },
+   "w": {
+    "straight": 26.38,
+    "walk": 32.5
+   },
+   "@": {
+    "straight": 14.37,
+    "walk": 19.75
+   },
+   "$": {
+    "straight": 6.41,
+    "walk": 8.5
+   },
+   "b": {
+    "straight": 17.48,
+    "walk": 22.75
+   },
+   "k": {
+    "straight": 7.15,
+    "walk": 9.75
+   },
+   "j": {
+    "straight": 7.41,
+    "walk": 10.5
+   },
+   "?": {
+    "straight": 19.2,
+    "walk": 24.75
+   },
+   "m": {
+    "straight": 11.31,
+    "walk": 15.75
+   },
+   "g": {
+    "straight": 9.42,
+    "walk": 12.75
+   }
+  },
+  "d": {
+   "c": {
+    "straight": 6,
+    "walk": 9.5
+   },
+   "I": {
+    "straight": 7.21,
+    "walk": 10
+   },
+   "T": {
+    "straight": 10,
+    "walk": 14
+   },
+   "B": {
+    "straight": 17.09,
+    "walk": 22
+   },
+   "L": {
+    "straight": 20.88,
+    "walk": 26
+   },
+   "F": {
+    "straight": 24.74,
+    "walk": 30
+   },
+   "e": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "D": {
+    "straight": 5,
+    "walk": 7
+   },
+   "N": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "E": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "V": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "W": {
+    "straight": 24.19,
+    "walk": 27
+   },
+   "d": {
+    "straight": 0,
+    "walk": 0
+   },
+   "H": {
+    "straight": 4.12,
+    "walk": 5
+   },
+   "S": {
+    "straight": 8,
+    "walk": 8
+   },
+   "P": {
+    "straight": 16,
+    "walk": 16
+   },
+   "A": {
+    "straight": 20,
+    "walk": 20
+   },
+   "X": {
+    "straight": 24.02,
+    "walk": 25
+   },
+   "f": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "Z": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "Y": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "R": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "M": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "Q": {
+    "straight": 24.33,
+    "walk": 28
+   },
+   "i": {
+    "straight": 8,
+    "walk": 11.5
+   },
+   "J": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "K": {
+    "straight": 11.31,
+    "walk": 16
+   },
+   "C": {
+    "straight": 17.89,
+    "walk": 24
+   },
+   "O": {
+    "straight": 21.54,
+    "walk": 28
+   },
+   "G": {
+    "straight": 25.3,
+    "walk": 32
+   },
+   "q": {
+    "straight": 13.92,
+    "walk": 19.25
+   },
+   "U": {
+    "straight": 25.99,
+    "walk": 32.25
+   },
+   "u": {
+    "straight": 4.14,
+    "walk": 6
+   },
+   "v": {
+    "straight": 25.49,
+    "walk": 28.5
+   },
+   "w": {
+    "straight": 4.35,
+    "walk": 6.5
+   },
+   "@": {
+    "straight": 16.25,
+    "walk": 23.25
+   },
+   "$": {
+    "straight": 23.26,
+    "walk": 30.5
+   },
+   "b": {
+    "straight": 12.88,
+    "walk": 18.25
+   },
+   "k": {
+    "straight": 26.97,
+    "walk": 35.25
+   },
+   "j": {
+    "straight": 26.72,
+    "walk": 35
+   },
+   "?": {
+    "straight": 11.4,
+    "walk": 15.75
+   },
+   "m": {
+    "straight": 19.44,
+    "walk": 27.25
+   },
+   "g": {
+    "straight": 21.97,
+    "walk": 30.25
+   }
+  },
+  "H": {
+   "c": {
+    "straight": 6.42,
+    "walk": 9
+   },
+   "I": {
+    "straight": 5.02,
+    "walk": 8.5
+   },
+   "T": {
+    "straight": 6.42,
+    "walk": 9
+   },
+   "B": {
+    "straight": 13.01,
+    "walk": 17
+   },
+   "L": {
+    "straight": 16.77,
+    "walk": 21
+   },
+   "F": {
+    "straight": 20.62,
+    "walk": 25
+   },
+   "e": {
+    "straight": 4.48,
+    "walk": 6
+   },
+   "D": {
+    "straight": 2.02,
+    "walk": 5.5
+   },
+   "N": {
+    "straight": 4.48,
+    "walk": 6
+   },
+   "E": {
+    "straight": 12.17,
+    "walk": 14
+   },
+   "V": {
+    "straight": 16.13,
+    "walk": 18
+   },
+   "W": {
+    "straight": 20.1,
+    "walk": 22
+   },
+   "d": {
+    "straight": 4.12,
+    "walk": 5
+   },
+   "H": {
+    "straight": 0,
+    "walk": 0
+   },
+   "S": {
+    "straight": 4.12,
+    "walk": 5
+   },
+   "P": {
+    "straight": 12.04,
+    "walk": 13
+   },
+   "A": {
+    "straight": 16.03,
+    "walk": 17
+   },
+   "X": {
+    "straight": 20,
+    "walk": 20
+   },
+   "f": {
+    "straight": 6.39,
+    "walk": 9
+   },
+   "Z": {
+    "straight": 4.98,
+    "walk": 8.5
+   },
+   "Y": {
+    "straight": 6.39,
+    "walk": 9
+   },
+   "R": {
+    "straight": 12.99,
+    "walk": 17
+   },
+   "M": {
+    "straight": 16.76,
+    "walk": 21
+   },
+   "Q": {
+    "straight": 20.61,
+    "walk": 25
+   },
+   "i": {
+    "straight": 9.83,
+    "walk": 13
+   },
+   "J": {
+    "straight": 8.98,
+    "walk": 12.5
+   },
+   "K": {
+    "straight": 9.83,
+    "walk": 13
+   },
+   "C": {
+    "straight": 14.99,
+    "walk": 21
+   },
+   "O": {
+    "straight": 18.35,
+    "walk": 25
+   },
+   "G": {
+    "straight": 21.92,
+    "walk": 29
+   },
+   "q": {
+    "straight": 11.33,
+    "walk": 16.25
+   },
+   "U": {
+    "straight": 22.51,
+    "walk": 29.25
+   },
+   "u": {
+    "straight": 6.16,
+    "walk": 8
+   },
+   "v": {
+    "straight": 21.38,
+    "walk": 23.5
+   },
+   "w": {
+    "straight": 7.43,
+    "walk": 10.5
+   },
+   "@": {
+    "straight": 12.78,
+    "walk": 18.25
+   },
+   "$": {
+    "straight": 19.2,
+    "walk": 25.5
+   },
+   "b": {
+    "straight": 9.95,
+    "walk": 13.25
+   },
+   "k": {
+    "straight": 22.91,
+    "walk": 30.25
+   },
+   "j": {
+    "straight": 22.66,
+    "walk": 30
+   },
+   "?": {
+    "straight": 8.94,
+    "walk": 10.75
+   },
+   "m": {
+    "straight": 15.66,
+    "walk": 22.25
+   },
+   "g": {
+    "straight": 18.06,
+    "walk": 25.25
+   }
+  },
+  "S": {
+   "c": {
+    "straight": 10,
+    "walk": 14
+   },
+   "I": {
+    "straight": 7.21,
+    "walk": 10
+   },
+   "T": {
+    "straight": 6,
+    "walk": 9.5
+   },
+   "B": {
+    "straight": 10,
+    "walk": 14
+   },
+   "L": {
+    "straight": 13.42,
+    "walk": 18
+   },
+   "F": {
+    "straight": 17.09,
+    "walk": 22
+   },
+   "e": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "D": {
+    "straight": 5,
+    "walk": 7
+   },
+   "N": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "E": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "V": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "W": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "d": {
+    "straight": 8,
+    "walk": 8
+   },
+   "H": {
+    "straight": 4.12,
+    "walk": 5
+   },
+   "S": {
+    "straight": 0,
+    "walk": 0
+   },
+   "P": {
+    "straight": 8,
+    "walk": 8
+   },
+   "A": {
+    "straight": 12,
+    "walk": 12
+   },
+   "X": {
+    "straight": 16.03,
+    "walk": 17
+   },
+   "f": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "Z": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "Y": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "R": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "M": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "Q": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "i": {
+    "straight": 11.31,
+    "walk": 16
+   },
+   "J": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "K": {
+    "straight": 8,
+    "walk": 11.5
+   },
+   "C": {
+    "straight": 11.31,
+    "walk": 16
+   },
+   "O": {
+    "straight": 14.42,
+    "walk": 20
+   },
+   "G": {
+    "straight": 17.89,
+    "walk": 24
+   },
+   "q": {
+    "straight": 8.09,
+    "walk": 11.25
+   },
+   "U": {
+    "straight": 18.43,
+    "walk": 24.25
+   },
+   "u": {
+    "straight": 10.2,
+    "walk": 13
+   },
+   "v": {
+    "straight": 17.71,
+    "walk": 20.5
+   },
+   "w": {
+    "straight": 10.26,
+    "walk": 13.5
+   },
+   "@": {
+    "straight": 11.65,
+    "walk": 15.25
+   },
+   "$": {
+    "straight": 16.16,
+    "walk": 22.5
+   },
+   "b": {
+    "straight": 10.08,
+    "walk": 13.75
+   },
+   "k": {
+    "straight": 19.78,
+    "walk": 27.25
+   },
+   "j": {
+    "straight": 19.6,
+    "walk": 27
+   },
+   "?": {
+    "straight": 9.89,
+    "walk": 11.75
+   },
+   "m": {
+    "straight": 13.62,
+    "walk": 19.25
+   },
+   "g": {
+    "straight": 15.57,
+    "walk": 22.25
+   }
+  },
+  "P": {
+   "c": {
+    "straight": 17.09,
+    "walk": 22
+   },
+   "I": {
+    "straight": 13.42,
+    "walk": 18
+   },
+   "T": {
+    "straight": 10,
+    "walk": 14
+   },
+   "B": {
+    "straight": 6,
+    "walk": 9.5
+   },
+   "L": {
+    "straight": 7.21,
+    "walk": 10
+   },
+   "F": {
+    "straight": 10,
+    "walk": 14
+   },
+   "e": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "D": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "N": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "E": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "V": {
+    "straight": 5,
+    "walk": 7
+   },
+   "W": {
+    "straight": 8.54,
+    "walk": 11
+   },
+   "d": {
+    "straight": 16,
+    "walk": 16
+   },
+   "H": {
+    "straight": 12.04,
+    "walk": 13
+   },
+   "S": {
+    "straight": 8,
+    "walk": 8
+   },
+   "P": {
+    "straight": 0,
+    "walk": 0
+   },
+   "A": {
+    "straight": 4,
+    "walk": 4
+   },
+   "X": {
+    "straight": 8.06,
+    "walk": 9
+   },
+   "f": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "Z": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "Y": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "R": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "M": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "Q": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "i": {
+    "straight": 17.89,
+    "walk": 24
+   },
+   "J": {
+    "straight": 14.42,
+    "walk": 20
+   },
+   "K": {
+    "straight": 11.31,
+    "walk": 16
+   },
+   "C": {
+    "straight": 8,
+    "walk": 11.5
+   },
+   "O": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "G": {
+    "straight": 11.31,
+    "walk": 16
+   },
+   "q": {
+    "straight": 8.07,
+    "walk": 10.75
+   },
+   "U": {
+    "straight": 11.48,
+    "walk": 16.25
+   },
+   "u": {
+    "straight": 17.86,
+    "walk": 21
+   },
+   "v": {
+    "straight": 10.26,
+    "walk": 12.5
+   },
+   "w": {
+    "straight": 17.88,
+    "walk": 21.5
+   },
+   "@": {
+    "straight": 11.63,
+    "walk": 14.75
+   },
+   "$": {
+    "straight": 10.46,
+    "walk": 14.5
+   },
+   "b": {
+    "straight": 12.86,
+    "walk": 17.75
+   },
+   "k": {
+    "straight": 13.53,
+    "walk": 19.25
+   },
+   "j": {
+    "straight": 13.49,
+    "walk": 19
+   },
+   "?": {
+    "straight": 13.92,
+    "walk": 19.75
+   },
+   "m": {
+    "straight": 11.01,
+    "walk": 14.75
+   },
+   "g": {
+    "straight": 11.41,
+    "walk": 14.25
+   }
+  },
+  "A": {
+   "c": {
+    "straight": 20.88,
+    "walk": 26
+   },
+   "I": {
+    "straight": 17.09,
+    "walk": 22
+   },
+   "T": {
+    "straight": 13.42,
+    "walk": 18
+   },
+   "B": {
+    "straight": 7.21,
+    "walk": 10
+   },
+   "L": {
+    "straight": 6,
+    "walk": 9.5
+   },
+   "F": {
+    "straight": 7.21,
+    "walk": 10
+   },
+   "e": {
+    "straight": 20.22,
+    "walk": 23
+   },
+   "D": {
+    "straight": 16.28,
+    "walk": 19
+   },
+   "N": {
+    "straight": 12.37,
+    "walk": 15
+   },
+   "E": {
+    "straight": 5,
+    "walk": 7
+   },
+   "V": {
+    "straight": 3,
+    "walk": 6.5
+   },
+   "W": {
+    "straight": 5,
+    "walk": 7
+   },
+   "d": {
+    "straight": 20,
+    "walk": 20
+   },
+   "H": {
+    "straight": 16.03,
+    "walk": 17
+   },
+   "S": {
+    "straight": 12,
+    "walk": 12
+   },
+   "P": {
+    "straight": 4,
+    "walk": 4
+   },
+   "A": {
+    "straight": 0,
+    "walk": 0
+   },
+   "X": {
+    "straight": 4.12,
+    "walk": 5
+   },
+   "f": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "Z": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "Y": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "R": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "M": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "Q": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "i": {
+    "straight": 21.54,
+    "walk": 28
+   },
+   "J": {
+    "straight": 17.89,
+    "walk": 24
+   },
+   "K": {
+    "straight": 14.42,
+    "walk": 20
+   },
+   "C": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "O": {
+    "straight": 8,
+    "walk": 11.5
+   },
+   "G": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "q": {
+    "straight": 10.63,
+    "walk": 14.75
+   },
+   "U": {
+    "straight": 8.7,
+    "walk": 12.25
+   },
+   "u": {
+    "straight": 21.78,
+    "walk": 25
+   },
+   "v": {
+    "straight": 7,
+    "walk": 8.5
+   },
+   "w": {
+    "straight": 21.79,
+    "walk": 25.5
+   },
+   "@": {
+    "straight": 13.53,
+    "walk": 18.75
+   },
+   "$": {
+    "straight": 9.02,
+    "walk": 11.5
+   },
+   "b": {
+    "straight": 15.66,
+    "walk": 21.75
+   },
+   "k": {
+    "straight": 11.26,
+    "walk": 15.25
+   },
+   "j": {
+    "straight": 11.36,
+    "walk": 15
+   },
+   "?": {
+    "straight": 17.03,
+    "walk": 23.75
+   },
+   "m": {
+    "straight": 11.71,
+    "walk": 14.75
+   },
+   "g": {
+    "straight": 11.04,
+    "walk": 13.75
+   }
+  },
+  "X": {
+   "c": {
+    "straight": 24.52,
+    "walk": 29
+   },
+   "I": {
+    "straight": 20.62,
+    "walk": 25
+   },
+   "T": {
+    "straight": 16.77,
+    "walk": 21
+   },
+   "B": {
+    "straight": 9.44,
+    "walk": 13
+   },
+   "L": {
+    "straight": 6.42,
+    "walk": 9
+   },
+   "F": {
+    "straight": 5.02,
+    "walk": 8.5
+   },
+   "e": {
+    "straight": 24.08,
+    "walk": 26
+   },
+   "D": {
+    "straight": 20.1,
+    "walk": 22
+   },
+   "N": {
+    "straight": 16.13,
+    "walk": 18
+   },
+   "E": {
+    "straight": 8.25,
+    "walk": 10
+   },
+   "V": {
+    "straight": 4.48,
+    "walk": 6
+   },
+   "W": {
+    "straight": 2.02,
+    "walk": 5.5
+   },
+   "d": {
+    "straight": 24.02,
+    "walk": 25
+   },
+   "H": {
+    "straight": 20,
+    "walk": 20
+   },
+   "S": {
+    "straight": 16.03,
+    "walk": 17
+   },
+   "P": {
+    "straight": 8.06,
+    "walk": 9
+   },
+   "A": {
+    "straight": 4.12,
+    "walk": 5
+   },
+   "X": {
+    "straight": 0,
+    "walk": 0
+   },
+   "f": {
+    "straight": 24.51,
+    "walk": 29
+   },
+   "Z": {
+    "straight": 20.61,
+    "walk": 25
+   },
+   "Y": {
+    "straight": 16.76,
+    "walk": 21
+   },
+   "R": {
+    "straight": 9.42,
+    "walk": 13
+   },
+   "M": {
+    "straight": 6.39,
+    "walk": 9
+   },
+   "Q": {
+    "straight": 4.98,
+    "walk": 8.5
+   },
+   "i": {
+    "straight": 25.62,
+    "walk": 33
+   },
+   "J": {
+    "straight": 21.92,
+    "walk": 29
+   },
+   "K": {
+    "straight": 18.35,
+    "walk": 25
+   },
+   "C": {
+    "straight": 12.03,
+    "walk": 17
+   },
+   "O": {
+    "straight": 9.83,
+    "walk": 13
+   },
+   "G": {
+    "straight": 8.98,
+    "walk": 12.5
+   },
+   "q": {
+    "straight": 14.41,
+    "walk": 19.75
+   },
+   "U": {
+    "straight": 8.16,
+    "walk": 11.25
+   },
+   "u": {
+    "straight": 25.59,
+    "walk": 28
+   },
+   "v": {
+    "straight": 4.03,
+    "walk": 5
+   },
+   "w": {
+    "straight": 25.91,
+    "walk": 30.5
+   },
+   "@": {
+    "straight": 15.57,
+    "walk": 21.75
+   },
+   "$": {
+    "straight": 8.31,
+    "walk": 10.5
+   },
+   "b": {
+    "straight": 18.39,
+    "walk": 24.75
+   },
+   "k": {
+    "straight": 9.16,
+    "walk": 11.75
+   },
+   "j": {
+    "straight": 9.42,
+    "walk": 12.5
+   },
+   "?": {
+    "straight": 20,
+    "walk": 26.75
+   },
+   "m": {
+    "straight": 12.82,
+    "walk": 17.75
+   },
+   "g": {
+    "straight": 11.19,
+    "walk": 14.75
+   }
+  },
+  "f": {
+   "c": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "I": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "T": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "B": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "L": {
+    "straight": 22.36,
+    "walk": 30
+   },
+   "F": {
+    "straight": 26,
+    "walk": 34
+   },
+   "e": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "D": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "N": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "E": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "V": {
+    "straight": 21.19,
+    "walk": 27
+   },
+   "W": {
+    "straight": 25,
+    "walk": 31
+   },
+   "d": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "H": {
+    "straight": 6.39,
+    "walk": 9
+   },
+   "S": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "P": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "A": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "X": {
+    "straight": 24.51,
+    "walk": 29
+   },
+   "f": {
+    "straight": 0,
+    "walk": 0
+   },
+   "Z": {
+    "straight": 4,
+    "walk": 4
+   },
+   "Y": {
+    "straight": 8,
+    "walk": 8
+   },
+   "R": {
+    "straight": 16,
+    "walk": 16
+   },
+   "M": {
+    "straight": 20,
+    "walk": 20
+   },
+   "Q": {
+    "straight": 24,
+    "walk": 24
+   },
+   "i": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "J": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "K": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "C": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "O": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "G": {
+    "straight": 24.33,
+    "walk": 28
+   },
+   "q": {
+    "straight": 12.39,
+    "walk": 15.25
+   },
+   "U": {
+    "straight": 25.19,
+    "walk": 28.25
+   },
+   "u": {
+    "straight": 8.01,
+    "walk": 10
+   },
+   "v": {
+    "straight": 26.55,
+    "walk": 32.5
+   },
+   "w": {
+    "straight": 1.41,
+    "walk": 1.5
+   },
+   "@": {
+    "straight": 19.17,
+    "walk": 27.25
+   },
+   "$": {
+    "straight": 25.06,
+    "walk": 34.5
+   },
+   "b": {
+    "straight": 16.2,
+    "walk": 22.25
+   },
+   "k": {
+    "straight": 28.71,
+    "walk": 39.25
+   },
+   "j": {
+    "straight": 28.51,
+    "walk": 39
+   },
+   "?": {
+    "straight": 14.95,
+    "walk": 19.75
+   },
+   "m": {
+    "straight": 21.95,
+    "walk": 31.25
+   },
+   "g": {
+    "straight": 24.22,
+    "walk": 34.25
+   }
+  },
+  "Z": {
+   "c": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "I": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "T": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "B": {
+    "straight": 15.62,
+    "walk": 22
+   },
+   "L": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "F": {
+    "straight": 22.36,
+    "walk": 30
+   },
+   "e": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "D": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "N": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "E": {
+    "straight": 13.89,
+    "walk": 19
+   },
+   "V": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "W": {
+    "straight": 21.19,
+    "walk": 27
+   },
+   "d": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "H": {
+    "straight": 4.98,
+    "walk": 8.5
+   },
+   "S": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "P": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "A": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "X": {
+    "straight": 20.61,
+    "walk": 25
+   },
+   "f": {
+    "straight": 4,
+    "walk": 4
+   },
+   "Z": {
+    "straight": 0,
+    "walk": 0
+   },
+   "Y": {
+    "straight": 4,
+    "walk": 4
+   },
+   "R": {
+    "straight": 12,
+    "walk": 12
+   },
+   "M": {
+    "straight": 16,
+    "walk": 16
+   },
+   "Q": {
+    "straight": 20,
+    "walk": 20
+   },
+   "i": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "J": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "K": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "C": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "O": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "G": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "q": {
+    "straight": 8.57,
+    "walk": 11.25
+   },
+   "U": {
+    "straight": 21.23,
+    "walk": 24.25
+   },
+   "u": {
+    "straight": 9.57,
+    "walk": 13
+   },
+   "v": {
+    "straight": 22.82,
+    "walk": 28.5
+   },
+   "w": {
+    "straight": 5.4,
+    "walk": 5.5
+   },
+   "@": {
+    "straight": 16.95,
+    "walk": 23.25
+   },
+   "$": {
+    "straight": 21.73,
+    "walk": 30.5
+   },
+   "b": {
+    "straight": 14.64,
+    "walk": 18.25
+   },
+   "k": {
+    "straight": 25.3,
+    "walk": 35.25
+   },
+   "j": {
+    "straight": 25.14,
+    "walk": 35
+   },
+   "?": {
+    "straight": 13.84,
+    "walk": 15.75
+   },
+   "m": {
+    "straight": 19.23,
+    "walk": 27.25
+   },
+   "g": {
+    "straight": 21.23,
+    "walk": 30.25
+   }
+  },
+  "Y": {
+   "c": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "I": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "T": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "B": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "L": {
+    "straight": 15.62,
+    "walk": 22
+   },
+   "F": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "e": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "D": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "N": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "E": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "V": {
+    "straight": 13.89,
+    "walk": 19
+   },
+   "W": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "d": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "H": {
+    "straight": 6.39,
+    "walk": 9
+   },
+   "S": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "P": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "A": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "X": {
+    "straight": 16.76,
+    "walk": 21
+   },
+   "f": {
+    "straight": 8,
+    "walk": 8
+   },
+   "Z": {
+    "straight": 4,
+    "walk": 4
+   },
+   "Y": {
+    "straight": 0,
+    "walk": 0
+   },
+   "R": {
+    "straight": 8,
+    "walk": 8
+   },
+   "M": {
+    "straight": 12,
+    "walk": 12
+   },
+   "Q": {
+    "straight": 16,
+    "walk": 16
+   },
+   "i": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "J": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "K": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "C": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "O": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "G": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "q": {
+    "straight": 5.03,
+    "walk": 7.25
+   },
+   "U": {
+    "straight": 17.28,
+    "walk": 20.25
+   },
+   "u": {
+    "straight": 12.29,
+    "walk": 17
+   },
+   "v": {
+    "straight": 19.2,
+    "walk": 24.5
+   },
+   "w": {
+    "straight": 9.4,
+    "walk": 9.5
+   },
+   "@": {
+    "straight": 15.46,
+    "walk": 19.25
+   },
+   "$": {
+    "straight": 18.67,
+    "walk": 26.5
+   },
+   "b": {
+    "straight": 14.08,
+    "walk": 17.75
+   },
+   "k": {
+    "straight": 22.09,
+    "walk": 31.25
+   },
+   "j": {
+    "straight": 21.98,
+    "walk": 31
+   },
+   "?": {
+    "straight": 13.84,
+    "walk": 15.75
+   },
+   "m": {
+    "straight": 17.02,
+    "walk": 23.25
+   },
+   "g": {
+    "straight": 18.61,
+    "walk": 26.25
+   }
+  },
+  "R": {
+   "c": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "I": {
+    "straight": 15.62,
+    "walk": 22
+   },
+   "T": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "B": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "L": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "F": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "e": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "D": {
+    "straight": 13.89,
+    "walk": 19
+   },
+   "N": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "E": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "V": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "W": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "d": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "H": {
+    "straight": 12.99,
+    "walk": 17
+   },
+   "S": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "P": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "A": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "X": {
+    "straight": 9.42,
+    "walk": 13
+   },
+   "f": {
+    "straight": 16,
+    "walk": 16
+   },
+   "Z": {
+    "straight": 12,
+    "walk": 12
+   },
+   "Y": {
+    "straight": 8,
+    "walk": 8
+   },
+   "R": {
+    "straight": 0,
+    "walk": 0
+   },
+   "M": {
+    "straight": 4,
+    "walk": 4
+   },
+   "Q": {
+    "straight": 8,
+    "walk": 8
+   },
+   "i": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "J": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "K": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "C": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "O": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "G": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "q": {
+    "straight": 5,
+    "walk": 6.75
+   },
+   "U": {
+    "straight": 9.53,
+    "walk": 12.25
+   },
+   "u": {
+    "straight": 19.13,
+    "walk": 25
+   },
+   "v": {
+    "straight": 12.66,
+    "walk": 16.5
+   },
+   "w": {
+    "straight": 17.4,
+    "walk": 17.5
+   },
+   "@": {
+    "straight": 15.45,
+    "walk": 18.75
+   },
+   "$": {
+    "straight": 14.02,
+    "walk": 18.5
+   },
+   "b": {
+    "straight": 16.18,
+    "walk": 21.75
+   },
+   "k": {
+    "straight": 16.72,
+    "walk": 23.25
+   },
+   "j": {
+    "straight": 16.77,
+    "walk": 23
+   },
+   "?": {
+    "straight": 16.95,
+    "walk": 23.75
+   },
+   "m": {
+    "straight": 15.01,
+    "walk": 18.75
+   },
+   "g": {
+    "straight": 15.3,
+    "walk": 18.25
+   }
+  },
+  "M": {
+   "c": {
+    "straight": 22.36,
+    "walk": 30
+   },
+   "I": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "T": {
+    "straight": 15.62,
+    "walk": 22
+   },
+   "B": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "L": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "F": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "e": {
+    "straight": 21.19,
+    "walk": 27
+   },
+   "D": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "N": {
+    "straight": 13.89,
+    "walk": 19
+   },
+   "E": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "V": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "W": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "d": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "H": {
+    "straight": 16.76,
+    "walk": 21
+   },
+   "S": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "P": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "A": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "X": {
+    "straight": 6.39,
+    "walk": 9
+   },
+   "f": {
+    "straight": 20,
+    "walk": 20
+   },
+   "Z": {
+    "straight": 16,
+    "walk": 16
+   },
+   "Y": {
+    "straight": 12,
+    "walk": 12
+   },
+   "R": {
+    "straight": 4,
+    "walk": 4
+   },
+   "M": {
+    "straight": 0,
+    "walk": 0
+   },
+   "Q": {
+    "straight": 4,
+    "walk": 4
+   },
+   "i": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "J": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "K": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "C": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "O": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "G": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "q": {
+    "straight": 8.53,
+    "walk": 10.75
+   },
+   "U": {
+    "straight": 5.89,
+    "walk": 8.25
+   },
+   "u": {
+    "straight": 22.83,
+    "walk": 29
+   },
+   "v": {
+    "straight": 10.2,
+    "walk": 12.5
+   },
+   "w": {
+    "straight": 21.4,
+    "walk": 21.5
+   },
+   "@": {
+    "straight": 16.93,
+    "walk": 22.75
+   },
+   "$": {
+    "straight": 12.99,
+    "walk": 15.5
+   },
+   "b": {
+    "straight": 18.49,
+    "walk": 25.75
+   },
+   "k": {
+    "straight": 14.95,
+    "walk": 19.25
+   },
+   "j": {
+    "straight": 15.1,
+    "walk": 19
+   },
+   "?": {
+    "straight": 19.58,
+    "walk": 27.75
+   },
+   "m": {
+    "straight": 15.53,
+    "walk": 18.75
+   },
+   "g": {
+    "straight": 15.03,
+    "walk": 17.75
+   }
+  },
+  "Q": {
+   "c": {
+    "straight": 26,
+    "walk": 34
+   },
+   "I": {
+    "straight": 22.36,
+    "walk": 30
+   },
+   "T": {
+    "straight": 18.87,
+    "walk": 26
+   },
+   "B": {
+    "straight": 12.81,
+    "walk": 18
+   },
+   "L": {
+    "straight": 10.77,
+    "walk": 14
+   },
+   "F": {
+    "straight": 10,
+    "walk": 13.5
+   },
+   "e": {
+    "straight": 25,
+    "walk": 31
+   },
+   "D": {
+    "straight": 21.19,
+    "walk": 27
+   },
+   "N": {
+    "straight": 17.46,
+    "walk": 23
+   },
+   "E": {
+    "straight": 10.63,
+    "walk": 15
+   },
+   "V": {
+    "straight": 8.06,
+    "walk": 11
+   },
+   "W": {
+    "straight": 7,
+    "walk": 10.5
+   },
+   "d": {
+    "straight": 24.33,
+    "walk": 28
+   },
+   "H": {
+    "straight": 20.61,
+    "walk": 25
+   },
+   "S": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "P": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "A": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "X": {
+    "straight": 4.98,
+    "walk": 8.5
+   },
+   "f": {
+    "straight": 24,
+    "walk": 24
+   },
+   "Z": {
+    "straight": 20,
+    "walk": 20
+   },
+   "Y": {
+    "straight": 16,
+    "walk": 16
+   },
+   "R": {
+    "straight": 8,
+    "walk": 8
+   },
+   "M": {
+    "straight": 4,
+    "walk": 4
+   },
+   "Q": {
+    "straight": 0,
+    "walk": 0
+   },
+   "i": {
+    "straight": 24.33,
+    "walk": 28
+   },
+   "J": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "K": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "C": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "O": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "G": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "q": {
+    "straight": 12.35,
+    "walk": 14.75
+   },
+   "U": {
+    "straight": 3.28,
+    "walk": 6.25
+   },
+   "u": {
+    "straight": 26.62,
+    "walk": 33
+   },
+   "v": {
+    "straight": 8.94,
+    "walk": 10
+   },
+   "w": {
+    "straight": 25.4,
+    "walk": 25.5
+   },
+   "@": {
+    "straight": 19.14,
+    "walk": 26.75
+   },
+   "$": {
+    "straight": 13.14,
+    "walk": 15.5
+   },
+   "b": {
+    "straight": 21.3,
+    "walk": 29.75
+   },
+   "k": {
+    "straight": 14.12,
+    "walk": 16.75
+   },
+   "j": {
+    "straight": 14.39,
+    "walk": 17.5
+   },
+   "?": {
+    "straight": 22.61,
+    "walk": 31.75
+   },
+   "m": {
+    "straight": 17,
+    "walk": 22.75
+   },
+   "g": {
+    "straight": 15.81,
+    "walk": 19.75
+   }
+  },
+  "i": {
+   "c": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "I": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "T": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "B": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "L": {
+    "straight": 24.41,
+    "walk": 34
+   },
+   "F": {
+    "straight": 27.78,
+    "walk": 38
+   },
+   "e": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "D": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "N": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "E": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "V": {
+    "straight": 22.83,
+    "walk": 31
+   },
+   "W": {
+    "straight": 26.4,
+    "walk": 35
+   },
+   "d": {
+    "straight": 8,
+    "walk": 11.5
+   },
+   "H": {
+    "straight": 9.83,
+    "walk": 13
+   },
+   "S": {
+    "straight": 11.31,
+    "walk": 16
+   },
+   "P": {
+    "straight": 17.89,
+    "walk": 24
+   },
+   "A": {
+    "straight": 21.54,
+    "walk": 28
+   },
+   "X": {
+    "straight": 25.62,
+    "walk": 33
+   },
+   "f": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "Z": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "Y": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "R": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "M": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "Q": {
+    "straight": 24.33,
+    "walk": 28
+   },
+   "i": {
+    "straight": 0,
+    "walk": 0
+   },
+   "J": {
+    "straight": 4,
+    "walk": 4
+   },
+   "K": {
+    "straight": 8,
+    "walk": 8
+   },
+   "C": {
+    "straight": 16,
+    "walk": 16
+   },
+   "O": {
+    "straight": 20,
+    "walk": 20
+   },
+   "G": {
+    "straight": 24,
+    "walk": 24
+   },
+   "q": {
+    "straight": 12.06,
+    "walk": 13.25
+   },
+   "U": {
+    "straight": 25.02,
+    "walk": 25.75
+   },
+   "u": {
+    "straight": 11.97,
+    "walk": 14
+   },
+   "v": {
+    "straight": 28.14,
+    "walk": 36.5
+   },
+   "w": {
+    "straight": 4.12,
+    "walk": 6
+   },
+   "@": {
+    "straight": 22.42,
+    "walk": 31.25
+   },
+   "$": {
+    "straight": 27.34,
+    "walk": 38.5
+   },
+   "b": {
+    "straight": 19.78,
+    "walk": 26.25
+   },
+   "k": {
+    "straight": 30.87,
+    "walk": 43.25
+   },
+   "j": {
+    "straight": 30.72,
+    "walk": 43
+   },
+   "?": {
+    "straight": 18.68,
+    "walk": 23.75
+   },
+   "m": {
+    "straight": 24.86,
+    "walk": 35.25
+   },
+   "g": {
+    "straight": 26.88,
+    "walk": 38.25
+   }
+  },
+  "J": {
+   "c": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "I": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "T": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "B": {
+    "straight": 18.44,
+    "walk": 26
+   },
+   "L": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "F": {
+    "straight": 24.41,
+    "walk": 34
+   },
+   "e": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "D": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "N": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "E": {
+    "straight": 16.28,
+    "walk": 23
+   },
+   "V": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "W": {
+    "straight": 22.83,
+    "walk": 31
+   },
+   "d": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "H": {
+    "straight": 8.98,
+    "walk": 12.5
+   },
+   "S": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "P": {
+    "straight": 14.42,
+    "walk": 20
+   },
+   "A": {
+    "straight": 17.89,
+    "walk": 24
+   },
+   "X": {
+    "straight": 21.92,
+    "walk": 29
+   },
+   "f": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "Z": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "Y": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "R": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "M": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "Q": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "i": {
+    "straight": 4,
+    "walk": 4
+   },
+   "J": {
+    "straight": 0,
+    "walk": 0
+   },
+   "K": {
+    "straight": 4,
+    "walk": 4
+   },
+   "C": {
+    "straight": 12,
+    "walk": 12
+   },
+   "O": {
+    "straight": 16,
+    "walk": 16
+   },
+   "G": {
+    "straight": 20,
+    "walk": 20
+   },
+   "q": {
+    "straight": 8.08,
+    "walk": 9.25
+   },
+   "U": {
+    "straight": 21.02,
+    "walk": 21.75
+   },
+   "u": {
+    "straight": 13.06,
+    "walk": 17
+   },
+   "v": {
+    "straight": 24.65,
+    "walk": 32.5
+   },
+   "w": {
+    "straight": 6.65,
+    "walk": 9
+   },
+   "@": {
+    "straight": 20.56,
+    "walk": 27.25
+   },
+   "$": {
+    "straight": 24.32,
+    "walk": 34.5
+   },
+   "b": {
+    "straight": 18.52,
+    "walk": 22.25
+   },
+   "k": {
+    "straight": 27.73,
+    "walk": 39.25
+   },
+   "j": {
+    "straight": 27.62,
+    "walk": 39
+   },
+   "?": {
+    "straight": 17.8,
+    "walk": 19.75
+   },
+   "m": {
+    "straight": 22.49,
+    "walk": 31.25
+   },
+   "g": {
+    "straight": 24.22,
+    "walk": 34.25
+   }
+  },
+  "K": {
+   "c": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "I": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "T": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "B": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "L": {
+    "straight": 18.44,
+    "walk": 26
+   },
+   "F": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "e": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "D": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "N": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "E": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "V": {
+    "straight": 16.28,
+    "walk": 23
+   },
+   "W": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "d": {
+    "straight": 11.31,
+    "walk": 16
+   },
+   "H": {
+    "straight": 9.83,
+    "walk": 13
+   },
+   "S": {
+    "straight": 8,
+    "walk": 11.5
+   },
+   "P": {
+    "straight": 11.31,
+    "walk": 16
+   },
+   "A": {
+    "straight": 14.42,
+    "walk": 20
+   },
+   "X": {
+    "straight": 18.35,
+    "walk": 25
+   },
+   "f": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "Z": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "Y": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "R": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "M": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "Q": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "i": {
+    "straight": 8,
+    "walk": 8
+   },
+   "J": {
+    "straight": 4,
+    "walk": 4
+   },
+   "K": {
+    "straight": 0,
+    "walk": 0
+   },
+   "C": {
+    "straight": 8,
+    "walk": 8
+   },
+   "O": {
+    "straight": 12,
+    "walk": 12
+   },
+   "G": {
+    "straight": 16,
+    "walk": 16
+   },
+   "q": {
+    "straight": 4.14,
+    "walk": 5.25
+   },
+   "U": {
+    "straight": 17.02,
+    "walk": 17.75
+   },
+   "u": {
+    "straight": 15.17,
+    "walk": 21
+   },
+   "v": {
+    "straight": 21.34,
+    "walk": 28.5
+   },
+   "w": {
+    "straight": 10.17,
+    "walk": 13
+   },
+   "@": {
+    "straight": 19.35,
+    "walk": 23.25
+   },
+   "$": {
+    "straight": 21.62,
+    "walk": 30.5
+   },
+   "b": {
+    "straight": 18.08,
+    "walk": 21.75
+   },
+   "k": {
+    "straight": 24.83,
+    "walk": 35.25
+   },
+   "j": {
+    "straight": 24.78,
+    "walk": 35
+   },
+   "?": {
+    "straight": 17.8,
+    "walk": 19.75
+   },
+   "m": {
+    "straight": 20.63,
+    "walk": 27.25
+   },
+   "g": {
+    "straight": 21.96,
+    "walk": 30.25
+   }
+  },
+  "C": {
+   "c": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "I": {
+    "straight": 18.44,
+    "walk": 26
+   },
+   "T": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "B": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "L": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "F": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "e": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "D": {
+    "straight": 16.28,
+    "walk": 23
+   },
+   "N": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "E": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "V": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "W": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "d": {
+    "straight": 17.89,
+    "walk": 24
+   },
+   "H": {
+    "straight": 14.99,
+    "walk": 21
+   },
+   "S": {
+    "straight": 11.31,
+    "walk": 16
+   },
+   "P": {
+    "straight": 8,
+    "walk": 11.5
+   },
+   "A": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "X": {
+    "straight": 12.03,
+    "walk": 17
+   },
+   "f": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "Z": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "Y": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "R": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "M": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "Q": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "i": {
+    "straight": 16,
+    "walk": 16
+   },
+   "J": {
+    "straight": 12,
+    "walk": 12
+   },
+   "K": {
+    "straight": 8,
+    "walk": 8
+   },
+   "C": {
+    "straight": 0,
+    "walk": 0
+   },
+   "O": {
+    "straight": 4,
+    "walk": 4
+   },
+   "G": {
+    "straight": 8,
+    "walk": 8
+   },
+   "q": {
+    "straight": 4.1,
+    "walk": 4.75
+   },
+   "U": {
+    "straight": 9.04,
+    "walk": 9.75
+   },
+   "u": {
+    "straight": 21.09,
+    "walk": 29
+   },
+   "v": {
+    "straight": 15.72,
+    "walk": 20.5
+   },
+   "w": {
+    "straight": 17.83,
+    "walk": 21
+   },
+   "@": {
+    "straight": 19.34,
+    "walk": 22.75
+   },
+   "$": {
+    "straight": 17.77,
+    "walk": 22.5
+   },
+   "b": {
+    "straight": 19.76,
+    "walk": 25.75
+   },
+   "k": {
+    "straight": 20.21,
+    "walk": 27.25
+   },
+   "j": {
+    "straight": 20.3,
+    "walk": 27
+   },
+   "?": {
+    "straight": 20.32,
+    "walk": 27.75
+   },
+   "m": {
+    "straight": 19.01,
+    "walk": 22.75
+   },
+   "g": {
+    "straight": 19.24,
+    "walk": 22.25
+   }
+  },
+  "O": {
+   "c": {
+    "straight": 24.41,
+    "walk": 34
+   },
+   "I": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "T": {
+    "straight": 18.44,
+    "walk": 26
+   },
+   "B": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "L": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "F": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "e": {
+    "straight": 22.83,
+    "walk": 31
+   },
+   "D": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "N": {
+    "straight": 16.28,
+    "walk": 23
+   },
+   "E": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "V": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "W": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "d": {
+    "straight": 21.54,
+    "walk": 28
+   },
+   "H": {
+    "straight": 18.35,
+    "walk": 25
+   },
+   "S": {
+    "straight": 14.42,
+    "walk": 20
+   },
+   "P": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "A": {
+    "straight": 8,
+    "walk": 11.5
+   },
+   "X": {
+    "straight": 9.83,
+    "walk": 13
+   },
+   "f": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "Z": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "Y": {
+    "straight": 12.65,
+    "walk": 16
+   },
+   "R": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "M": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "Q": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "i": {
+    "straight": 20,
+    "walk": 20
+   },
+   "J": {
+    "straight": 16,
+    "walk": 16
+   },
+   "K": {
+    "straight": 12,
+    "walk": 12
+   },
+   "C": {
+    "straight": 4,
+    "walk": 4
+   },
+   "O": {
+    "straight": 0,
+    "walk": 0
+   },
+   "G": {
+    "straight": 4,
+    "walk": 4
+   },
+   "q": {
+    "straight": 8.04,
+    "walk": 8.75
+   },
+   "U": {
+    "straight": 5.08,
+    "walk": 5.75
+   },
+   "u": {
+    "straight": 24.5,
+    "walk": 33
+   },
+   "v": {
+    "straight": 13.82,
+    "walk": 16.5
+   },
+   "w": {
+    "straight": 21.75,
+    "walk": 25
+   },
+   "@": {
+    "straight": 20.54,
+    "walk": 26.75
+   },
+   "$": {
+    "straight": 16.97,
+    "walk": 19.5
+   },
+   "b": {
+    "straight": 21.69,
+    "walk": 29.75
+   },
+   "k": {
+    "straight": 18.76,
+    "walk": 23.25
+   },
+   "j": {
+    "straight": 18.95,
+    "walk": 23
+   },
+   "?": {
+    "straight": 22.56,
+    "walk": 31.75
+   },
+   "m": {
+    "straight": 19.42,
+    "walk": 22.75
+   },
+   "g": {
+    "straight": 19.03,
+    "walk": 21.75
+   }
+  },
+  "G": {
+   "c": {
+    "straight": 27.78,
+    "walk": 38
+   },
+   "I": {
+    "straight": 24.41,
+    "walk": 34
+   },
+   "T": {
+    "straight": 21.26,
+    "walk": 30
+   },
+   "B": {
+    "straight": 16.12,
+    "walk": 22
+   },
+   "L": {
+    "straight": 14.56,
+    "walk": 18
+   },
+   "F": {
+    "straight": 14,
+    "walk": 17.5
+   },
+   "e": {
+    "straight": 26.4,
+    "walk": 35
+   },
+   "D": {
+    "straight": 22.83,
+    "walk": 31
+   },
+   "N": {
+    "straight": 19.42,
+    "walk": 27
+   },
+   "E": {
+    "straight": 13.6,
+    "walk": 19
+   },
+   "V": {
+    "straight": 11.7,
+    "walk": 15
+   },
+   "W": {
+    "straight": 11,
+    "walk": 14.5
+   },
+   "d": {
+    "straight": 25.3,
+    "walk": 32
+   },
+   "H": {
+    "straight": 21.92,
+    "walk": 29
+   },
+   "S": {
+    "straight": 17.89,
+    "walk": 24
+   },
+   "P": {
+    "straight": 11.31,
+    "walk": 16
+   },
+   "A": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "X": {
+    "straight": 8.98,
+    "walk": 12.5
+   },
+   "f": {
+    "straight": 24.33,
+    "walk": 28
+   },
+   "Z": {
+    "straight": 20.4,
+    "walk": 24
+   },
+   "Y": {
+    "straight": 16.49,
+    "walk": 20
+   },
+   "R": {
+    "straight": 8.94,
+    "walk": 12
+   },
+   "M": {
+    "straight": 5.66,
+    "walk": 8
+   },
+   "Q": {
+    "straight": 4,
+    "walk": 7.5
+   },
+   "i": {
+    "straight": 24,
+    "walk": 24
+   },
+   "J": {
+    "straight": 20,
+    "walk": 20
+   },
+   "K": {
+    "straight": 16,
+    "walk": 16
+   },
+   "C": {
+    "straight": 8,
+    "walk": 8
+   },
+   "O": {
+    "straight": 4,
+    "walk": 4
+   },
+   "G": {
+    "straight": 0,
+    "walk": 0
+   },
+   "q": {
+    "straight": 12.02,
+    "walk": 12.75
+   },
+   "U": {
+    "straight": 1.33,
+    "walk": 1.75
+   },
+   "u": {
+    "straight": 28.07,
+    "walk": 37
+   },
+   "v": {
+    "straight": 12.92,
+    "walk": 14
+   },
+   "w": {
+    "straight": 25.69,
+    "walk": 29
+   },
+   "@": {
+    "straight": 22.4,
+    "walk": 30.75
+   },
+   "$": {
+    "straight": 17.09,
+    "walk": 19.5
+   },
+   "b": {
+    "straight": 24.13,
+    "walk": 33.75
+   },
+   "k": {
+    "straight": 18.11,
+    "walk": 20.75
+   },
+   "j": {
+    "straight": 18.39,
+    "walk": 21.5
+   },
+   "?": {
+    "straight": 25.24,
+    "walk": 35.75
+   },
+   "m": {
+    "straight": 20.62,
+    "walk": 26.75
+   },
+   "g": {
+    "straight": 19.64,
+    "walk": 23.75
+   }
+  },
+  "q": {
+   "c": {
+    "straight": 17.72,
+    "walk": 25.25
+   },
+   "I": {
+    "straight": 15.29,
+    "walk": 21.25
+   },
+   "T": {
+    "straight": 13.63,
+    "walk": 17.25
+   },
+   "B": {
+    "straight": 13.61,
+    "walk": 16.75
+   },
+   "L": {
+    "straight": 15.27,
+    "walk": 20.75
+   },
+   "F": {
+    "straight": 17.69,
+    "walk": 24.75
+   },
+   "e": {
+    "straight": 15.65,
+    "walk": 22.25
+   },
+   "D": {
+    "straight": 12.83,
+    "walk": 18.25
+   },
+   "N": {
+    "straight": 10.8,
+    "walk": 14.25
+   },
+   "E": {
+    "straight": 10.78,
+    "walk": 13.75
+   },
+   "V": {
+    "straight": 12.81,
+    "walk": 17.75
+   },
+   "W": {
+    "straight": 15.62,
+    "walk": 21.75
+   },
+   "d": {
+    "straight": 13.92,
+    "walk": 19.25
+   },
+   "H": {
+    "straight": 11.33,
+    "walk": 16.25
+   },
+   "S": {
+    "straight": 8.09,
+    "walk": 11.25
+   },
+   "P": {
+    "straight": 8.07,
+    "walk": 10.75
+   },
+   "A": {
+    "straight": 10.63,
+    "walk": 14.75
+   },
+   "X": {
+    "straight": 14.41,
+    "walk": 19.75
+   },
+   "f": {
+    "straight": 12.39,
+    "walk": 15.25
+   },
+   "Z": {
+    "straight": 8.57,
+    "walk": 11.25
+   },
+   "Y": {
+    "straight": 5.03,
+    "walk": 7.25
+   },
+   "R": {
+    "straight": 5,
+    "walk": 6.75
+   },
+   "M": {
+    "straight": 8.53,
+    "walk": 10.75
+   },
+   "Q": {
+    "straight": 12.35,
+    "walk": 14.75
+   },
+   "i": {
+    "straight": 12.06,
+    "walk": 13.25
+   },
+   "J": {
+    "straight": 8.08,
+    "walk": 9.25
+   },
+   "K": {
+    "straight": 4.14,
+    "walk": 5.25
+   },
+   "C": {
+    "straight": 4.1,
+    "walk": 4.75
+   },
+   "O": {
+    "straight": 8.04,
+    "walk": 8.75
+   },
+   "G": {
+    "straight": 12.02,
+    "walk": 12.75
+   },
+   "q": {
+    "straight": 0,
+    "walk": 0
+   },
+   "U": {
+    "straight": 12.98,
+    "walk": 13
+   },
+   "u": {
+    "straight": 17.31,
+    "walk": 24.25
+   },
+   "v": {
+    "straight": 17.62,
+    "walk": 23.25
+   },
+   "w": {
+    "straight": 13.73,
+    "walk": 16.25
+   },
+   "@": {
+    "straight": 17.95,
+    "walk": 19.5
+   },
+   "$": {
+    "straight": 18.52,
+    "walk": 25.25
+   },
+   "b": {
+    "straight": 17.56,
+    "walk": 21
+   },
+   "k": {
+    "straight": 21.48,
+    "walk": 30
+   },
+   "j": {
+    "straight": 21.48,
+    "walk": 29.75
+   },
+   "?": {
+    "straight": 17.76,
+    "walk": 23
+   },
+   "m": {
+    "straight": 18.47,
+    "walk": 22
+   },
+   "g": {
+    "straight": 19.33,
+    "walk": 25
+   }
+  },
+  "U": {
+   "c": {
+    "straight": 28.23,
+    "walk": 38.25
+   },
+   "I": {
+    "straight": 24.76,
+    "walk": 34.25
+   },
+   "T": {
+    "straight": 21.47,
+    "walk": 30.25
+   },
+   "B": {
+    "straight": 15.91,
+    "walk": 22.25
+   },
+   "L": {
+    "straight": 14.04,
+    "walk": 18.25
+   },
+   "F": {
+    "straight": 13.16,
+    "walk": 16.25
+   },
+   "e": {
+    "straight": 26.97,
+    "walk": 35.25
+   },
+   "D": {
+    "straight": 23.31,
+    "walk": 31.25
+   },
+   "N": {
+    "straight": 19.78,
+    "walk": 27.25
+   },
+   "E": {
+    "straight": 13.54,
+    "walk": 19.25
+   },
+   "V": {
+    "straight": 11.29,
+    "walk": 15.25
+   },
+   "W": {
+    "straight": 10.17,
+    "walk": 13.25
+   },
+   "d": {
+    "straight": 25.99,
+    "walk": 32.25
+   },
+   "H": {
+    "straight": 22.51,
+    "walk": 29.25
+   },
+   "S": {
+    "straight": 18.43,
+    "walk": 24.25
+   },
+   "P": {
+    "straight": 11.48,
+    "walk": 16.25
+   },
+   "A": {
+    "straight": 8.7,
+    "walk": 12.25
+   },
+   "X": {
+    "straight": 8.16,
+    "walk": 11.25
+   },
+   "f": {
+    "straight": 25.19,
+    "walk": 28.25
+   },
+   "Z": {
+    "straight": 21.23,
+    "walk": 24.25
+   },
+   "Y": {
+    "straight": 17.28,
+    "walk": 20.25
+   },
+   "R": {
+    "straight": 9.53,
+    "walk": 12.25
+   },
+   "M": {
+    "straight": 5.89,
+    "walk": 8.25
+   },
+   "Q": {
+    "straight": 3.28,
+    "walk": 6.25
+   },
+   "i": {
+    "straight": 25.02,
+    "walk": 25.75
+   },
+   "J": {
+    "straight": 21.02,
+    "walk": 21.75
+   },
+   "K": {
+    "straight": 17.02,
+    "walk": 17.75
+   },
+   "C": {
+    "straight": 9.04,
+    "walk": 9.75
+   },
+   "O": {
+    "straight": 5.08,
+    "walk": 5.75
+   },
+   "G": {
+    "straight": 1.33,
+    "walk": 1.75
+   },
+   "q": {
+    "straight": 12.98,
+    "walk": 13
+   },
+   "U": {
+    "straight": 0,
+    "walk": 0
+   },
+   "u": {
+    "straight": 28.63,
+    "walk": 37.25
+   },
+   "v": {
+    "straight": 12,
+    "walk": 12.25
+   },
+   "w": {
+    "straight": 26.57,
+    "walk": 29.25
+   },
+   "@": {
+    "straight": 22.23,
+    "walk": 31
+   },
+   "$": {
+    "straight": 16.4,
+    "walk": 19.75
+   },
+   "b": {
+    "straight": 24.17,
+    "walk": 34
+   },
+   "k": {
+    "straight": 17.2,
+    "walk": 19
+   },
+   "j": {
+    "straight": 17.5,
+    "walk": 19.75
+   },
+   "?": {
+    "straight": 25.37,
+    "walk": 36
+   },
+   "m": {
+    "straight": 20.23,
+    "walk": 27
+   },
+   "g": {
+    "straight": 19.08,
+    "walk": 24
+   }
+  },
+  "u": {
+   "c": {
+    "straight": 2.56,
+    "walk": 4.5
+   },
+   "I": {
+    "straight": 5.83,
+    "walk": 7.5
+   },
+   "T": {
+    "straight": 9.67,
+    "walk": 11.5
+   },
+   "B": {
+    "straight": 17.56,
+    "walk": 19.5
+   },
+   "L": {
+    "straight": 21.53,
+    "walk": 23.5
+   },
+   "F": {
+    "straight": 25.52,
+    "walk": 27.5
+   },
+   "e": {
+    "straight": 1.68,
+    "walk": 2
+   },
+   "D": {
+    "straight": 5.5,
+    "walk": 6
+   },
+   "N": {
+    "straight": 9.47,
+    "walk": 10
+   },
+   "E": {
+    "straight": 17.45,
+    "walk": 18
+   },
+   "V": {
+    "straight": 21.45,
+    "walk": 22
+   },
+   "W": {
+    "straight": 25.45,
+    "walk": 26
+   },
+   "d": {
+    "straight": 4.14,
+    "walk": 6
+   },
+   "H": {
+    "straight": 6.16,
+    "walk": 8
+   },
+   "S": {
+    "straight": 10.2,
+    "walk": 13
+   },
+   "P": {
+    "straight": 17.86,
+    "walk": 21
+   },
+   "A": {
+    "straight": 21.78,
+    "walk": 25
+   },
+   "X": {
+    "straight": 25.59,
+    "walk": 28
+   },
+   "f": {
+    "straight": 8.01,
+    "walk": 10
+   },
+   "Z": {
+    "straight": 9.57,
+    "walk": 13
+   },
+   "Y": {
+    "straight": 12.29,
+    "walk": 17
+   },
+   "R": {
+    "straight": 19.13,
+    "walk": 25
+   },
+   "M": {
+    "straight": 22.83,
+    "walk": 29
+   },
+   "Q": {
+    "straight": 26.62,
+    "walk": 33
+   },
+   "i": {
+    "straight": 11.97,
+    "walk": 14
+   },
+   "J": {
+    "straight": 13.06,
+    "walk": 17
+   },
+   "K": {
+    "straight": 15.17,
+    "walk": 21
+   },
+   "C": {
+    "straight": 21.09,
+    "walk": 29
+   },
+   "O": {
+    "straight": 24.5,
+    "walk": 33
+   },
+   "G": {
+    "straight": 28.07,
+    "walk": 37
+   },
+   "q": {
+    "straight": 17.31,
+    "walk": 24.25
+   },
+   "U": {
+    "straight": 28.63,
+    "walk": 37.25
+   },
+   "u": {
+    "straight": 0,
+    "walk": 0
+   },
+   "v": {
+    "straight": 26.47,
+    "walk": 26
+   },
+   "w": {
+    "straight": 8,
+    "walk": 9
+   },
+   "@": {
+    "straight": 15.19,
+    "walk": 20.75
+   },
+   "$": {
+    "straight": 23.46,
+    "walk": 28
+   },
+   "b": {
+    "straight": 11.3,
+    "walk": 15.75
+   },
+   "k": {
+    "straight": 27.17,
+    "walk": 32.75
+   },
+   "j": {
+    "straight": 26.85,
+    "walk": 32.5
+   },
+   "?": {
+    "straight": 9.43,
+    "walk": 13.25
+   },
+   "m": {
+    "straight": 18.85,
+    "walk": 24.75
+   },
+   "g": {
+    "straight": 21.65,
+    "walk": 27.75
+   }
+  },
+  "v": {
+   "c": {
+    "straight": 25.05,
+    "walk": 26.5
+   },
+   "I": {
+    "straight": 21.05,
+    "walk": 22.5
+   },
+   "T": {
+    "straight": 17.06,
+    "walk": 18.5
+   },
+   "B": {
+    "straight": 9.09,
+    "walk": 10.5
+   },
+   "L": {
+    "straight": 5.14,
+    "walk": 6.5
+   },
+   "F": {
+    "straight": 1.51,
+    "walk": 5.5
+   },
+   "e": {
+    "straight": 25.09,
+    "walk": 25.5
+   },
+   "D": {
+    "straight": 21.1,
+    "walk": 21.5
+   },
+   "N": {
+    "straight": 17.12,
+    "walk": 17.5
+   },
+   "E": {
+    "straight": 9.21,
+    "walk": 9.5
+   },
+   "V": {
+    "straight": 5.36,
+    "walk": 5.5
+   },
+   "W": {
+    "straight": 2.14,
+    "walk": 1.5
+   },
+   "d": {
+    "straight": 25.49,
+    "walk": 28.5
+   },
+   "H": {
+    "straight": 21.38,
+    "walk": 23.5
+   },
+   "S": {
+    "straight": 17.71,
+    "walk": 20.5
+   },
+   "P": {
+    "straight": 10.26,
+    "walk": 12.5
+   },
+   "A": {
+    "straight": 7,
+    "walk": 8.5
+   },
+   "X": {
+    "straight": 4.03,
+    "walk": 6.5
+   },
+   "f": {
+    "straight": 26.55,
+    "walk": 32.5
+   },
+   "Z": {
+    "straight": 22.82,
+    "walk": 28.5
+   },
+   "Y": {
+    "straight": 19.2,
+    "walk": 24.5
+   },
+   "R": {
+    "straight": 12.66,
+    "walk": 16.5
+   },
+   "M": {
+    "straight": 10.2,
+    "walk": 12.5
+   },
+   "Q": {
+    "straight": 8.94,
+    "walk": 11.5
+   },
+   "i": {
+    "straight": 28.14,
+    "walk": 36.5
+   },
+   "J": {
+    "straight": 24.65,
+    "walk": 32.5
+   },
+   "K": {
+    "straight": 21.34,
+    "walk": 28.5
+   },
+   "C": {
+    "straight": 15.72,
+    "walk": 20.5
+   },
+   "O": {
+    "straight": 13.82,
+    "walk": 16.5
+   },
+   "G": {
+    "straight": 12.92,
+    "walk": 15.5
+   },
+   "q": {
+    "straight": 17.62,
+    "walk": 23.25
+   },
+   "U": {
+    "straight": 12,
+    "walk": 13.75
+   },
+   "u": {
+    "straight": 26.47,
+    "walk": 26
+   },
+   "v": {
+    "straight": 0,
+    "walk": 0
+   },
+   "w": {
+    "straight": 27.91,
+    "walk": 34
+   },
+   "@": {
+    "straight": 14.34,
+    "walk": 19.25
+   },
+   "$": {
+    "straight": 5.35,
+    "walk": 8
+   },
+   "b": {
+    "straight": 17.78,
+    "walk": 22.25
+   },
+   "k": {
+    "straight": 5.2,
+    "walk": 8.25
+   },
+   "j": {
+    "straight": 5.51,
+    "walk": 9
+   },
+   "?": {
+    "straight": 19.62,
+    "walk": 24.25
+   },
+   "m": {
+    "straight": 10.89,
+    "walk": 15.25
+   },
+   "g": {
+    "straight": 8.57,
+    "walk": 12.25
+   }
+  },
+  "w": {
+   "c": {
+    "straight": 10.22,
+    "walk": 12.5
+   },
+   "I": {
+    "straight": 11.47,
+    "walk": 15.5
+   },
+   "T": {
+    "straight": 13.81,
+    "walk": 19.5
+   },
+   "B": {
+    "straight": 20.13,
+    "walk": 27.5
+   },
+   "L": {
+    "straight": 23.67,
+    "walk": 31.5
+   },
+   "F": {
+    "straight": 27.34,
+    "walk": 35.5
+   },
+   "e": {
+    "straight": 7.26,
+    "walk": 9.5
+   },
+   "D": {
+    "straight": 8.94,
+    "walk": 12.5
+   },
+   "N": {
+    "straight": 11.79,
+    "walk": 16.5
+   },
+   "E": {
+    "straight": 18.8,
+    "walk": 24.5
+   },
+   "V": {
+    "straight": 22.55,
+    "walk": 28.5
+   },
+   "W": {
+    "straight": 26.38,
+    "walk": 32.5
+   },
+   "d": {
+    "straight": 4.35,
+    "walk": 6.5
+   },
+   "H": {
+    "straight": 7.43,
+    "walk": 10.5
+   },
+   "S": {
+    "straight": 10.26,
+    "walk": 13.5
+   },
+   "P": {
+    "straight": 17.88,
+    "walk": 21.5
+   },
+   "A": {
+    "straight": 21.79,
+    "walk": 25.5
+   },
+   "X": {
+    "straight": 25.91,
+    "walk": 30.5
+   },
+   "f": {
+    "straight": 1.41,
+    "walk": 1.5
+   },
+   "Z": {
+    "straight": 5.4,
+    "walk": 5.5
+   },
+   "Y": {
+    "straight": 9.4,
+    "walk": 9.5
+   },
+   "R": {
+    "straight": 17.4,
+    "walk": 17.5
+   },
+   "M": {
+    "straight": 21.4,
+    "walk": 21.5
+   },
+   "Q": {
+    "straight": 25.4,
+    "walk": 25.5
+   },
+   "i": {
+    "straight": 4.12,
+    "walk": 6
+   },
+   "J": {
+    "straight": 6.65,
+    "walk": 9
+   },
+   "K": {
+    "straight": 10.17,
+    "walk": 13
+   },
+   "C": {
+    "straight": 17.83,
+    "walk": 21
+   },
+   "O": {
+    "straight": 21.75,
+    "walk": 25
+   },
+   "G": {
+    "straight": 25.69,
+    "walk": 29
+   },
+   "q": {
+    "straight": 13.73,
+    "walk": 16.25
+   },
+   "U": {
+    "straight": 26.57,
+    "walk": 29.25
+   },
+   "u": {
+    "straight": 8,
+    "walk": 9
+   },
+   "v": {
+    "straight": 27.91,
+    "walk": 34
+   },
+   "w": {
+    "straight": 0,
+    "walk": 0
+   },
+   "@": {
+    "straight": 20.16,
+    "walk": 28.75
+   },
+   "$": {
+    "straight": 26.33,
+    "walk": 36
+   },
+   "b": {
+    "straight": 17.04,
+    "walk": 23.75
+   },
+   "k": {
+    "straight": 29.99,
+    "walk": 40.75
+   },
+   "j": {
+    "straight": 29.79,
+    "walk": 40.5
+   },
+   "?": {
+    "straight": 15.67,
+    "walk": 21.25
+   },
+   "m": {
+    "straight": 23.07,
+    "walk": 32.75
+   },
+   "g": {
+    "straight": 25.41,
+    "walk": 35.75
+   }
+  },
+  "@": {
+   "c": {
+    "straight": 12.99,
+    "walk": 17.25
+   },
+   "I": {
+    "straight": 9.41,
+    "walk": 13.25
+   },
+   "T": {
+    "straight": 6.36,
+    "walk": 9.25
+   },
+   "B": {
+    "straight": 6.34,
+    "walk": 8.75
+   },
+   "L": {
+    "straight": 9.38,
+    "walk": 12.75
+   },
+   "F": {
+    "straight": 12.95,
+    "walk": 16.75
+   },
+   "e": {
+    "straight": 14.4,
+    "walk": 20.25
+   },
+   "D": {
+    "straight": 11.28,
+    "walk": 16.25
+   },
+   "N": {
+    "straight": 8.89,
+    "walk": 12.25
+   },
+   "E": {
+    "straight": 8.87,
+    "walk": 11.75
+   },
+   "V": {
+    "straight": 11.25,
+    "walk": 15.75
+   },
+   "W": {
+    "straight": 14.37,
+    "walk": 19.75
+   },
+   "d": {
+    "straight": 16.25,
+    "walk": 23.25
+   },
+   "H": {
+    "straight": 12.78,
+    "walk": 18.25
+   },
+   "S": {
+    "straight": 11.65,
+    "walk": 15.25
+   },
+   "P": {
+    "straight": 11.63,
+    "walk": 14.75
+   },
+   "A": {
+    "straight": 13.53,
+    "walk": 18.75
+   },
+   "X": {
+    "straight": 15.57,
+    "walk": 21.75
+   },
+   "f": {
+    "straight": 19.17,
+    "walk": 27.25
+   },
+   "Z": {
+    "straight": 16.95,
+    "walk": 23.25
+   },
+   "Y": {
+    "straight": 15.46,
+    "walk": 19.25
+   },
+   "R": {
+    "straight": 15.45,
+    "walk": 18.75
+   },
+   "M": {
+    "straight": 16.93,
+    "walk": 22.75
+   },
+   "Q": {
+    "straight": 19.14,
+    "walk": 26.75
+   },
+   "i": {
+    "straight": 22.42,
+    "walk": 31.25
+   },
+   "J": {
+    "straight": 20.56,
+    "walk": 27.25
+   },
+   "K": {
+    "straight": 19.35,
+    "walk": 23.25
+   },
+   "C": {
+    "straight": 19.34,
+    "walk": 22.75
+   },
+   "O": {
+    "straight": 20.54,
+    "walk": 26.75
+   },
+   "G": {
+    "straight": 22.4,
+    "walk": 30.75
+   },
+   "q": {
+    "straight": 17.95,
+    "walk": 19.5
+   },
+   "U": {
+    "straight": 22.23,
+    "walk": 31
+   },
+   "u": {
+    "straight": 15.19,
+    "walk": 20.75
+   },
+   "v": {
+    "straight": 14.34,
+    "walk": 19.25
+   },
+   "w": {
+    "straight": 20.16,
+    "walk": 28.75
+   },
+   "@": {
+    "straight": 0,
+    "walk": 0
+   },
+   "$": {
+    "straight": 9.69,
+    "walk": 11.25
+   },
+   "b": {
+    "straight": 4.09,
+    "walk": 5
+   },
+   "k": {
+    "straight": 13.03,
+    "walk": 14
+   },
+   "j": {
+    "straight": 12.61,
+    "walk": 13.75
+   },
+   "?": {
+    "straight": 6.15,
+    "walk": 7.5
+   },
+   "m": {
+    "straight": 4,
+    "walk": 4
+   },
+   "g": {
+    "straight": 7,
+    "walk": 7
+   }
+  },
+  "$": {
+   "c": {
+    "straight": 21.68,
+    "walk": 24.5
+   },
+   "I": {
+    "straight": 17.73,
+    "walk": 20.5
+   },
+   "T": {
+    "straight": 13.8,
+    "walk": 16.5
+   },
+   "B": {
+    "straight": 6.21,
+    "walk": 8.5
+   },
+   "L": {
+    "straight": 3.26,
+    "walk": 5.5
+   },
+   "F": {
+    "straight": 3.84,
+    "walk": 5.5
+   },
+   "e": {
+    "straight": 22.29,
+    "walk": 27.5
+   },
+   "D": {
+    "straight": 18.46,
+    "walk": 23.5
+   },
+   "N": {
+    "straight": 14.72,
+    "walk": 19.5
+   },
+   "E": {
+    "straight": 8.06,
+    "walk": 11.5
+   },
+   "V": {
+    "straight": 6.09,
+    "walk": 8.5
+   },
+   "W": {
+    "straight": 6.41,
+    "walk": 8.5
+   },
+   "d": {
+    "straight": 23.26,
+    "walk": 30.5
+   },
+   "H": {
+    "straight": 19.2,
+    "walk": 25.5
+   },
+   "S": {
+    "straight": 16.16,
+    "walk": 22.5
+   },
+   "P": {
+    "straight": 10.46,
+    "walk": 14.5
+   },
+   "A": {
+    "straight": 9.02,
+    "walk": 11.5
+   },
+   "X": {
+    "straight": 8.31,
+    "walk": 10.5
+   },
+   "f": {
+    "straight": 25.06,
+    "walk": 34.5
+   },
+   "Z": {
+    "straight": 21.73,
+    "walk": 30.5
+   },
+   "Y": {
+    "straight": 18.67,
+    "walk": 26.5
+   },
+   "R": {
+    "straight": 14.02,
+    "walk": 18.5
+   },
+   "M": {
+    "straight": 12.99,
+    "walk": 15.5
+   },
+   "Q": {
+    "straight": 13.14,
+    "walk": 15.5
+   },
+   "i": {
+    "straight": 27.34,
+    "walk": 38.5
+   },
+   "J": {
+    "straight": 24.32,
+    "walk": 34.5
+   },
+   "K": {
+    "straight": 21.62,
+    "walk": 30.5
+   },
+   "C": {
+    "straight": 17.77,
+    "walk": 22.5
+   },
+   "O": {
+    "straight": 16.97,
+    "walk": 19.5
+   },
+   "G": {
+    "straight": 17.09,
+    "walk": 19.5
+   },
+   "q": {
+    "straight": 18.52,
+    "walk": 25.25
+   },
+   "U": {
+    "straight": 16.4,
+    "walk": 19.75
+   },
+   "u": {
+    "straight": 23.46,
+    "walk": 28
+   },
+   "v": {
+    "straight": 5.35,
+    "walk": 8
+   },
+   "w": {
+    "straight": 26.33,
+    "walk": 36
+   },
+   "@": {
+    "straight": 9.69,
+    "walk": 11.25
+   },
+   "$": {
+    "straight": 0,
+    "walk": 0
+   },
+   "b": {
+    "straight": 13.52,
+    "walk": 14.25
+   },
+   "k": {
+    "straight": 3.72,
+    "walk": 4.75
+   },
+   "j": {
+    "straight": 3.46,
+    "walk": 4.5
+   },
+   "?": {
+    "straight": 15.51,
+    "walk": 16.25
+   },
+   "m": {
+    "straight": 5.86,
+    "walk": 7.25
+   },
+   "g": {
+    "straight": 3.24,
+    "walk": 4.25
+   }
+  },
+  "b": {
+   "c": {
+    "straight": 9,
+    "walk": 12.25
+   },
+   "I": {
+    "straight": 5.73,
+    "walk": 8.25
+   },
+   "T": {
+    "straight": 4.08,
+    "walk": 7.75
+   },
+   "B": {
+    "straight": 8.96,
+    "walk": 11.75
+   },
+   "L": {
+    "straight": 12.66,
+    "walk": 15.75
+   },
+   "F": {
+    "straight": 16.49,
+    "walk": 19.75
+   },
+   "e": {
+    "straight": 10.7,
+    "walk": 15.25
+   },
+   "D": {
+    "straight": 8.14,
+    "walk": 11.25
+   },
+   "N": {
+    "straight": 7.08,
+    "walk": 10.75
+   },
+   "E": {
+    "straight": 10.67,
+    "walk": 14.75
+   },
+   "V": {
+    "straight": 13.92,
+    "walk": 18.75
+   },
+   "W": {
+    "straight": 17.48,
+    "walk": 22.75
+   },
+   "d": {
+    "straight": 12.88,
+    "walk": 18.25
+   },
+   "H": {
+    "straight": 9.95,
+    "walk": 13.25
+   },
+   "S": {
+    "straight": 10.08,
+    "walk": 13.75
+   },
+   "P": {
+    "straight": 12.86,
+    "walk": 17.75
+   },
+   "A": {
+    "straight": 15.66,
+    "walk": 21.75
+   },
+   "X": {
+    "straight": 18.39,
+    "walk": 24.75
+   },
+   "f": {
+    "straight": 16.2,
+    "walk": 22.25
+   },
+   "Z": {
+    "straight": 14.64,
+    "walk": 18.25
+   },
+   "Y": {
+    "straight": 14.08,
+    "walk": 17.75
+   },
+   "R": {
+    "straight": 16.18,
+    "walk": 21.75
+   },
+   "M": {
+    "straight": 18.49,
+    "walk": 25.75
+   },
+   "Q": {
+    "straight": 21.3,
+    "walk": 29.75
+   },
+   "i": {
+    "straight": 19.78,
+    "walk": 26.25
+   },
+   "J": {
+    "straight": 18.52,
+    "walk": 22.25
+   },
+   "K": {
+    "straight": 18.08,
+    "walk": 21.75
+   },
+   "C": {
+    "straight": 19.76,
+    "walk": 25.75
+   },
+   "O": {
+    "straight": 21.69,
+    "walk": 29.75
+   },
+   "G": {
+    "straight": 24.13,
+    "walk": 33.75
+   },
+   "q": {
+    "straight": 17.56,
+    "walk": 21
+   },
+   "U": {
+    "straight": 24.17,
+    "walk": 34
+   },
+   "u": {
+    "straight": 11.3,
+    "walk": 15.75
+   },
+   "v": {
+    "straight": 17.78,
+    "walk": 22.25
+   },
+   "w": {
+    "straight": 17.04,
+    "walk": 23.75
+   },
+   "@": {
+    "straight": 4.09,
+    "walk": 5
+   },
+   "$": {
+    "straight": 13.52,
+    "walk": 14.25
+   },
+   "b": {
+    "straight": 0,
+    "walk": 0
+   },
+   "k": {
+    "straight": 17,
+    "walk": 17
+   },
+   "j": {
+    "straight": 16.6,
+    "walk": 16.75
+   },
+   "?": {
+    "straight": 2.06,
+    "walk": 2.5
+   },
+   "m": {
+    "straight": 8.05,
+    "walk": 9
+   },
+   "g": {
+    "straight": 11.04,
+    "walk": 12
+   }
+  },
+  "k": {
+   "c": {
+    "straight": 25.35,
+    "walk": 29.25
+   },
+   "I": {
+    "straight": 21.41,
+    "walk": 25.25
+   },
+   "T": {
+    "straight": 17.5,
+    "walk": 21.25
+   },
+   "B": {
+    "straight": 9.9,
+    "walk": 13.25
+   },
+   "L": {
+    "straight": 6.47,
+    "walk": 9.25
+   },
+   "F": {
+    "straight": 4.21,
+    "walk": 6.75
+   },
+   "e": {
+    "straight": 26,
+    "walk": 32.25
+   },
+   "D": {
+    "straight": 22.18,
+    "walk": 28.25
+   },
+   "N": {
+    "straight": 18.43,
+    "walk": 24.25
+   },
+   "E": {
+    "straight": 11.47,
+    "walk": 16.25
+   },
+   "V": {
+    "straight": 8.68,
+    "walk": 12.25
+   },
+   "W": {
+    "straight": 7.15,
+    "walk": 9.75
+   },
+   "d": {
+    "straight": 26.97,
+    "walk": 35.25
+   },
+   "H": {
+    "straight": 22.91,
+    "walk": 30.25
+   },
+   "S": {
+    "straight": 19.78,
+    "walk": 27.25
+   },
+   "P": {
+    "straight": 13.53,
+    "walk": 19.25
+   },
+   "A": {
+    "straight": 11.26,
+    "walk": 15.25
+   },
+   "X": {
+    "straight": 9.16,
+    "walk": 11.75
+   },
+   "f": {
+    "straight": 28.71,
+    "walk": 39.25
+   },
+   "Z": {
+    "straight": 25.3,
+    "walk": 35.25
+   },
+   "Y": {
+    "straight": 22.09,
+    "walk": 31.25
+   },
+   "R": {
+    "straight": 16.72,
+    "walk": 23.25
+   },
+   "M": {
+    "straight": 14.95,
+    "walk": 19.25
+   },
+   "Q": {
+    "straight": 14.12,
+    "walk": 16.75
+   },
+   "i": {
+    "straight": 30.87,
+    "walk": 43.25
+   },
+   "J": {
+    "straight": 27.73,
+    "walk": 39.25
+   },
+   "K": {
+    "straight": 24.83,
+    "walk": 35.25
+   },
+   "C": {
+    "straight": 20.21,
+    "walk": 27.25
+   },
+   "O": {
+    "straight": 18.76,
+    "walk": 23.25
+   },
+   "G": {
+    "straight": 18.11,
+    "walk": 20.75
+   },
+   "q": {
+    "straight": 21.48,
+    "walk": 30
+   },
+   "U": {
+    "straight": 17.2,
+    "walk": 19
+   },
+   "u": {
+    "straight": 27.17,
+    "walk": 32.75
+   },
+   "v": {
+    "straight": 5.2,
+    "walk": 5.25
+   },
+   "w": {
+    "straight": 29.99,
+    "walk": 40.75
+   },
+   "@": {
+    "straight": 13.03,
+    "walk": 14
+   },
+   "$": {
+    "straight": 3.72,
+    "walk": 4.75
+   },
+   "b": {
+    "straight": 17,
+    "walk": 17
+   },
+   "k": {
+    "straight": 0,
+    "walk": 0
+   },
+   "j": {
+    "straight": 0.5,
+    "walk": 0.75
+   },
+   "?": {
+    "straight": 19.02,
+    "walk": 19.5
+   },
+   "m": {
+    "straight": 9.05,
+    "walk": 10
+   },
+   "g": {
+    "straight": 6.07,
+    "walk": 7
+   }
+  },
+  "j": {
+   "c": {
+    "straight": 25.01,
+    "walk": 29
+   },
+   "I": {
+    "straight": 21.08,
+    "walk": 25
+   },
+   "T": {
+    "straight": 17.19,
+    "walk": 21
+   },
+   "B": {
+    "straight": 9.67,
+    "walk": 13
+   },
+   "L": {
+    "straight": 6.37,
+    "walk": 9
+   },
+   "F": {
+    "straight": 4.42,
+    "walk": 7.5
+   },
+   "e": {
+    "straight": 25.7,
+    "walk": 32
+   },
+   "D": {
+    "straight": 21.9,
+    "walk": 28
+   },
+   "N": {
+    "straight": 18.18,
+    "walk": 24
+   },
+   "E": {
+    "straight": 11.35,
+    "walk": 16
+   },
+   "V": {
+    "straight": 8.71,
+    "walk": 12
+   },
+   "W": {
+    "straight": 7.41,
+    "walk": 10.5
+   },
+   "d": {
+    "straight": 26.72,
+    "walk": 35
+   },
+   "H": {
+    "straight": 22.66,
+    "walk": 30
+   },
+   "S": {
+    "straight": 19.6,
+    "walk": 27
+   },
+   "P": {
+    "straight": 13.49,
+    "walk": 19
+   },
+   "A": {
+    "straight": 11.36,
+    "walk": 15
+   },
+   "X": {
+    "straight": 9.42,
+    "walk": 12.5
+   },
+   "f": {
+    "straight": 28.51,
+    "walk": 39
+   },
+   "Z": {
+    "straight": 25.14,
+    "walk": 35
+   },
+   "Y": {
+    "straight": 21.98,
+    "walk": 31
+   },
+   "R": {
+    "straight": 16.77,
+    "walk": 23
+   },
+   "M": {
+    "straight": 15.1,
+    "walk": 19
+   },
+   "Q": {
+    "straight": 14.39,
+    "walk": 17.5
+   },
+   "i": {
+    "straight": 30.72,
+    "walk": 43
+   },
+   "J": {
+    "straight": 27.62,
+    "walk": 39
+   },
+   "K": {
+    "straight": 24.78,
+    "walk": 35
+   },
+   "C": {
+    "straight": 20.3,
+    "walk": 27
+   },
+   "O": {
+    "straight": 18.95,
+    "walk": 23
+   },
+   "G": {
+    "straight": 18.39,
+    "walk": 21.5
+   },
+   "q": {
+    "straight": 21.48,
+    "walk": 29.75
+   },
+   "U": {
+    "straight": 17.5,
+    "walk": 19.75
+   },
+   "u": {
+    "straight": 26.85,
+    "walk": 32.5
+   },
+   "v": {
+    "straight": 5.51,
+    "walk": 6
+   },
+   "w": {
+    "straight": 29.79,
+    "walk": 40.5
+   },
+   "@": {
+    "straight": 12.61,
+    "walk": 13.75
+   },
+   "$": {
+    "straight": 3.46,
+    "walk": 4.5
+   },
+   "b": {
+    "straight": 16.6,
+    "walk": 16.75
+   },
+   "k": {
+    "straight": 0.5,
+    "walk": 0.75
+   },
+   "j": {
+    "straight": 0,
+    "walk": 0
+   },
+   "?": {
+    "straight": 18.63,
+    "walk": 19.25
+   },
+   "m": {
+    "straight": 8.62,
+    "walk": 9.75
+   },
+   "g": {
+    "straight": 5.63,
+    "walk": 6.75
+   }
+  },
+  "?": {
+   "c": {
+    "straight": 7.04,
+    "walk": 9.75
+   },
+   "I": {
+    "straight": 4.2,
+    "walk": 5.75
+   },
+   "T": {
+    "straight": 4.2,
+    "walk": 5.75
+   },
+   "B": {
+    "straight": 10.66,
+    "walk": 13.75
+   },
+   "L": {
+    "straight": 14.48,
+    "walk": 17.75
+   },
+   "F": {
+    "straight": 18.37,
+    "walk": 21.75
+   },
+   "e": {
+    "straight": 8.99,
+    "walk": 12.75
+   },
+   "D": {
+    "straight": 6.98,
+    "walk": 8.75
+   },
+   "N": {
+    "straight": 6.98,
+    "walk": 8.75
+   },
+   "E": {
+    "straight": 12.03,
+    "walk": 16.75
+   },
+   "V": {
+    "straight": 15.52,
+    "walk": 20.75
+   },
+   "W": {
+    "straight": 19.2,
+    "walk": 24.75
+   },
+   "d": {
+    "straight": 11.4,
+    "walk": 15.75
+   },
+   "H": {
+    "straight": 8.94,
+    "walk": 10.75
+   },
+   "S": {
+    "straight": 9.89,
+    "walk": 11.75
+   },
+   "P": {
+    "straight": 13.92,
+    "walk": 19.75
+   },
+   "A": {
+    "straight": 17.03,
+    "walk": 23.75
+   },
+   "X": {
+    "straight": 20,
+    "walk": 26.75
+   },
+   "f": {
+    "straight": 14.95,
+    "walk": 19.75
+   },
+   "Z": {
+    "straight": 13.84,
+    "walk": 15.75
+   },
+   "Y": {
+    "straight": 13.84,
+    "walk": 15.75
+   },
+   "R": {
+    "straight": 16.95,
+    "walk": 23.75
+   },
+   "M": {
+    "straight": 19.58,
+    "walk": 27.75
+   },
+   "Q": {
+    "straight": 22.61,
+    "walk": 31.75
+   },
+   "i": {
+    "straight": 18.68,
+    "walk": 23.75
+   },
+   "J": {
+    "straight": 17.8,
+    "walk": 19.75
+   },
+   "K": {
+    "straight": 17.8,
+    "walk": 19.75
+   },
+   "C": {
+    "straight": 20.32,
+    "walk": 27.75
+   },
+   "O": {
+    "straight": 22.56,
+    "walk": 31.75
+   },
+   "G": {
+    "straight": 25.24,
+    "walk": 35.75
+   },
+   "q": {
+    "straight": 17.76,
+    "walk": 23
+   },
+   "U": {
+    "straight": 25.37,
+    "walk": 36
+   },
+   "u": {
+    "straight": 9.43,
+    "walk": 13.25
+   },
+   "v": {
+    "straight": 19.62,
+    "walk": 24.25
+   },
+   "w": {
+    "straight": 15.67,
+    "walk": 21.25
+   },
+   "@": {
+    "straight": 6.15,
+    "walk": 7.5
+   },
+   "$": {
+    "straight": 15.51,
+    "walk": 16.25
+   },
+   "b": {
+    "straight": 2.06,
+    "walk": 2.5
+   },
+   "k": {
+    "straight": 19.02,
+    "walk": 19.5
+   },
+   "j": {
+    "straight": 18.63,
+    "walk": 19.25
+   },
+   "?": {
+    "straight": 0,
+    "walk": 0
+   },
+   "m": {
+    "straight": 10.11,
+    "walk": 11.5
+   },
+   "g": {
+    "straight": 13.09,
+    "walk": 14.5
+   }
+  },
+  "m": {
+   "c": {
+    "straight": 16.79,
+    "walk": 21.25
+   },
+   "I": {
+    "straight": 13.02,
+    "walk": 17.25
+   },
+   "T": {
+    "straight": 9.46,
+    "walk": 13.25
+   },
+   "B": {
+    "straight": 5.01,
+    "walk": 8.75
+   },
+   "L": {
+    "straight": 6.4,
+    "walk": 8.75
+   },
+   "F": {
+    "straight": 9.42,
+    "walk": 12.75
+   },
+   "e": {
+    "straight": 17.91,
+    "walk": 24.25
+   },
+   "D": {
+    "straight": 14.44,
+    "walk": 20.25
+   },
+   "N": {
+    "straight": 11.33,
+    "walk": 16.25
+   },
+   "E": {
+    "straight": 8.01,
+    "walk": 11.75
+   },
+   "V": {
+    "straight": 8.94,
+    "walk": 11.75
+   },
+   "W": {
+    "straight": 11.31,
+    "walk": 15.75
+   },
+   "d": {
+    "straight": 19.44,
+    "walk": 27.25
+   },
+   "H": {
+    "straight": 15.66,
+    "walk": 22.25
+   },
+   "S": {
+    "straight": 13.62,
+    "walk": 19.25
+   },
+   "P": {
+    "straight": 11.01,
+    "walk": 14.75
+   },
+   "A": {
+    "straight": 11.71,
+    "walk": 14.75
+   },
+   "X": {
+    "straight": 12.82,
+    "walk": 17.75
+   },
+   "f": {
+    "straight": 21.95,
+    "walk": 31.25
+   },
+   "Z": {
+    "straight": 19.23,
+    "walk": 27.25
+   },
+   "Y": {
+    "straight": 17.02,
+    "walk": 23.25
+   },
+   "R": {
+    "straight": 15.01,
+    "walk": 18.75
+   },
+   "M": {
+    "straight": 15.53,
+    "walk": 18.75
+   },
+   "Q": {
+    "straight": 17,
+    "walk": 22.75
+   },
+   "i": {
+    "straight": 24.86,
+    "walk": 35.25
+   },
+   "J": {
+    "straight": 22.49,
+    "walk": 31.25
+   },
+   "K": {
+    "straight": 20.63,
+    "walk": 27.25
+   },
+   "C": {
+    "straight": 19.01,
+    "walk": 22.75
+   },
+   "O": {
+    "straight": 19.42,
+    "walk": 22.75
+   },
+   "G": {
+    "straight": 20.62,
+    "walk": 26.75
+   },
+   "q": {
+    "straight": 18.47,
+    "walk": 22
+   },
+   "U": {
+    "straight": 20.23,
+    "walk": 27
+   },
+   "u": {
+    "straight": 18.85,
+    "walk": 24.75
+   },
+   "v": {
+    "straight": 10.89,
+    "walk": 15.25
+   },
+   "w": {
+    "straight": 23.07,
+    "walk": 32.75
+   },
+   "@": {
+    "straight": 4,
+    "walk": 4
+   },
+   "$": {
+    "straight": 5.86,
+    "walk": 7.25
+   },
+   "b": {
+    "straight": 8.05,
+    "walk": 9
+   },
+   "k": {
+    "straight": 9.05,
+    "walk": 10
+   },
+   "j": {
+    "straight": 8.62,
+    "walk": 9.75
+   },
+   "?": {
+    "straight": 10.11,
+    "walk": 11.5
+   },
+   "m": {
+    "straight": 0,
+    "walk": 0
+   },
+   "g": {
+    "straight": 3,
+    "walk": 3
+   }
+  },
+  "g": {
+   "c": {
+    "straight": 19.67,
+    "walk": 24.25
+   },
+   "I": {
+    "straight": 15.83,
+    "walk": 20.25
+   },
+   "T": {
+    "straight": 12.1,
+    "walk": 16.25
+   },
+   "B": {
+    "straight": 5.84,
+    "walk": 8.25
+   },
+   "L": {
+    "straight": 5.1,
+    "walk": 7.75
+   },
+   "F": {
+    "straight": 7.06,
+    "walk": 9.75
+   },
+   "e": {
+    "straight": 20.63,
+    "walk": 27.25
+   },
+   "D": {
+    "straight": 17.02,
+    "walk": 23.25
+   },
+   "N": {
+    "straight": 13.62,
+    "walk": 19.25
+   },
+   "E": {
+    "straight": 8.55,
+    "walk": 11.25
+   },
+   "V": {
+    "straight": 8.06,
+    "walk": 10.75
+   },
+   "W": {
+    "straight": 9.42,
+    "walk": 12.75
+   },
+   "d": {
+    "straight": 21.97,
+    "walk": 30.25
+   },
+   "H": {
+    "straight": 18.06,
+    "walk": 25.25
+   },
+   "S": {
+    "straight": 15.57,
+    "walk": 22.25
+   },
+   "P": {
+    "straight": 11.41,
+    "walk": 14.25
+   },
+   "A": {
+    "straight": 11.04,
+    "walk": 13.75
+   },
+   "X": {
+    "straight": 11.19,
+    "walk": 14.75
+   },
+   "f": {
+    "straight": 24.22,
+    "walk": 34.25
+   },
+   "Z": {
+    "straight": 21.23,
+    "walk": 30.25
+   },
+   "Y": {
+    "straight": 18.61,
+    "walk": 26.25
+   },
+   "R": {
+    "straight": 15.3,
+    "walk": 18.25
+   },
+   "M": {
+    "straight": 15.03,
+    "walk": 17.75
+   },
+   "Q": {
+    "straight": 15.81,
+    "walk": 19.75
+   },
+   "i": {
+    "straight": 26.88,
+    "walk": 38.25
+   },
+   "J": {
+    "straight": 24.22,
+    "walk": 34.25
+   },
+   "K": {
+    "straight": 21.96,
+    "walk": 30.25
+   },
+   "C": {
+    "straight": 19.24,
+    "walk": 22.25
+   },
+   "O": {
+    "straight": 19.03,
+    "walk": 21.75
+   },
+   "G": {
+    "straight": 19.64,
+    "walk": 23.75
+   },
+   "q": {
+    "straight": 19.33,
+    "walk": 25
+   },
+   "U": {
+    "straight": 19.08,
+    "walk": 24
+   },
+   "u": {
+    "straight": 21.65,
+    "walk": 27.75
+   },
+   "v": {
+    "straight": 8.57,
+    "walk": 12.25
+   },
+   "w": {
+    "straight": 25.41,
+    "walk": 35.75
+   },
+   "@": {
+    "straight": 7,
+    "walk": 7
+   },
+   "$": {
+    "straight": 3.24,
+    "walk": 4.25
+   },
+   "b": {
+    "straight": 11.04,
+    "walk": 12
+   },
+   "k": {
+    "straight": 6.07,
+    "walk": 7
+   },
+   "j": {
+    "straight": 5.63,
+    "walk": 6.75
+   },
+   "?": {
+    "straight": 13.09,
+    "walk": 14.5
+   },
+   "m": {
+    "straight": 3,
+    "walk": 3
+   },
+   "g": {
+    "straight": 0,
+    "walk": 0
+   }
+  }
+ }
+}

@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1280,height:720}});
+const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('http://localhost:8123/index.html?tv=0');await pg.waitForTimeout(2800);
+await pg.evaluate(()=>{const p=shopWorld.p;p.x=21.95;p.y=4.9;p.a=-Math.PI/2;shopWorld.draw()});await pg.waitForTimeout(500);
+console.log(await pg.evaluate(()=>JSON.stringify(shopWorld.p.hit)));await pg.screenshot({path:'ipod-w.png'});
+await pg.evaluate(()=>document.getElementById('touch-use').click());await pg.waitForTimeout(700);await pg.screenshot({path:'ipod-ui.png'});
+await pg.evaluate(()=>{document.querySelector('[data-action="settings"]').click()});await pg.waitForTimeout(600);
+console.log(await pg.evaluate(()=>!!document.getElementById('spotClient')));
+await pg.evaluate(()=>{const p=shopWorld.p;p.x=12;p.y=10;p.a=0;});
+console.log(errs.join('|')||'no errors');await b.close()})();

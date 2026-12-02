@@ -1,0 +1,15 @@
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const pg=await ctx.newPage();
+const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('http://localhost:8123/index.html');await pg.waitForTimeout(3500);
+await pg.click('#heldBasket');await pg.waitForTimeout(400);
+console.log('trailer tile',await pg.evaluate(()=>!!document.querySelector('button[data-action=trailer]')));
+await pg.click('button[data-action=inventory]');await pg.waitForTimeout(1200);
+await pg.click('#panel button[data-item]');await pg.waitForTimeout(1500);
+await pg.screenshot({path:'sv/c-a.png'});
+await pg.click('#panel .close,#panel [data-action=close]').catch(()=>{});await pg.waitForTimeout(500);
+await pg.evaluate(()=>window.xvRedRoom&&0);
+await pg.evaluate(()=>{document.querySelector('#heldBasket').click()});await pg.waitForTimeout(400);
+const r=await pg.evaluate(()=>{const b=document.querySelector('button[data-action=enterRoom]');if(b){b.click();return 1}return 0});await pg.waitForTimeout(1500);
+console.log('room',r,await pg.evaluate(()=>[!!document.getElementById('roomHint'),!!document.getElementById('roomWake'),!!document.getElementById('roomCv')]));
+await pg.screenshot({path:'sv/c-b.png'});console.log(errs);await b.close()})();
