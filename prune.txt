@@ -1,0 +1,10 @@
+# Files removed from the Fire TV APK after unpacking (paths under app/src/main/assets/www). One glob per line.
+art/coin-*.mp4
+art/street-day-backup.jpg
+art/street-longwalk.jpg
+art/test-p.jpg
+art/qr-tmdb.svg
+art/qr-trakt-app.svg
+art/qr-letterboxd.svg
+art/grab-hand.svg
+glr.js

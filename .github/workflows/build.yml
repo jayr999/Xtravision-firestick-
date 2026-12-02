@@ -21,6 +21,12 @@ jobs:
             if [ -f "$z" ]; then unzip -q -o "$z" -d src; fi
           done
 
+      - name: Prune files the TV does not use (see prune.txt)
+        run: |
+          cd src/app/src/main/assets/www
+          grep -v '^#' "$GITHUB_WORKSPACE/prune.txt" | while read -r g; do [ -n "$g" ] && rm -f $g; done
+          du -sh .
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

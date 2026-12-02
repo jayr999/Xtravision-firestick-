@@ -2266,7 +2266,7 @@ function setCutouts(films){
       try{
        const slot=nextSlot();
        if(slot>=0&&im.naturalWidth>40&&window.xvDieCut){
-        const d=window.xvDieCut.make(im,{width:300,title:m.title});
+        const d=window.xvDieCut.make(im,{width:window.FireTV?200:300,title:m.title});
         if(!d.tainted){d.run=run;d.title=m.title;cutSlots[slot]=d;filled++;invalidate()}else{tryNext();return}
        }
       }catch(e){console.warn('Cut-out failed for',m.title,e)}

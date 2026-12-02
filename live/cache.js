@@ -2,11 +2,21 @@
 (()=>{
 'use strict';
 const REMOTE=/^https:\/\/(images\.metahub\.space|image\.tmdb\.org|live\.metahub\.space|episodes\.metahub\.space)\//;
-const NAME='xv-posters-v1',MAX=700,mem=new Map(),inflight=new Map();
+const TV=!!window.FireTV,SMALLW=256,NAME=TV?'xv-posters-s1':'xv-posters-v1',MAX=700,mem=new Map(),inflight=new Map();
+// On a Fire Stick covers are stored already shrunk (about 15 KB each instead of 60+): less storage, less to decode, quicker reboots.
+async function shrink(blob){
+ try{
+  const bm=await createImageBitmap(blob,{resizeWidth:SMALLW,resizeQuality:'medium'});
+  const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);bm.close&&bm.close();
+  const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));c.width=c.height=0;
+  return out&&out.size>200&&out.size<blob.size?out:blob
+ }catch(e){return blob}
+}
+if(TV){try{window.caches&&caches.delete('xv-posters-v1')}catch(e){}try{indexedDB.deleteDatabase('xv-posters')}catch(e){}}
 const stats={hit:0,miss:0,saved:0,fail:0};window.xvCacheStats=()=>({...stats,memory:mem.size});
 // storage backends
 let backend=null;
-function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('xv-posters',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(TV?'xv-posters-s':'xv-posters',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function open(){
  if(backend)return backend;
  try{if(window.caches){const c=await caches.open(NAME);backend={
@@ -29,6 +39,7 @@ async function resolve(src){
     const res=await fetch(src,{mode:'cors',credentials:'omit'});
     if(!res.ok)throw Error(res.status);
     blob=await res.blob();if(!/^image\//.test(blob.type)||blob.size<200)throw Error('not an image');
+    if(TV)blob=await shrink(blob);
     b.put(src,blob).then(()=>stats.saved++).catch(()=>{})
    }
    const url=URL.createObjectURL(blob);mem.set(src,url);return url
@@ -53,7 +64,7 @@ window.xvClearCaches=async()=>{
  for(const u of mem.values())try{URL.revokeObjectURL(u)}catch{}
  mem.clear();inflight.clear();backend=null;
  try{if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch{}
- try{await new Promise(r=>{const q=indexedDB.deleteDatabase('xv-posters');q.onsuccess=q.onerror=q.onblocked=()=>r()})}catch{}
+ try{await new Promise(r=>{const q=indexedDB.deleteDatabase(TV?'xv-posters-s':'xv-posters');q.onsuccess=q.onerror=q.onblocked=()=>r()})}catch{}
  try{for(const k of ['xv:v3:shelfCacheV3','xv:v3:genreIndexV1','xv:v3:tmdbMetaV2'])localStorage.removeItem(k)}catch{}
  let after=0;try{const e=await navigator.storage?.estimate?.();after=e?.usage||0}catch{}
  return {before:freed,after}
