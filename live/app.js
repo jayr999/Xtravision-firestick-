@@ -526,7 +526,7 @@ function applyPersonalBays(){
   const byId=new Map();for(const m of catalogue){const k=S.getId(m);if(k&&!byId.has(k))byId.set(k,m)}
   shelves.forEach(([name,sub,items],i)=>{
    const code=PERSONAL_DONORS[i];
-   for(const it of items.slice(0,144)){const sr=seriesOf(it),k=S.getId(sr||it);let m=(k&&byId.get(k))||null;if(!m){m={...labelMovie(it)};catalogue.push(m);if(k)byId.set(k,m);m.displayShelf=(artless.has(artKey(m))||tubeLike(m)||notOut(m))?(m.noArt=true,'x'):code}else if(m.noArt){}else if(m.displayShelf==='&')m.displayShelf=code;else if(m.displayShelf!==code)(m.alsoOn??=[]).includes(code)||m.alsoOn.push(code)}   /* a list shelf shows its own copy: the film stays on its genre shelf too (taking it away left gaps there) */
+   let placed=0;for(const it of items){if(placed>=144)break;const sr=seriesOf(it),k=S.getId(sr||it);let m=(k&&byId.get(k))||null;if(!m){m={...labelMovie(it)};catalogue.push(m);if(k)byId.set(k,m);m.displayShelf=(artless.has(artKey(m))||tubeLike(m)||notOut(m))?(m.noArt=true,'x'):code}else if(m.noArt){}else if(m.displayShelf==='&')m.displayShelf=code;else if(m.displayShelf!==code)(m.alsoOn??=[]).includes(code)||m.alsoOn.push(code);if(!m.noArt)placed++}   /* a pulled film (no cover, YouTube upload, not out yet) is replaced by the next film on the same list; when the list runs out the space stays empty. A list shelf shows its own copy: the film stays on its genre shelf too (taking it away left gaps there) */
    world.renameBay?.(code,name,sub,/Letterboxd list/.test(sub)?'L':/Trakt list|part-way|what you watch/.test(sub)?'T':null);   /* the aisle board and bay sign carry the source's logo (Favourites mixes both: name only) */
   });
  }catch(e){console.warn('personal bays',e)}
