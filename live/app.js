@@ -368,7 +368,7 @@ function topUpSourceBays(){
   for(const m of catalogue){if(need<=0)break;if(m.source!==src||m.noArt||m.displayShelf===code||m.alsoOn?.includes(code)||m.s==='b')continue;(m.alsoOn??=[]).push(code);count[code]=(count[code]||0)+1;need--}   /* copies: the film stays where it is */
  }
 }
-const FORMAT_SHELF=new Set(['W','V','K','P','G','M','H']);
+const FORMAT_SHELF=new Set(['W','V','K','P','G','M','H','n']);
 /* a bay shows 144 films (72 a face): films past that stood hidden. Those that also carry another genre with room move there
    (a comedy-drama from a packed Comedy to Drama), never into a format shelf (cartoons, TV, docs) they are not, nor out of one */
 let personalTaken=new Set();
@@ -421,15 +421,16 @@ const BAY_GENRE={A:28,E:12,W:16,C:35,X:80,G:99,D:18,F:10751,S:14,B:36,H:27,M:104
 /* the stocked films are saved compactly (a few short fields each, no blurb or backdrop): at full size two thousand of them
    overflowed the app's 5 MB of storage and the stock was fetched again every launch */
 const TP='https://image.tmdb.org/t/p/w342';
-const packStock=s=>({t:s.t,v:s.v,hero:s.hero,c:1,items:s.items.map(m=>[m.title,m.year,m.tmdb,m.date,String(m.poster||'').replace(TP,''),(m.genre||[]).join('/'),m.rating||'',m.bay||'',m.s||'',m.sourceNote||''])});
-const unpackStock=s=>!s||!s.c?s:{...s,items:(s.items||[]).map(([title,year,tmdb,date,p,g,rating,bay,sh,note])=>({title,year,type:'movie',tmdb,date,desc:'',poster:p?(/^https?:/.test(p)?p:TP+p):'',bg:'',genre:g?g.split('/'):[],rating,...(sh?{s:sh}:{}),...(bay?{bay}:{}),source:'TMDB',sourceNote:note}))};
+const packStock=s=>({t:s.t,v:s.v,hero:s.hero,c:1,items:s.items.map(m=>[m.title,m.year,m.tmdb,m.date,String(m.poster||'').replace(TP,''),(m.genre||[]).join('/'),m.rating||'',m.bay||'',m.s||'',m.sourceNote||'',m.lang||''])});
+const unpackStock=s=>!s||!s.c?s:{...s,items:(s.items||[]).map(([title,year,tmdb,date,p,g,rating,bay,sh,note,lang])=>({title,year,type:'movie',tmdb,date,desc:'',poster:p?(/^https?:/.test(p)?p:TP+p):'',bg:'',genre:g?g.split('/'):[],rating,...(sh?{s:sh}:{}),...(bay?{bay}:{}),...(lang?{lang}:{}),source:'TMDB',sourceNote:note}))};
 let tmdbStock=unpackStock(S.read('tmdbStock',null))||{t:0,items:[],hero:[]},heroIds=new Set(tmdbStock.hero||[]),stockBusy=false;
 const stockEntry=(x,note)=>({title:x.title,year:String(x.release_date||'').slice(0,4),type:'movie',tmdb:x.id,date:x.release_date||'',desc:String(x.overview||'').slice(0,320),
  poster:x.poster_path?'https://image.tmdb.org/t/p/w342'+x.poster_path:'',bg:x.backdrop_path?'https://image.tmdb.org/t/p/w780'+x.backdrop_path:'',
  genre:(x.genre_ids||[]).map(g=>TMDB_GENRE[g]).filter(Boolean),rating:x.vote_count>=20&&x.vote_average?x.vote_average.toFixed(1):'',
- ...(x.original_language&&!['en','ga'].includes(x.original_language)?{s:'O'}:{}),source:'TMDB',sourceNote:note});
+ ...(x.original_language&&!['en','ga'].includes(x.original_language)?{s:'O',lang:x.original_language}:{}),source:'TMDB',sourceNote:note});
 async function stockFromTmdb(force){
- if(stockBusy||!S.tmdbKey())return;if(!force&&Date.now()-(tmdbStock.t||0)<3*DAY&&tmdbStock.items?.length&&tmdbStock.v===8)return;   /* v2: quiet bays filled to a full front face */
+ if(stockBusy||!S.tmdbKey())return;{const taken=offFloor(),n={};for(const m of catalogue)n[m.displayShelf]=(n[m.displayShelf]||0)+1;const short=Object.keys(BAY_GENRE).some(c=>!taken.has(c)&&(n[c]||0)<144),age=Date.now()-(tmdbStock.t||0);   /* a genre bay with gaps (films pulled for no cover, YouTube uploads, not out yet, or borrowed by the era bays) is restocked after 6 hours instead of 3 days */
+ if(!force&&age<(short?6*36e5:3*DAY)&&tmdbStock.items?.length&&tmdbStock.v===10)return}   /* v10: Anime bay, film languages kept */   /* v2: quiet bays filled to a full front face */
  stockBusy=true;
  try{
   const iso=t=>new Date(t).toISOString().slice(0,10),now=Date.now(),items=[],hero=new Set(),wait=()=>new Promise(r=>setTimeout(r,250));
@@ -445,20 +446,22 @@ async function stockFromTmdb(force){
   for(const lang of ['ja','ko','fr','es','it','de'])await pages({with_original_language:lang,without_genres:'16',sort_by:'vote_count.desc','vote_count.gte':'300'},2,'World cinema',null,'O');   /* World Cinema: the best-known films from six film countries (cartoons go to Animation) */   /* Classics: well-loved films from before 1970 */
   /* the quiet genre bays: popular films whose own first shelf is that bay (a romcom fetched for Romance that would shelve
      under Comedy is not taken), enough to fill the front of the bay */
+  /* Anime: the best-known Japanese animation (films; your own anime series join from Trakt) */
+  if(onFloor('n'))await pages({with_genres:'16',with_original_language:'ja',sort_by:'vote_count.desc','vote_count.gte':'80'},9,'Anime',null,'n');
   heroIds=hero;
-  const count={},taken=new Set(PERSONAL_DONORS.slice(0,personalShelves().length)),have=new Set([...catalogue.filter(m=>m.source!=='TMDB'),...items].map(S.getId));
+  const count={},taken=offFloor(),have=new Set([...catalogue.filter(m=>m.source!=='TMDB'),...items].map(S.getId));
   for(const m of catalogue)if(m.source!=='TMDB')count[m.displayShelf]=(count[m.displayShelf]||0)+1;
   /* a film you already own under another id is merged into your copy (which stays on its own shelf), so it would never fill this bay: match by title and year too */
   const tky=(m,d=0)=>String(m.title||'').toLowerCase().replace(/[^a-z0-9]+/g,'')+'|'+((+m.year||0)+d),haveT=new Set(catalogue.filter(m=>m.source!=='TMDB').map(m=>tky(m))),owned=e=>[-1,0,1].some(d=>haveT.has(tky(e,d)));
   for(const [code,gid] of Object.entries(BAY_GENRE)){
-   if(taken.has(code))continue;let need=150-(count[code]||0);   /* 144 fill both faces of a bay; a few spare for films that move to a list or era shelf */
+   if(taken.has(code))continue;let need=180-(count[code]||0);   /* 144 fill both faces of a bay; 36 spare step in for films that come off (no cover found, not out yet, moved to a list or era shelf) */
    for(let pg=1;pg<=30&&need>0;pg++){   /* popular films you already own stand on other shelves, so it digs deeper; past page 12 less-voted films count too */
     let j;try{j=await S.tmdb('/discover/movie',{include_adult:'false',with_genres:String(gid),sort_by:'vote_count.desc','vote_count.gte':pg>12?'40':'200',page:String(pg)})}catch(e){break}
     for(const x of j.results||[]){if(need<=0)break;if(!x.poster_path||!x.title)continue;const e=stockEntry(x,'Popular '+(TMDB_GENRE[gid]||'film').toLowerCase());if(have.has(S.getId(e))||owned(e))continue;
      const l=Shelving.labels(e,null);if(e.s==='O'||isHero(e)||FORMAT_SHELF.has(l.shelf)&&l.shelf!==code)continue;e.bay=code;have.add(S.getId(e));items.push(e);need--}
     await wait()}
   }
-  tmdbStock={t:now,v:8,items:S.dedupe(items),hero:[...hero]};try{S.write('tmdbStock',packStock(tmdbStock))}catch(e){console.warn('stock save',e)}store();
+  tmdbStock={t:now,v:10,items:S.dedupe(items),hero:[...hero]};try{S.write('tmdbStock',packStock(tmdbStock))}catch(e){console.warn('stock save',e)}store();
  }catch(e){console.warn('TMDB stock',e)}finally{stockBusy=false}
 }
 // the Biography and Unclassified bays are gone: their films shelve under History and Drama
@@ -467,7 +470,8 @@ function fillSpecial(){
  const skip=new Set(['L','T','b','&','x',...SPECIAL_BAYS.map(x=>x[0])]),count={};
  for(const m of catalogue)count[m.displayShelf]=(count[m.displayShelf]||0)+1;
  for(const [code,test,cap] of SPECIAL_BAYS){
-  let need=cap-(count[code]||0);const all=cap>999;   /* New Releases and Superheroes take every film that qualifies, even from a quiet bay */
+  if(!onFloor(code))continue;   /* a curated bay you took off the floor borrows nothing */
+   let need=cap-(count[code]||0);const all=cap>999;   /* New Releases and Superheroes take every film that qualifies, even from a quiet bay */
   const pool=catalogue.filter(m=>m.type!=='series'&&!skip.has(m.displayShelf)&&test(m));
   if(code==='c')pool.sort((a,b)=>relDate(b)-relDate(a));
   for(const m of pool){
@@ -497,8 +501,68 @@ function scheduleCutouts(){clearTimeout(cutTimer);cutTimer=setTimeout(refreshCut
    Trakt's suggestions from what you watch, and each of your lists (your own Trakt lists, lists you liked, Letterboxd
    list imports) get a bay of their own. They take over the quietest genre bays, in this order, and the genre films there
    move to another shelf they belong on (everything stays in Inventory). More lists, more personal bays, up to nine. */
-const PERSONAL_DONORS=['K','P','Q','J','G','M','O','Y','B'];
-function personalShelves(){
+/* Personal bays have codes of their own now: they stand in free slots of the shop layout (the shop gets longer when it needs
+   more room) instead of taking over genre bays. */
+const PERSONAL_DONORS=Shelving.PERSONAL;
+/* ---- Shop layout: every bay is a slot, six to an aisle (see world.js). Saved as a string of bay codes, '.' for an empty slot.
+   Categories you remove are remembered (they are not put back by themselves); new categories and new lists take the first free slot. */
+const LAYOUT_DEF='cITBLFeDNEVWdHSPAXfZYRMQiJKCOG',LAY_MAX=48,LAY_CATS=[...LAYOUT_DEF,'n'];
+let lay=(()=>{try{const j=JSON.parse(localStorage.getItem('xvLayout')||'null');if(j&&typeof j.slots==='string')return {slots:j.slots,hidden:j.hidden||[],hiddenLists:j.hiddenLists||[],lists:j.lists||{},restock:!!j.restock}}catch(e){}return {slots:LAYOUT_DEF,hidden:[],hiddenLists:[],lists:{},restock:false}})();
+const laySave=()=>{try{localStorage.setItem('xvLayout',JSON.stringify(lay))}catch(e){}};
+const layTrim=s=>String(s||'').replace(/\.+$/,'');
+let _floor=null;const floorSlots=()=>_floor||(_floor=String(world.layout?.().slots||LAYOUT_DEF));   /* the layout the shop was actually built with this launch (fixed until the next reload) */
+let _floorSet=null;const onFloor=c=>(_floorSet||(_floorSet=new Set(floorSlots().replace(/\./g,'')))).has(c);
+function layPlace(code){const s=lay.slots;if(s.includes(code))return true;const i=s.indexOf('.');if(i>=0){lay.slots=s.slice(0,i)+code+s.slice(i+1);return true}
+ if(s.length>=LAY_MAX)return false;lay.slots=s+code;return true}
+for(const c of LAY_CATS)if(!lay.hidden.includes(c))layPlace(c);   /* a category added in an update (Anime) takes the first free slot once */
+laySave();
+let relayT=0;
+/* the shop is built from the layout when the app starts: a changed layout is applied by reloading behind the loading screen.
+   It waits until you are on the shop floor (not in the middle of a game or holding a film), and never loops. */
+function relayout(why){
+ laySave();clearTimeout(relayT);
+ const go=()=>{let busy=true;try{busy=!['shop','layout','map','settings'].includes(screen)||!!held}catch(e){}if(busy){relayT=setTimeout(go,2500);return}
+  try{const t=+sessionStorage.getItem('xvRelayT')||0,n=Date.now()-t<120000?(+sessionStorage.getItem('xvRelayN')||0):0;if(n>=2&&why==='auto'){console.warn('layout: not reloading again so soon');return}
+   sessionStorage.setItem('xvRelayN',String(n+1));sessionStorage.setItem('xvRelayT',String(Date.now()))}catch(e){}
+  try{let ld=$('xvLoad');if(!ld&&window.xvLoadTpl){ld=window.xvLoadTpl.cloneNode(true);document.body.appendChild(ld)}
+   if(ld){ld.classList.remove('done','hit88','live');ld.hidden=false;ld.style.display='';ld.style.setProperty('--lp','0.04');const m=$('ldMsg');if(m)m.textContent=why==='auto'?'Making room for your shelves…':'Rearranging the shop…';const pc=$('ldPct');if(pc)pc.textContent='';
+    let f=.04;setInterval(()=>{f+=(.3-f)*.08;ld.style.setProperty('--lp',f.toFixed(3))},120)}}catch(e){}   /* the car starts off while the page reloads; the start-up page carries on from there */
+  setTimeout(()=>location.reload(),why==='auto'?300:700)};
+ relayT=setTimeout(go,why==='auto'?80:0)   /* first restock runs while the app is still starting: let it finish */
+}
+/* personal lists get a code each (kept from launch to launch so a list keeps its place), and a slot */
+function syncLayout(shelves){
+ const names=new Set(shelves.map(x=>x[0]));let changed=false;
+ if(shelves.length)for(const [n,c] of Object.entries(lay.lists))if(!names.has(n)){delete lay.lists[n];lay.slots=lay.slots.replace(c,'.');changed=true}   /* a list that is gone gives its slot back (only once the lists have loaded) */
+ for(const [n] of shelves){if(lay.lists[n])continue;const used=new Set(Object.values(lay.lists)),c=PERSONAL_DONORS.find(k=>!used.has(k));if(!c)break;lay.lists[n]=c;changed=true}
+ for(const c of Object.values(lay.lists))if(!lay.slots.includes(c)){if(layPlace(c))changed=true}
+ if(changed)laySave();
+ const floor=floorSlots(),missing=[...layTrim(lay.slots)].filter(c=>c!=='.'&&!floor.includes(c));
+ if(missing.length)relayout('auto')   /* new bays need building: the shop reloads once to grow */
+}
+const offFloor=()=>new Set(Object.keys(Shelving.bays).filter(c=>!onFloor(c)));
+/* where a film goes when its bay is not on the floor, or when it does not belong where it stands */
+const NEAR_BAY={K:['C','D'],P:['D','F'],Q:['B','A','D'],J:['A','I','E'],G:['B','D'],M:['R','C','D'],O:['D','I'],Y:['Z','X','D'],B:['G','I','D'],n:['W','O'],W:['F','n'],V:['D'],I:['D'],H:['Z'],Z:['Y','X','A'],X:['Z','A'],S:['N','E'],N:['S','A'],E:['A','F'],F:['W','C'],R:['D','C'],C:['D'],A:['Z','E'],D:['B']};
+function homeFor(m,avoid){
+ const ok=s=>s&&s!==avoid&&onFloor(s)&&Shelving.GENRE_CODES.has(s)&&Shelving.fits(m,s),sh=m.shelves||[];
+ const pref=['n','W',sh[0]==='F'?'F':null,'C'].find(k=>k&&sh.includes(k)&&ok(k));   /* a cartoon to Anime / Animation, a children's film to Family, a comedy to Comedy */
+ return (ok(m.shelf)&&m.shelf)||pref||sh.find(ok)||sh.flatMap(s=>NEAR_BAY[s]||[]).find(k=>ok(k))||'x'
+}
+function relocateOffFloor(){const off=offFloor();if(!off.size)return;for(const m of catalogue){const c=m.displayShelf;if(c&&off.has(c)&&c!=='x'&&c!=='b'&&!PERSONAL_DONORS.includes(c))m.displayShelf=homeFor(m,c)}}
+/* the last word on every shelf: a film only stands in a genre bay it really carries (TMDB's genres for it), so no romance turns up in
+   Horror after all the borrowing and topping-up. A film that fits nowhere on the floor stays in Inventory. */
+let crossFixed=0;
+function crossCheck(){
+ crossFixed=0;const SB=new Map(SPECIAL_BAYS.map(([c,t])=>[c,t]));
+ for(const m of catalogue){const c=m.displayShelf;if(!c||c==='x'||c==='b'||m.noArt)continue;
+  let bad=!onFloor(c)&&!PERSONAL_DONORS.includes(c)&&c!=='&';
+  if(!bad&&Shelving.GENRE_CODES.has(c)&&!Shelving.fits(m,c)&&!(m.source==='TMDB'&&m.bay===c&&(m.shelves||[]).length===0))bad=true;
+  if(!bad&&SB.has(c)&&m.type!=='series'&&!SB.get(c)(m)&&m.bay!==c)bad=true;
+  if(bad){m.displayShelf=homeFor(m,c);crossFixed++}
+  if(m.alsoOn)m.alsoOn=m.alsoOn.filter(k=>onFloor(k))}
+ window.xvCrossFixed=crossFixed
+}
+function personalShelves(all){
  const out=[],seen=new Set(),tk=trakt||[],lb=letter||[];
  const add=(name,sub,items)=>{const list=S.dedupe(items.filter(Boolean));if(list.length>=3&&!seen.has(name.toLowerCase())){seen.add(name.toLowerCase());out.push([name,sub,list])}};
  add('Favourites','Your Trakt favourites and Letterboxd likes',[...tk.filter(m=>m.fav||/favou?rite/i.test(m.sourceNote||'')),...likedFilms()]);
@@ -510,22 +574,17 @@ function personalShelves(){
  const lbLists=new Map();for(const m of lb){const n=String(m.sourceNote||'').trim();if(n&&!/like|watchlist|watched|rat(ing|ed)|diary|review|profile|comment|deleted/i.test(n))(lbLists.get(n)||lbLists.set(n,[]).get(n)).push(m)}
  /* list names can arrive as slugs (goat-movies): nice() shows them as words on the bay sign (GOAT Movies) */
  for(const [n,items] of lbLists)add(nice(n),'Your Letterboxd list',items);
- return out.slice(0,PERSONAL_DONORS.length);
+ return all?out:out.filter(x=>!lay.hiddenLists.includes(x[0])).slice(0,PERSONAL_DONORS.length);   /* lists you took off the floor stay off */
 }
 function applyPersonalBays(){
  try{
-  world.resetBays?.();personalTaken=new Set();
-  const shelves=personalShelves();if(!shelves.length)return;
-  const taken=new Set(PERSONAL_DONORS.slice(0,shelves.length));personalTaken=taken;
-  if(taken.has('G'))world.renameBay?.('B','History & Docs','History and documentaries',null);   /* the documentaries bay became a personal bay: its films stand here, and the sign says so */
-  /* a film whose genre bay became a personal bay moves to another genre it carries, else to the nearest related bay (a western to Action, a documentary to History), and only then to Drama */
-  const NEAR={K:['C','D'],P:['D','F'],Q:['B','A','D'],J:['A','I','E'],G:['B','D'],M:['R','C','D'],O:['D','I'],Y:['Z','X','D'],B:['G','I','D']};
-  for(const m of catalogue)if(taken.has(m.displayShelf)){const from=m.displayShelf,ok=s=>s&&!taken.has(s)&&!['L','T','b','&','%'].includes(s);const sh=m.shelves||[],pref=['W',sh[0]==='F'?'F':null,'C'].find(k=>k&&sh.includes(k)&&ok(k));   /* a displaced cartoon goes to Animation, a children's film to Family, a comedy to Comedy (Jackass, Blazing Saddles) */
-   const alt=pref||sh.find(ok)||sh.flatMap(s=>NEAR[s]||[]).find(ok)||(NEAR[from]||[]).find(ok);m.displayShelf=alt||'D'}
+  world.resetBays?.();personalTaken=offFloor();
+  if(!onFloor('G')&&onFloor('B'))world.renameBay?.('B','History & Docs','History and documentaries',null);   /* no documentaries bay: its films stand with History, and the sign says so */
+  const shelves=personalShelves();syncLayout(shelves);if(!shelves.length)return;
   // one index of the catalogue instead of scanning all of it for every list title (that scan stalled start-up)
   const byId=new Map();for(const m of catalogue){const k=S.getId(m);if(k&&!byId.has(k))byId.set(k,m)}
   shelves.forEach(([name,sub,items],i)=>{
-   const code=PERSONAL_DONORS[i];
+   const code=lay.lists[name];if(!code||!onFloor(code))return;   /* a list waiting for its slot (the shop is about to grow), or past the limit */
    let placed=0;for(const it of items){if(placed>=144)break;const sr=seriesOf(it),k=S.getId(sr||it);let m=(k&&byId.get(k))||null;if(!m){m={...labelMovie(it)};catalogue.push(m);if(k)byId.set(k,m);m.displayShelf=(artless.has(artKey(m))||tubeLike(m)||notOut(m))?(m.noArt=true,'x'):code}else if(m.noArt){}else if(m.displayShelf==='&')m.displayShelf=code;else if(m.displayShelf!==code)(m.alsoOn??=[]).includes(code)||m.alsoOn.push(code);if(!m.noArt)placed++}   /* a pulled film (no cover, YouTube upload, not out yet) is replaced by the next film on the same list; when the list runs out the space stays empty. A list shelf shows its own copy: the film stays on its genre shelf too (taking it away left gaps there) */
    world.renameBay?.(code,name,sub,/Letterboxd list/.test(sub)?'L':/Trakt list|part-way|what you watch/.test(sub)?'T':null);   /* the aisle board and bay sign carry the source's logo (Favourites mixes both: name only) */
   });
@@ -622,7 +681,7 @@ function store(){
  }));
  for(const m of catalogue)if((artless.has(artKey(m))||tubeLike(m)||notOut(m))){m.noArt=true;m.displayShelf='x'}   /* no box art anywhere: kept in Inventory, off the shelves */
  letterShelf=S.dedupe(letter).map(labelMovie);traktShelf=S.dedupe(trakt).map(labelMovie);
- retireBays();rebalance();fillSpecial();applyPersonalBays();spillOver();topUpSourceBays();
+ retireBays();relocateOffFloor();rebalance();fillSpecial();applyPersonalBays();spillOver();topUpSourceBays();crossCheck();
  world.setStock([...catalogue.filter(m=>m.displayShelf!=='c'),...catalogue.filter(m=>m.displayShelf==='c').sort((a,b)=>relDate(b)-relDate(a))]);   /* New Releases: newest at the top left */
  scheduleCutouts();scheduleListArt();
  stockTvReel();
@@ -660,7 +719,8 @@ function show(kind,options={},remember=false,returnTo=null){if(kind==='shop'){re
  paint(true);focusSoon(kind);wallPlace(kind);window.xvCrumb?.('open '+kind);
 }
 function back(){if($('tip')?.classList.contains('on')&&screen==='shop'){clearTimeout(timer);$('tip').classList.remove('on');return}
- if(screen==='shop'&&held){heldClear();sfx(false);return}   /* Back closes the picked-up film's box (Add to basket / Inspect / To the TV) instead of opening the menu */
+ if(screen==='shop'&&held){heldClear();sfx(false);return}
+ if(screen==='layout'&&(state.adding!=null||state.carry!=null)){state.adding=null;state.carry=null;paint();sfx(false);return}   /* Back puts a lifted shelf down where it was / closes the add list */   /* Back closes the picked-up film's box (Add to basket / Inspect / To the TV) instead of opening the menu */
  if(screen==='shop'){show('basket');return}
  if(screen==='stopped')return;
  if(screen==='ipod'&&window.xvIpodBack?.())return;
@@ -727,12 +787,12 @@ function rpsStage(out,ids,moves,id,done,finish){
  cv.onclick=()=>h.skip();
 }
 function paint(resetScroll=false){
- const info={fish:['Bargain bin','Go fishing'],case:['Rental counter','Inspect DVD'],shelf:[state.code==='b'?'Clearance / Display only':state.code?'Shelf browser':'Store collection',world.sd[state.code]?.[0]||Shelving.lists[state.collection]?.[0]||state.label||'Store collection'],synopsis:['Rental counter','Full synopsis & details'],collections:['Branch 001','Collections'],inventory:['Store terminal / 01','Inventory'],wheel:['Store terminal / 02','Random movie wheel'],browse:['Back of the shop','Reviews & lists'],settings:['Windows 97','Control Panel — Store settings'],games:['Play together','Games & voting'],ipod:['By the tills','iPod'],map:['Store map','Find your way'],redroom:['Somewhere else','The Red Room'],qr:['Account setup / Use your phone',qrInfo[state.service]?.title],directory:['Branch 001','Store directory'],trailer:['Channel 03 / On demand','Trailer TV'],remoteMenu:['Branch 001 / Dundalk','Store menu'],snacks:['Concession counter','Popcorn & snacks'],deal:['Window display',world.sd[state.code]?.[0]],vote:['Group rental / One remote','Movie night vote'],claw:['Arcade / Free play','Xtra-Grab claw machine'],basket:['Your basket','Basket'],battle:['Arcade / Arena','DVD spin battle'],chance:['Arcade / Chance',chance?.mode==='rps'?'Rock paper scissors':'Coin flip'],quit:['Branch 001','Quit the shop?'],stopped:['Branch 001 / See you next time','Shop closed']}[screen];
+ const info={fish:['Bargain bin','Go fishing'],case:['Rental counter','Inspect DVD'],shelf:[state.code==='b'?'Clearance / Display only':state.code?'Shelf browser':'Store collection',world.sd[state.code]?.[0]||Shelving.lists[state.collection]?.[0]||state.label||'Store collection'],synopsis:['Rental counter','Full synopsis & details'],collections:['Branch 001','Collections'],inventory:['Store terminal / 01','Inventory'],wheel:['Store terminal / 02','Random movie wheel'],browse:['Back of the shop','Reviews & lists'],settings:['Windows 97','Control Panel — Store settings'],games:['Play together','Games & voting'],ipod:['By the tills','iPod'],map:['Store map','Find your way'],layout:['Store map / Floor plan','Arrange the shelves'],redroom:['Somewhere else','The Red Room'],qr:['Account setup / Use your phone',qrInfo[state.service]?.title],directory:['Branch 001','Store directory'],trailer:['Channel 03 / On demand','Trailer TV'],remoteMenu:['Branch 001 / Dundalk','Store menu'],snacks:['Concession counter','Popcorn & snacks'],deal:['Window display',world.sd[state.code]?.[0]],vote:['Group rental / One remote','Movie night vote'],claw:['Arcade / Free play','Xtra-Grab claw machine'],basket:['Your basket','Basket'],battle:['Arcade / Arena','DVD spin battle'],chance:['Arcade / Chance',chance?.mode==='rps'?'Rock paper scissors':'Coin flip'],quit:['Branch 001','Quit the shop?'],stopped:['Branch 001 / See you next time','Shop closed']}[screen];
  if(!info)return;
  const old=panel.scrollTop;
  panel.dataset.screen=screen;overlay.classList.toggle('sky',screen==='shelf'||screen==='case');document.body.classList.toggle('xvSky',screen==='shelf'||screen==='case');
  panel.innerHTML=`<header class="panelHead"><div><span class="eyebrow">${E(info[0])}</span><h2>${E(info[1])}</h2></div>${screen==='stopped'?'':`<button class="close" data-action="close">${previous?'← Back':'× Close'}</button>`}</header><div class="panelBody" id="content"></div>`;
- const fn={case:casePaint,shelf:shelfPaint,synopsis:synopsisPaint,collections:collectionPaint,inventory:inventoryPaint,wheel:wheelPaint,settings:settingsPaint,qr:qrPaint,directory:directoryPaint,map:mapPaint,trailer:trailerPaint,browse:browsePaint,remoteMenu:remotePaint,games:gamesPaint,ipod:ipodPaint,redroom:redroomPaint,snacks:snacksPaint,deal:dealPaint,vote:votePaint,claw:clawPaint,fish:fishPaint,basket:basketPaint,battle:battlePaint,chance:chancePaint,quit:quitPaint,stopped:quitPaint}[screen];
+ const fn={case:casePaint,shelf:shelfPaint,synopsis:synopsisPaint,collections:collectionPaint,inventory:inventoryPaint,wheel:wheelPaint,settings:settingsPaint,qr:qrPaint,directory:directoryPaint,map:mapPaint,layout:layoutPaint,trailer:trailerPaint,browse:browsePaint,remoteMenu:remotePaint,games:gamesPaint,ipod:ipodPaint,redroom:redroomPaint,snacks:snacksPaint,deal:dealPaint,vote:votePaint,claw:clawPaint,fish:fishPaint,basket:basketPaint,battle:battlePaint,chance:chancePaint,quit:quitPaint,stopped:quitPaint}[screen];
  gtWanted=false;fn($('content'));if(!gtWanted)stopTimer();panel.scrollTop=resetScroll?0:old
 }
 let ipodOff=null,roomEl=null;
@@ -878,7 +938,7 @@ function mapPaint(out){
  const blocks=L.blocks.map(([code,lab,col,x0,x1,y])=>{const b=box(x0,x1,y),go=!!Z[code],st=`left:${pct(b.l)};top:${pct(b.t)};width:${pct(b.w)};height:${pct(b.h)};--zone:${col}`;
   return go?`<button class="mapBlock${code===here?' here':''}" data-go="${code}" style="${st}" aria-label="Go to ${E(lab)}"><span>${E(lab)}</span>${ico(code)}</button>`:`<div class="mapBlock off" style="${st}"><span>${E(lab)}</span>${ico(code)}</div>`}).join('');
  /* the key: what the landmark marks mean (every shelf also carries its own emblem, named on the map) */
- const key=[['@','Doors'],['$','Tills'],['~','Big TV'],['?','Claw machine'],['b','Bargain bin'],['q','Reviews'],['L','Letterboxd'],['T','Trakt']].filter(([c])=>L.blocks.some(b=>b[0]===c)).map(([c,n])=>`<span>${ico(c)}${n}</span>`).join('')+'<span><b class="keyYou">➤</b>You</span><span><i class="keySh"></i>A shelf: press OK to walk there</span>';
+ const key=[['@','Doors'],['$','Tills'],['~','Big TV'],['?','Claw machine'],['b','Bargain bin'],['q','Reviews'],['L','Letterboxd'],['T','Trakt']].filter(([c])=>L.blocks.some(b=>b[0]===c)).map(([c,n])=>`<span>${ico(c)}${n}</span>`).join('')+'<span><b class="keyYou">➤</b>You</span><span><i class="keySh"></i>A shelf: press OK to walk there</span><span><b class="keyYou">☰</b>Menu button: arrange the shelves</span>';
  /* you are here: the player's spot, with an arrow the way you face (the map is turned so the doors are at the bottom) */
  const py=Math.floor(p.y),r=L.rows[py]||[0,.55],fy=1-(r[0]+(p.y-py)*r[1])/L.tot,fx=1-(p.x-L.x0)/L.cols,ang=Math.atan2(-Math.sin(p.a),-Math.cos(p.a))*180/Math.PI;
  out.innerHTML=`<div class="mapScene"><div class="mapKey" aria-label="Map key"><em>Key</em>${key}</div><div class="shopMap" role="group" aria-label="Map of the shop">${blocks}<i class="mapYou" style="left:${pct(fx)};top:${pct(fy)}"><b style="transform:rotate(${ang.toFixed(0)}deg)">➤</b></i><i class="mapDoorLabel">Entrance</i></div></div>`;
@@ -887,6 +947,67 @@ function mapPaint(out){
   while(fs>7&&(s.scrollWidth>b.clientWidth-12||s.scrollHeight>b.clientHeight-2)){fs-=.5;s.style.fontSize=fs+'px'}}};requestAnimationFrame(fitMap);setTimeout(fitMap,400);try{document.fonts?.ready?.then(fitMap)}catch{}   /* again once the panel has opened and the serif font is in */
  setTimeout(()=>{(out.querySelector('.mapBlock.here')||out.querySelector('button.mapBlock'))?.focus({preventScroll:true})},60);
 }
+/* ---- Shop layout editor (Settings > Shop layout, or the menu button at the store map). The aisles are drawn as on the store map:
+   doors at the bottom, the back of the shop at the top. OK lifts a shelf and OK again sets it down (swapping with whatever stood
+   there); the menu button takes a shelf off the floor; OK on an empty slot brings back a shelf you removed. The shop is rebuilt
+   (and gets longer or shorter) when you save. */
+function layName(c){const n=Object.entries(state.lists||lay.lists).find(([,v])=>v===c)?.[0];return n||(PERSONAL_DONORS.includes(c)?'Your list':world.sd[c]?.[0]||Shelving.bays[c]?.[0]||c)}
+function layAddable(){
+ const s=state.slots,out=[];
+ for(const c of [...LAY_CATS,'L','T'])if(!s.includes(c))out.push(['cat',c,Shelving.bays[c][0]]);
+ const live=new Set(personalShelves(true).map(x=>x[0]));
+ for(const n of state.hiddenLists)if(live.has(n))out.push(['list',n,n]);
+ for(const [n] of personalShelves(true))if(!state.lists[n]&&!state.hiddenLists.includes(n))out.push(['list',n,n]);
+ return out
+}
+function layoutPaint(out){
+ if(!state.slots){state.slots=[...lay.slots];state.hidden=[...lay.hidden];state.hiddenLists=[...lay.hiddenLists];state.lists={...lay.lists};state.carry=null;state.adding=null;state.focus=state.focus??0;state.dirty=false}
+ const s=state.slots;let last=s.length;while(last>0&&s[last-1]==='.')last--;
+ const aisles=Math.max(5,Math.ceil(last/6)),rowsN=Math.min(LAY_MAX/6,aisles+1);   /* one spare aisle at the back to grow into */
+ while(s.length<rowsN*6)s.push('.');if(s.length>rowsN*6&&s.slice(rowsN*6).every(c=>c==='.'))s.length=rowsN*6;
+ const used=s.filter(c=>c!=='.').length;
+ const ico=c=>{const u=world.mapIcon?.(c,48);return u?`<img class="mapIco" src="${u}" alt="">`:''};
+ const slot=i=>{const c=s[i],cl=(state.carry===i?' carry':'')+(c==='.'?' empty':'');
+  return c==='.'?`<button class="laySlot${cl}" data-action="laySlot" data-choice="${i}" aria-label="Empty slot in aisle ${Math.floor(i/6)+1}"><span>${state.carry!=null?'Put it here':'+ Add shelf'}</span></button>`
+   :`<button class="laySlot${cl}" data-action="laySlot" data-choice="${i}" style="--zone:${Shelving.bays[c]?.[1]||'#556071'}" aria-label="${E(layName(c))}, aisle ${Math.floor(i/6)+1}"><span>${E(layName(c))}</span>${ico(c)}</button>`};
+ let rowsH='';for(let r=rowsN-1;r>=0;r--)rowsH+=`<div class="layRow${r>=aisles?' spare':''}"><em>${r>=aisles?'New aisle':'Aisle '+(r+1)}</em>${[5,4,3].map(j=>slot(r*6+j)).join('')}<i class="layWalk"></i>${[2,1,0].map(j=>slot(r*6+j)).join('')}</div>`;
+ const carrying=state.carry!=null?s[state.carry]:null;
+ const tip=carrying?`Moving <b>${E(layName(carrying))}</b>: choose where it goes and press OK. Back puts it down again.`:'OK picks a shelf up, then OK again puts it down. The menu button (☰) takes a shelf off the floor. OK on an empty slot adds a shelf back.';
+ let addH='';if(state.adding!=null){state.addable=layAddable();addH=`<div class="layAdd" role="dialog" aria-label="Add a shelf"><h3>Add a shelf to aisle ${Math.floor(state.adding/6)+1}</h3>${state.addable.length?`<div class="layAddList">${state.addable.map(([k,,n],i)=>`<button data-action="layAdd" data-choice="${i}"><b>${E(n)}</b><small>${k==='list'?'Your list':'Category'}</small></button>`).join('')}</div>`:'<p>Every shelf is already on the floor. Take one off with the menu button first.</p>'}<div class="actions"><button data-action="layAddCancel">Cancel</button></div></div>`}
+ out.innerHTML=`<div class="layScene"><p class="layTip">${tip}</p><div class="layMap${state.adding!=null?' dim':''}" role="group" aria-label="Shelf slots, back of the shop at the top">${rowsH}<i class="mapDoorLabel">Entrance</i></div>
+  <p class="layNote">${used} of ${LAY_MAX} shelves · ${aisles} aisle${aisles>1?'s':''}${aisles>5?` (the shop is ${(aisles-5)*4} tiles longer)`:''}${state.dirty?' · <b>not saved yet</b>':''}</p>
+  <div class="actions"><button data-action="layApply">${state.dirty?'Save and rebuild the shop':'Done'}</button><button data-action="layReset">Standard layout</button></div>${addH}</div>`;
+ setTimeout(()=>{const f=state.adding!=null?out.querySelector('.layAdd button'):out.querySelector(`.laySlot[data-choice="${state.focus}"]`)||out.querySelector('.laySlot');f?.focus({preventScroll:false})},40)
+}
+function laySlot(i){const s=state.slots;if(state.adding!=null)return;state.focus=i;
+ if(state.carry!=null){const a=state.carry;[s[a],s[i]]=[s[i],s[a]];state.carry=null;if(a!==i)state.dirty=true;sfx()}
+ else if(s[i]==='.')state.adding=i;
+ else{state.carry=i;sfx()}
+ paint()}
+function layRemoveFocused(){
+ const i=Number(document.activeElement?.dataset?.choice);if(state.adding!=null||!Number.isFinite(i)||!document.activeElement?.classList.contains('laySlot'))return;
+ const s=state.slots,c=s[i];if(!c||c==='.')return;const name=layName(c);
+ if(PERSONAL_DONORS.includes(c)){const n=Object.entries(state.lists).find(([,v])=>v===c)?.[0];if(n){delete state.lists[n];if(!state.hiddenLists.includes(n))state.hiddenLists.push(n)}}
+ else if(!state.hidden.includes(c))state.hidden.push(c);
+ s[i]='.';if(state.carry===i)state.carry=null;state.dirty=true;state.focus=i;sfx(false);paint();message(`${name} taken off the floor. Its covers are cleared to free space when you save. Add it back from any empty slot.`)}
+function layAdd(k){const it=state.addable?.[k],i=state.adding;if(!it||i==null)return;const s=state.slots;
+ if(it[0]==='cat'){state.hidden=state.hidden.filter(c=>c!==it[1]);s[i]=it[1]}
+ else{const used=new Set(Object.values(state.lists)),c=PERSONAL_DONORS.find(x=>!used.has(x));if(!c){message(`There is room for ${PERSONAL_DONORS.length} list shelves. Take one off the floor first.`);return}
+  state.hiddenLists=state.hiddenLists.filter(n=>n!==it[1]);state.lists[it[1]]=c;s[i]=c}
+ state.adding=null;state.focus=i;state.dirty=true;sfx();paint()}
+async function layApply(){
+ if(!state.dirty){back();return}
+ const now=state.slots.join('').replace(/\.+$/,''),before=new Set(lay.slots),after=new Set(now);
+ const removed=[...before].filter(c=>c!=='.'&&!after.has(c)),added=[...after].filter(c=>c!=='.'&&!before.has(c));
+ /* removed shelves free their space: the films fetched only to fill them leave the stock, and their covers leave the cache */
+ if(removed.length){try{const rm=new Set(removed),gone=(tmdbStock.items||[]).filter(m=>m.bay&&rm.has(m.bay));
+   if(gone.length){tmdbStock.items=tmdbStock.items.filter(m=>!(m.bay&&rm.has(m.bay)));S.write('tmdbStock',packStock(tmdbStock))}
+   const urls=[...gone,...catalogue.filter(m=>rm.has(m.displayShelf)&&m.source==='TMDB')].map(m=>m.poster).filter(Boolean);
+   const n=await window.xvForget?.([...new Set(urls)]);window.xvForgot={films:gone.length,covers:n}}catch(e){console.warn('layout cache',e)}}
+ lay={slots:now,hidden:state.hidden,hiddenLists:state.hiddenLists,lists:state.lists,restock:added.length>0||lay.restock};
+ state.dirty=false;relayout('user')}
+function layReset(){const used=new Set(Object.values(state.lists));
+ state.slots=[...LAYOUT_DEF,'n',...PERSONAL_DONORS.filter(c=>used.has(c))];state.hidden=[];state.carry=null;state.adding=null;state.dirty=true;state.focus=0;sfx();paint()}
 function directoryPaint(out){
  out.innerHTML=`<div class="dirScene"><p>Jump to an aisle, then Select to browse the whole shelf.</p><div class="actions"><button data-action="inventory">Browse all titles</button><button data-action="collections">Open collections</button></div></div><div class="directory">${Object.entries(world.sd).filter(([k,[n]])=>!/Trailer TV$/.test(n)).map(([k,[n,l,color]])=>`<button data-go="${k}" style="--zone:${color}"><b>${E(n)}</b><small>${E(l)}${Shelving.bays[k]||k==='b'?` · ${bayItems(k).length} titles`:''}</small></button>`).join('')}<button data-action="trailer" style="--zone:#a27244"><b>Trailer TVs</b><small>Four screens in the shop · on demand</small></button></div>`
 }
@@ -1483,7 +1604,7 @@ function casePaint(out){
  const label={loading:'Loading TMDB details…',unloaded:'Catalogue details. TMDB has not been loaded for this title.',offline:'Catalogue details. Connect TMDB in Settings for more.',ready:'Saved TMDB details',missing:'No TMDB match was found. Showing catalogue details.',error:'Could not load TMDB details. Try again or check the connection in Settings.'}[state.meta];
  const origin=state.origin, DV=XVD.inspect();
  const shelfName=m.s==='b'?'Bargain basket':m.source||world.sd[m.shelf]?.[0]||'Catalogue';
- const facts=[['Year',m.year||'—'],['Runtime',m.runtime?`${m.runtime} min`:'—'],['Certificate',d?.certificate||'—'],['Rating',d?.rating!=null?d.rating.toFixed(1):m.rating||'—'],['Format',format],['Shelf',shelfName]];
+ const facts=[['Year',m.year||'—'],['Runtime',m.runtime?`${String(m.runtime).replace(/\s*min.*/i,'')} min`:'—'],['Certificate',d?.certificate||'—'],['Rating',d?.rating!=null?d.rating.toFixed(1):m.rating||'—'],['Format',format],['Shelf',shelfName]];
  out.innerHTML=`<div class="inspect">
   <div class="inspectVignette" aria-hidden="true"></div>
   <header class="inspectTop"><div><span class="eyebrow">${E(shelfName)} / ${E(format)}</span><h3>${E(d?.name||m.title)}</h3><div class="caseChips">${[m.year,m.runtime,d?.certificate,d?.rating!=null?`TMDB ${d.rating.toFixed(1)}`:m.rating?`IMDb ${m.rating}`:null].filter(Boolean).map(v=>`<span>${E(v)}</span>`).join('')}</div></div><div class="inspectMark"><b>XV</b><span>ITEM<br>INSPECT</span></div></header>
@@ -1763,7 +1884,7 @@ let settingsCat='Display';
 function settingsPaint(out){
  out.append($('settingsTemplate').content.cloneNode(true));
  // categories: a tab row on the PC's settings window shows one group at a time instead of one long page
- {const CAT={'Store audio':'Sound','Live weather':'Display','Display & Street':'Display','TMDB':'Accounts','Letterboxd':'Accounts','Trakt':'Accounts','Spotify':'Accounts','Clear cache':'Storage'};
+ {const CAT={'Store audio':'Sound','Live weather':'Display','Display & Street':'Display','TMDB':'Accounts','Letterboxd':'Accounts','Trakt':'Accounts','Spotify':'Accounts','Clear cache':'Storage','Shop layout':'Display'};
   const secs=[...out.querySelectorAll('section')];secs.forEach(s=>s.dataset.cat=CAT[(s.querySelector('h3')?.textContent||'').trim()]||'More');
   const cats=['Display','Sound','Accounts','Storage','More'].filter(c=>secs.some(s=>s.dataset.cat===c)).concat('All');
   const bar=document.createElement('div');bar.className='setCats';bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Settings categories');
@@ -2045,7 +2166,7 @@ function use(fromView=false){
 }
 function goTo(spot){grabbing=false;world.teleport(spot);if(screen!=='shop')returnShop();else{world.draw();updateHUD(true)}document.activeElement?.blur()}
 function fromMenu(name){show(name,{},screen==='remoteMenu'||screen==='games'||screen==='shelf'||name==='collections'&&screen!=='shop')}
-const ops={heldInspect,heldBasket:discToBasket,heldTV,heldBack:()=>{heldClear();sfx(false)},linkDb:()=>show('settings',{},true),enterRoom:()=>{runeSfx();teleportRoom()},wake:()=>{slurpSfx();setTimeout(wakeRoom,900)},ipod:()=>show('ipod',{},screen==='remoteMenu'),games:()=>show('games',{},screen==='remoteMenu'),padDemo:()=>{closeAll();window.xvPadDemo(true)},inventory:()=>fromMenu('inventory'),directory:()=>fromMenu('directory'),collections:()=>fromMenu('collections'),front:()=>goTo('@'),settings:()=>fromMenu('settings'),trailer:()=>fromMenu('trailer'),wheel:()=>fromMenu('wheel'),menu:()=>show('basket'),carryTV,re4Sel:re4Sel_,re4Rotate,re4Drop,re4Inspect,close:closeAll,use:()=>use(),shelfPrev:()=>shelfPage(-1),shelfNext:()=>shelfPage(1),casePrev:()=>switchCase(-1),caseNext:()=>switchCase(1),openCase:toggleCase,turnLeft:()=>turnCase(-1),turnRight:()=>turnCase(1),save:savePick,stremio:handoff,spin,more:()=>{state.limit=(state.limit||96)+96;listPaint()},wheelInspect:()=>state.winner&&openCase(state.winner),caseTrailer:()=>show('trailer',{movie:state.m},true),playTrailer,nextTrailer,
+const ops={layout:()=>show('layout',{},screen!=='shop'),laySlot,layAdd,layApply,layReset,layAddCancel:()=>{state.adding=null;paint()},heldInspect,heldBasket:discToBasket,heldTV,heldBack:()=>{heldClear();sfx(false)},linkDb:()=>show('settings',{},true),enterRoom:()=>{runeSfx();teleportRoom()},wake:()=>{slurpSfx();setTimeout(wakeRoom,900)},ipod:()=>show('ipod',{},screen==='remoteMenu'),games:()=>show('games',{},screen==='remoteMenu'),padDemo:()=>{closeAll();window.xvPadDemo(true)},inventory:()=>fromMenu('inventory'),directory:()=>fromMenu('directory'),collections:()=>fromMenu('collections'),front:()=>goTo('@'),settings:()=>fromMenu('settings'),trailer:()=>fromMenu('trailer'),wheel:()=>fromMenu('wheel'),menu:()=>show('basket'),carryTV,re4Sel:re4Sel_,re4Rotate,re4Drop,re4Inspect,close:closeAll,use:()=>use(),shelfPrev:()=>shelfPage(-1),shelfNext:()=>shelfPage(1),casePrev:()=>switchCase(-1),caseNext:()=>switchCase(1),openCase:toggleCase,turnLeft:()=>turnCase(-1),turnRight:()=>turnCase(1),save:savePick,stremio:handoff,spin,more:()=>{state.limit=(state.limit||96)+96;listPaint()},wheelInspect:()=>state.winner&&openCase(state.winner),caseTrailer:()=>show('trailer',{movie:state.m},true),playTrailer,nextTrailer,
  bargain:()=>showShelf('b'),loadTitle:loadCurrentTitle,qrTmdb:()=>show('qr',{service:'tmdb'},true),qrLetter:()=>show('qr',{service:'letter'},true),qrTraktApp:()=>show('qr',{service:'traktApp'},true),qrTrakt:()=>show('qr',{service:'trakt'},true),
  synopsis:()=>show('synopsis',{inspection:state},true),
  vote:()=>fromMenu('vote'),nominate:()=>{addNominee(state.m);if(screen==='case')show('vote',{},true)},
@@ -2127,7 +2248,9 @@ function key(k,down,repeat=false){
  if(k==='Escape'||k==='Back'){if(!repeat)back();return true}
  if(k==='ContextMenu'||k==='Menu'||k==='m'||k==='r'){
   if(!repeat){if(screen==='shop'&&(k==='ContextMenu'||k==='Menu')&&(held||(p.hit?.m&&p.hit.code!=='b'))){const m=held||p.hit.m;if(held)discToBasket();else if(picks.some(x=>sameMovie(x,m)))message(`${m.title} is already in your basket.`);else{picks.push(labelMovie(m));S.write('picks',picks);syncBasketBadge();sfx();message(`${m.title} added to your basket.`)}}   /* the remote's menu button drops the film you are holding or looking at into the basket */
-   else if(screen==='shop')show('remoteMenu');else closeAll()}return true
+   else if(screen==='map'&&k!=='r')show('layout',{},true);   /* the store map's menu button: arrange the shelves */
+    else if(screen==='layout'&&k!=='r')layRemoveFocused();
+    else if(screen==='shop')show('remoteMenu');else closeAll()}return true
  }
  if(screen==='fish'&&fishRig&&fishRig.phase()!=='show'&&['Enter',' ','ArrowUp'].includes(k)&&!document.activeElement?.matches('[data-action="close"]')){if(!repeat)fishRig.hold(true);return true}
  if(screen==='ipod'&&remote&&window.xvIpodKey&&(k.startsWith('Arrow')||['Enter','Rewind','FastForward','MediaPlayPause'].includes(k))&&!document.activeElement?.matches('.ipodX')){if(!repeat||k.startsWith('Arrow'))window.xvIpodKey(k);return true}
@@ -2469,7 +2592,7 @@ const clamp=(v)=>Math.max(-1,Math.min(1,v)), k=x=>keyMap.has(x)?1:0;
    Then every D-pad press moves the selection by one case (left/right) or one shelf row (up/down) instead of walking.
    Past the screen edge left/right turns you a little to carry on along the bay; Up at the top row does nothing (no
    walking into the shelf by accident); Down at the bottom row steps you back from the shelf. */
-function shelfLock(){return screen==='shop'&&p.hit?.kind==='shelf'&&p.hit.code!=='b'&&(p.hit.d??9)<1.35&&Math.abs(Math.sin(p.a))>.8}   // no film needed under the aim: an empty slot or an upright must not switch the D-pad back to walking
+function shelfLock(){return screen==='shop'&&p.hit?.kind==='shelf'&&p.hit.code!=='b'&&(p.hit.d??9)<1.0&&Math.abs(Math.sin(p.a))>.8}   // no film needed under the aim: an empty slot or an upright must not switch the D-pad back to walking
 let pickT=0;
 function shelfPick(k,repeat){
  if(!shelfLock())return false;
@@ -2483,9 +2606,14 @@ function shelfPick(k,repeat){
   // empty slot is stepped over), then half a case more so it sits in the middle of that film. The old fixed step was
   // about 1.7 cases wide, so every other press skipped a film.
   const fo=Math.max(.58,Math.min(1.3,innerWidth/Math.max(1,innerHeight)*.49)),cf=Math.max(.025,.1467/(2*fo*(d+.08))),hs=cf*.5;
-  for(let i=0;i<20;i++){const a=p.aimX??.5;if(dir<0?a-hs<.08:a+hs>.92)p.a+=dir*.03;else p.aimX=a+dir*hs;world.draw();
-   const now2=p.hit?.m;if(now2&&now2!==from){const a2=p.aimX??.5;if(dir<0?a2-hs*.9>=.08:a2+hs*.9<=.92){p.aimX=a2+dir*hs*.9;world.draw();if(p.hit?.m!==now2){p.aimX=a2;world.draw()}}break}
-   if(!shelfLock())break}
+  /* small steps (a third of a case) so a narrow case is never stepped over; the next film's two edges are found and the aim
+     is centred between them, as Up/Down does for rows: exactly one film per press (half-case steps skipped some) */
+  const q=cf*.3;let nx=null,first=0,last=0,turned=false;void hs;
+  if(world.slotStep?.(dir)){world.draw()}   /* exact: the next slot with a film in this row (world.js knows where every case stands) */
+  else for(let i=0;i<40;i++){const a=p.aimX??.5;if(dir<0?a-q<.08:a+q>.92){if(nx)break;{const D=Math.max(.15,p.hit?.d||.5),o=(a-.5)*2*fo*D,cx=Math.cos(p.a),cy=Math.sin(p.a);p.x+=cy*o;p.y-=cx*o;p.aimX=.5;turned=true}}else p.aimX=a+dir*q;world.draw();   /* at the screen edge: step sideways along the shelf so the aimed spot comes to the middle, still facing the shelf (turning swung you away from it close up, and the lock dropped) */
+   if(!shelfLock())break;const m=p.hit?.m;
+   if(!nx){if(m&&m!==from){nx=m;first=last=p.aimX??.5}}else if(m===nx)last=p.aimX??.5;else break}
+  if(nx){p.aimX=(first+last)/2;world.draw();if(p.hit?.m!==nx){p.aimX=first;world.draw()}}
  }
  else if(k==='ArrowUp'||k==='ArrowDown'){
   /* exactly one row per press: the old fixed step (a fraction of the screen) was taller than a row close up, so it jumped
@@ -2500,6 +2628,7 @@ function shelfPick(k,repeat){
  try{ipodSfx('tick',30)}catch{}world.draw();updateHUD(true);return true
 }
 function step(dt){
+ window.xvShelfBoost=shelfLock();   /* world.js draws a sharper picture while you browse a shelf */
  world.clock(dt);heldBasket.style.visibility=screen==='shop'?'visible':'hidden';
  if(screen!=='shop'||grabbing){pollPad(true);setWalking(false);return}
  const gp=pollPad();let fw=clamp(k('ArrowUp')+k('w')-k('ArrowDown')-k('s')+joy.y+gp.y),tu=clamp(k('ArrowRight')-k('ArrowLeft')+joy.x+gp.turn),sd2=clamp(k('d')-k('a')+gp.x);if(fw||tu||sd2)window.xvMoveT=performance.now();if((fw||tu||sd2)&&screen==='shop'&&(!audio||audio.state!=='running'))window.xvUnlock?.();{const lk=shelfLock();if(lk)tu=0;/* only when facing the shelf front (shelves run along x): at an aisle end, looking at the wall past an end cap used to lock walking */if(lk){sd2=0;const ay=p.aimY??.5;if(fw>0)p.aimY=Math.max(.2,ay-fw*dt*.55);else if(fw<0&&ay<.8){p.aimY=Math.min(.8,ay-fw*dt*.55);fw=0}   /* locked at a shelf: up/down picks the DVD row; keep pressing down past the bottom row to step away */ if(fw>0)fw=0}else if(remote&&screen==='shop'&&!(p.hit?.kind==='shelf')){if(p.aimY!=null&&Math.abs((p.aimY??.5)-.5)>.01)p.aimY=.5;if(p.aimX!=null&&Math.abs((p.aimX??.5)-.5)>.01)p.aimX=.5}}world.update(dt,fw,tu,sd2);setWalking(Math.abs(fw)+Math.abs(sd2)>.08)
@@ -2528,9 +2657,10 @@ syncBasketBadge();world.draw();updateHUD(true);
  // DVD-style bouncing logo
  const lg=document.getElementById('ldLogo');
  // the logo drifts on two compositor animations, so it stays smooth even while the page is busy building the shop
- if(lg){const y=document.createElement('div'),x=document.createElement('div');y.className='ldY';x.className='ldX';lg.parentNode.insertBefore(y,lg);y.appendChild(x);x.appendChild(lg);
-  const fix=()=>{if(!lg.isConnected)return;const W=ld.clientWidth,H=ld.clientHeight,w=lg.offsetWidth,h=lg.offsetHeight;if(!w||!h)return;const bx=Math.max(1,W-w),by=Math.max(1,H-h);y.style.cssText+=`--bx:${bx}px;--by:${by}px;--dx:${(bx/150).toFixed(2)}s;--dy:${(by/105).toFixed(2)}s`};
-  fix();if(lg.complete)fix();lg.addEventListener('load',fix);addEventListener('resize',fix);
+ if(lg){let x=lg.parentNode,y=x.parentNode;   /* the start-up page already set the logo bouncing: it carries on with the same bounce, no restart */
+  if(x.className!=='ldX'){y=document.createElement('div');x=document.createElement('div');y.className='ldY';x.className='ldX';lg.parentNode.insertBefore(y,lg);y.appendChild(x);x.appendChild(lg)}
+  if(!window.xvBounceFix){const fix=()=>{if(!lg.isConnected)return;const W=ld.clientWidth,H=ld.clientHeight,w=lg.offsetWidth,h=lg.offsetHeight;if(!w||!h)return;const bx=Math.max(1,W-w),by=Math.max(1,H-h);y.style.cssText+=`--bx:${bx}px;--by:${by}px;--dx:${(bx/150).toFixed(2)}s;--dy:${(by/105).toFixed(2)}s`};
+   fix();lg.addEventListener('load',fix);addEventListener('resize',fix)}
   try{cornerCount(y,x,ld,lg)}catch(e){console.warn(e)}}
  const say=t=>{if(msg)msg.textContent=t;try{window.xvStage&&window.xvStage(t)}catch{}};
  // sync the accounts in the background while the picture is calibrated
@@ -2539,7 +2669,7 @@ syncBasketBadge();world.draw();updateHUD(true);
  try{
   if(S.traktLinked&&S.traktLinked()){say('Syncing Trakt…');tasks.push(withTimeout(Promise.resolve(S.traktKeepAlive?.()).catch(()=>{}).then(()=>syncTrakt()),9000).then(()=>setProg(.5)))}
   setInterval(()=>{try{S.traktKeepAlive?.()}catch{}},6*3600*1000);   /* the stick is often left running for days: keep the Trakt sign-in fresh */
-  if(S.tmdbKey&&S.tmdbKey()){setTimeout(()=>{try{loadCatalogue().catch(e=>console.warn(e))}catch(e){console.warn(e)}},25000);setTimeout(()=>stockFromTmdb().catch?.(()=>{}),9000);setProg(.6)}
+  if(S.tmdbKey&&S.tmdbKey()){setTimeout(()=>{try{loadCatalogue().catch(e=>console.warn(e))}catch(e){console.warn(e)}},25000);setTimeout(()=>{const f=!!lay.restock;if(f){lay.restock=false;laySave()}stockFromTmdb(f).catch?.(()=>{})},9000);   /* after a layout change the listings are fetched again straight away */setProg(.6)}
  }catch(e){console.warn(e)}
  const wantAll=(()=>{try{return localStorage.getItem('xvPreload')==='1'}catch{return false}})();
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2557,7 +2687,7 @@ syncBasketBadge();world.draw();updateHUD(true);
  };
  // accounts first, so the box art list is complete
  const accounts=Promise.all(tasks).then(()=>wantAll?preload():null);
- const finish=()=>{clearInterval(creepT);window.xvBootDone=true;try{native('livegood')}catch{}try{if(window.xvSafe)setTimeout(()=>message('Safe mode is on'+(window.xvSafeWhy?' ('+window.xvSafeWhy+')':'')+'. Turn it off in Settings → Safe mode.'),2600)}catch{}try{window.xvStage&&window.xvStage('shop open')}catch{}try{if(window.xvProfile&&window.xvProfile.fresh&&window.xvProfile.kind==='tv'){window.xvProfile.fresh=false;setTimeout(()=>message(`Detected ${window.xvProfile.label}. Settings tuned for it (${window.xvProfile.preset.note}). You can change these in Settings.`),3200)}}catch{}try{window.xvCrash&&window.xvCrash.ready();setTimeout(()=>window.xvCrash&&window.xvCrash.report(),1200)}catch{}setTimeout(()=>{try{if(world.glCrashed&&world.glCrashed())message('The app closed last time while using GPU graphics, so it is now using software graphics. You can change this in Settings.')}catch{}},2500);const wait=Math.max(0,(location.search.includes('hold=1')?9000:1300)-(performance.now()-t00));setTimeout(()=>{clearInterval(tipT);ld?.classList.add('done');setTimeout(()=>{ld?.remove()},500);world.draw();updateHUD(true);requestAnimationFrame(loop);
+ const finish=()=>{clearInterval(creepT);window.xvBootDone=true;try{native('livegood')}catch{}try{if(window.xvSafe)setTimeout(()=>message('Safe mode is on'+(window.xvSafeWhy?' ('+window.xvSafeWhy+')':'')+'. Turn it off in Settings → Safe mode.'),2600)}catch{}try{window.xvStage&&window.xvStage('shop open')}catch{}try{if(window.xvProfile&&window.xvProfile.fresh&&window.xvProfile.kind==='tv'){window.xvProfile.fresh=false;setTimeout(()=>message(`Detected ${window.xvProfile.label}. Settings tuned for it (${window.xvProfile.preset.note}). You can change these in Settings.`),3200)}}catch{}try{window.xvCrash&&window.xvCrash.ready();setTimeout(()=>window.xvCrash&&window.xvCrash.report(),1200)}catch{}setTimeout(()=>{try{if(world.glCrashed&&world.glCrashed())message('The app closed last time while using GPU graphics, so it is now using software graphics. You can change this in Settings.')}catch{}},2500);const wait=Math.max(0,(location.search.includes('hold=1')?9000:1300)-(performance.now()-t00));setTimeout(()=>{clearInterval(tipT);ld?.classList.add('done');setTimeout(()=>{try{window.xvLoadTpl=ld?.cloneNode(true)}catch{}ld?.remove()},500);   /* a copy is kept: rebuilding the shop (new layout) shows the same loading screen */world.draw();updateHUD(true);requestAnimationFrame(loop);
    try{if(window.xvSpotify?.connected)setTimeout(()=>window.xvSpotify.playLiked().catch(()=>{}),1500)}catch{}
    try{let first=true;try{first=!localStorage.getItem('xvFirstRun');localStorage.setItem('xvFirstRun','1')}catch{}if(first)show('settings')}catch(e){console.warn(e)}},wait)};
  const steps=['Stocking the shelves…','Rewinding the tapes…','Dusting the cases…','Checking this TV…'];
@@ -2578,6 +2708,7 @@ function cornerCount(yEl,xEl,host,flashEl){
  const show=pop=>{badge.innerHTML=`<small>Corner hits</small><b>${n}</b>`;if(pop){badge.classList.remove('pop');void badge.offsetWidth;badge.classList.add('pop')}};show(false);
  let lx=-9e9,ly=-9e9,lastHit=-9e9;
  const hit=()=>{const t=performance.now();if(t-lastHit<1500)return;lastHit=t;n++;try{localStorage.setItem('xvCorners',String(n))}catch{}show(true);
+  try{audioInit();if(audio){if(audio.state!=='running')audio.resume().catch(()=>{});tone(1319,.5,'sine',.16,fxGain||audio.destination);tone(2637,.35,'sine',.06,fxGain||audio.destination,.005);tone(1976,.6,'triangle',.05,fxGain||audio.destination,.09)}}catch(e){}   /* bing! */
   if(flashEl){flashEl.classList.add('hit');setTimeout(()=>flashEl.classList.remove('hit'),700)}try{tone(988,.09,'square',.05,fxGain);setTimeout(()=>tone(1319,.14,'square',.05,fxGain),90)}catch{}};
  xEl.addEventListener('animationiteration',e=>{if(e.target!==xEl)return;lx=performance.now();if(lx-ly<120)hit()});
  yEl.addEventListener('animationiteration',e=>{if(e.target!==yEl)return;ly=performance.now();if(ly-lx<120)hit()});

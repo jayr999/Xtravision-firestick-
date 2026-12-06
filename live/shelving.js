@@ -9,8 +9,14 @@ const bays={
  Q:['War','#5a6b3f'],J:['Westerns','#926c3d'],O:['World Cinema','#8c4e43'],
  c:['New Releases','#7a4a3c'],e:['80s & 90s','#5f6b3c'],d:['2000s Hits','#4c5f7a'],f:['Top Rated','#8a6a2c'],i:['Superheroes','#2f4f9a'],
  '%':['Biography','#805c56'],'&':['Unclassified','#556071'],
- L:['Letterboxd','#397462'],T:['Trakt','#a23c40']
+ L:['Letterboxd','#397462'],T:['Trakt','#a23c40'],
+ n:['Anime','#a8344e'],
+ /* personal list bays (favourites, watching now, each Trakt / Letterboxd list): renamed to the list's name once it is known */
+ h:['Your list','#4a6a8a'],l:['Your list','#6a4a7a'],o:['Your list','#3f6f5f'],p:['Your list','#7a5a3a'],r:['Your list','#5a4a8a'],t:['Your list','#7a3f4f'],y:['Your list','#4f6a3a']
 };
+const PERSONAL=['h','l','o','p','r','t','y'];
+/* anime: animation made in Japan (a film or a series) */
+const isAnimeRec=(movie,record)=>{const lang=record?.language||movie.lang||movie.db?.originalLanguage||'';const anim=(Array.isArray(record?.genres)&&record.genres.length?record.genres.includes(16):(movie.genre||[]).some(g=>/^animation$/i.test(g)));return anim&&lang==='ja'};
 const genreId={28:'A',12:'E',16:'W',35:'C',80:'X',99:'G',18:'D',10751:'F',14:'S',36:'B',27:'H',10402:'M',9648:'Y',10749:'R',878:'N',53:'Z',10770:'P',10752:'Q',37:'J',10759:'A',10765:'N',10762:'F',10768:'Q'};
 const genreName={action:'A',adventure:'E',animation:'W',comedy:'C',crime:'X',documentary:'G',drama:'D',family:'F',fantasy:'S',history:'B',horror:'H',music:'M',musical:'M',mystery:'Y',romance:'R','science fiction':'N','sci-fi':'N',short:'K',thriller:'Z',western:'J',war:'Q',biography:'%','tv movie':'P'};
 const priority=['P','K','G','W','M','H','N','S','J','Q','B','%','Y','Z','R','X','C','F','A','E','D'];
@@ -29,9 +35,10 @@ function labels(movie,record){
  else if(Number(movie.year)>0&&Number(movie.year)<1980)set.add('I');
  if(movie.type!=='series'&&(movie.s==='O'||overseas(record?.language||movie.db?.originalLanguage)))set.add('O');
  const length=parseInt(movie.runtime,10);if(movie.type!=='series'&&length>0&&length<40)set.add('K');
+ if(isAnimeRec(movie,record))set.add('n');
  let primary;
- /* a cartoon stands with the cartoons, whatever its language or age (anime was going to World Cinema, Peter Pan to Classics) */
- for(const code of ['V','W','I','O','P','K'])if(set.has(code)){primary=code;break}
+ /* a cartoon stands with the cartoons, whatever its language or age (Peter Pan was going to Classics); Japanese animation, film or series, has its own Anime bay */
+ for(const code of ['n','V','W','I','O','P','K'])if(set.has(code)){primary=code;break}
  if(!primary){
   const old={N:null,A:null,S:null,B:null,K:null,Z:null};
   const hint=Object.prototype.hasOwnProperty.call(old,movie.s)?old[movie.s]:movie.s;
@@ -51,5 +58,15 @@ const lists={
  quick:['Under 100 minutes','A shorter movie night',m=>isFilm(m)&&parseInt(m.runtime,10)>0&&parseInt(m.runtime,10)<100],
  forEveryone:['Family night','Family films and animation',m=>isFilm(m)&&m.shelves?.some(x=>x==='F'||x==='W')]
 };
-window.xvShelving={bays,labels,lists};
+/* does this film belong on that bay? Used after every restock so no film stands under a category it is not (a romance on Horror).
+   Bays that are not genres (personal lists, Letterboxd / Trakt, bargain bin, the era and curated bays) are checked by the app. */
+const GENRE_CODES=new Set('AEWCXGDFSBHIMYRNKZVPQJOn'.split(''));
+function fits(m,code){
+ if(!GENRE_CODES.has(code))return true;
+ const sh=m.shelves||[];if(sh.includes(code))return true;
+ if(code==='V')return m.type==='series';
+ if(code==='D'&&(!sh.length||sh.every(s=>s==='&')))return true;   /* no genre known at all: Drama stays its home */
+ return false
+}
+window.xvShelving={bays,labels,lists,fits,PERSONAL,GENRE_CODES};
 })();

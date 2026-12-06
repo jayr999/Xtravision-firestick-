@@ -26,7 +26,8 @@ const wrap=(c,text,x,y,width,line,count)=>{
 const fit=(c,text,max,size,weight='800')=>{let s=size;do{c.font=`${weight} ${s}px Barlow,Arial,sans-serif`;if(c.measureText(text).width<=max)return s;s-=1}while(s>13);
  let t=String(text);while(t.length>3&&c.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'};
 function sleeve(kind,m,format,im){
- const cv=document.createElement('canvas'),w=kind==='spine'?72:kind==='disc'?480:320,h=480;   // the disc is printed on a square: it maps onto a round, square-UV faceconst q=kind==='front'?2:1.5;cv.width=w*q;cv.height=h*q;
+ const cv=document.createElement('canvas'),w=kind==='spine'?72:kind==='disc'?480:320,h=480;   // the disc is printed on a square: it maps onto a round, square-UV face
+ const q=kind==='front'?2:1.5;cv.width=w*q;cv.height=h*q;
  const c=cv.getContext('2d'),gold='#f3cc75';c.scale(q,q);c.imageSmoothingQuality='high';
  const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#6d342c');g.addColorStop(.42,'#242a3c');g.addColorStop(1,'#111722');c.fillStyle=g;c.fillRect(0,0,w,h);
  const crop=(dx,dy,dw,dh)=>{if(!im?.naturalWidth)return false;

@@ -1213,7 +1213,7 @@ input::selection,textarea::selection{background:#4a6fd0aa}
 #xvLoad .ldRow{display:flex;align-items:flex-end;gap:2.2vmin;width:min(56vw,600px);margin-top:9vmin}
 #xvLoad .ldBar{position:relative;flex:1;height:.7vmin;min-height:4px;background:repeating-linear-gradient(90deg,#f0c75c44 0 1.6vmin,transparent 1.6vmin 3.2vmin);border-radius:2px;margin-bottom:1vmin}
 #xvLoad .ldBar i{display:block;height:100%;width:8%;background:linear-gradient(90deg,#ff5a3c00,#ff9a2e 70%,#fff3b0);transition:width .5s;width:calc((100% - var(--cw)) * var(--lp,0) + var(--cw) * .55) !important}
-#xvLoad{--cw:36vmin}#xvLoad .ldCar{position:absolute;left:calc((100% - var(--cw)) * var(--lp,0));bottom:calc(100% - 2.2vmin);width:var(--cw);pointer-events:none}
+#xvLoad{--cw:36vmin}#xvLoad .ldCar{position:absolute;left:calc((100% - var(--cw)) * var(--lp,0));bottom:calc(100% - 2.2vmin);width:var(--cw);pointer-events:none;transition:left .45s linear}
 #xvLoad .ldCarSvg{display:block;width:100%;height:auto;overflow:visible}
 #xvLoad .ldCar .ldFire{opacity:calc(.25 + var(--lp,0) * .75);transform-origin:30px 46px;transform:scaleX(calc(.4 + var(--lp,0) * 1.2))}
 #xvLoad .ldGauge{position:absolute;right:4vw;bottom:3vmin;width:27vmin}
@@ -1482,3 +1482,29 @@ body.xvSky #xvPrompt{visibility:hidden!important}
 .mapKey .mapIco{width:20px;height:20px;border-radius:50%;background:#efe0b6;border:1.5px solid #3b2412;padding:1px;box-sizing:border-box}
 .mapKey .keyYou{color:#d9a63a;font-size:18px;-webkit-text-stroke:1px #2e1a0b;transform:rotate(-90deg);display:inline-block}
 .mapKey .keySh{display:inline-block;width:22px;height:13px;border:1.5px solid #3b2412;border-radius:2px;background:linear-gradient(#e6d3a2b0,#e6d3a2b0),#705738}
+/* Shop layout editor: the aisles as slots on the parchment map (back of the shop at the top, doors at the bottom) */
+.layScene{display:flex;flex-direction:column;gap:10px;position:relative}
+.layTip{margin:0;font-size:15px;color:#e9dcbc}
+.layTip b{color:#ffd45c}
+.layMap{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 14px 26px;background:radial-gradient(ellipse at 50% 45%,#ecdcb0 0,#dcc28c 65%,#b48c55 100%);border:8px solid #5a3a1e;border-radius:4px;box-shadow:inset 0 0 0 3px #3b2412,inset 0 0 40px #7a5228aa,0 10px 30px #000c}
+.layMap.dim{opacity:.35}
+.layMap .mapDoorLabel{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);color:#3b2412;font:italic 700 15px "Palatino Linotype",Palatino,Georgia,serif}
+.layRow{display:grid;grid-template-columns:52px repeat(3,1fr) 18px repeat(3,1fr);gap:5px;align-items:stretch}
+.layRow em{align-self:center;font:italic 700 11px "Palatino Linotype",Palatino,Georgia,serif;color:#3b2412}
+.layRow.spare em{color:#7a5228}
+.layWalk{border-left:2px dashed #7a522866;border-right:2px dashed #7a522866;margin:0 8px}
+.laySlot{display:block!important;width:100%;position:relative;min-height:34px!important;padding:3px 4px 3px 22px!important;border:2px solid #3b2412;border-radius:3px;background:linear-gradient(#0000002e,#00000047),var(--zone,#556071);color:#fff3d6;font:700 14px/1.1 "Barlow Condensed",sans-serif;text-align:left;cursor:pointer;overflow:hidden}
+.laySlot span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;line-height:1.05;font-size:12.5px;word-break:normal}
+.laySlot .mapIco{position:absolute!important;left:3px!important;top:50%!important;transform:translateY(-50%);width:16px!important;height:16px!important;border-radius:50%;background:#efe0b6;border:1.5px solid #3b2412;padding:1px;box-sizing:border-box}
+.laySlot.empty{background:#00000014;border-style:dashed;border-color:#7a5228;color:#5a3a1e;padding-left:8px!important;font-weight:600}
+.layRow.spare .laySlot.empty{opacity:.75}
+.laySlot.carry{outline:3px solid #ffd45c;outline-offset:2px;box-shadow:0 0 18px #ffd45c;transform:translateY(-2px)}
+.laySlot:focus,.laySlot:focus-visible{outline:3px solid #fff;outline-offset:2px;z-index:2;filter:brightness(1.15)}
+.laySlot.carry:focus{outline-color:#ffd45c}
+.layNote{margin:0;font-size:14px;color:#d9c9a3}
+.layNote b{color:#ff9a6a}
+.layAdd{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:min(720px,92%);max-height:75%;overflow:auto;padding:16px 18px;background:#1b1712;border:2px solid #ffd45c;border-radius:6px;box-shadow:0 14px 50px #000e;z-index:5}
+.layAdd h3{margin:0 0 10px;color:#ffd45c}
+.layAddList{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:10px}
+.layAddList button{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.layAddList small{opacity:.7}

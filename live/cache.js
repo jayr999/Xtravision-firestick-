@@ -72,6 +72,12 @@ window.xvClearCaches=async()=>{
  let after=0;try{const e=await navigator.storage?.estimate?.();after=e?.usage||0}catch{}
  return {before:freed,after}
 };
+/* a shelf taken off the floor: its covers are deleted from disk and memory to free space (they download again if it comes back) */
+window.xvForget=async(list)=>{let n=0;const srcs=(list||[]).filter(s=>typeof s==='string'&&REMOTE.test(s));if(!srcs.length)return 0;
+ for(const s of srcs){const u=mem.get(s);if(u){mem.delete(s);try{URL.revokeObjectURL(u)}catch{}}}
+ try{if(window.caches){const c=await caches.open(NAME);for(const s of srcs)if(await c.delete(s))n++;return n}}catch{}
+ try{const db=await idb();await new Promise(r=>{const t=db.transaction('p','readwrite'),st=t.objectStore('p');for(const s of srcs)st.delete(s);t.oncomplete=t.onerror=()=>r()});n=srcs.length}catch{}
+ return n};
 window.xvCacheUsage=async()=>{try{const e=await navigator.storage?.estimate?.();return e?e.usage:null}catch{return null}};
 // warm the in-memory layer for covers likely to be seen soon
 window.xvWarm=list=>{(list||[]).slice(0,60).forEach(s=>{if(typeof s==='string'&&REMOTE.test(s))resolve(s)})};

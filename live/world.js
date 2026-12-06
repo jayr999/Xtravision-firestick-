@@ -3,13 +3,22 @@
 const $=id=>document.getElementById(id), cv=$('view'),rctx=cv.getContext('2d',{alpha:false});
 let ctx=rctx;
 const PI=Math.PI, clamp=(a,l,h)=>Math.max(l,Math.min(h,a));
-const width=27, depth=24, cols=6, rows=4, sd={}, faces=new Map(), first=['I','N','A','H','C','V','L','T'];
+/* Shelf layout: the bays are slots, six to an aisle, saved by the app (Settings > Shop layout, or the shop map). The first five aisles
+   are the shop as it always was; every aisle added past them makes the shop four tiles longer at the back (up to LEVELS.length aisles). */
+const LAYOUT_DEF='cITBLFeDNEVWdHSPAXfZYRMQiJKCOG',LEVELS=[6,9,12,16,20,24,28,32];
+const layout=(()=>{let s='';try{const j=JSON.parse(localStorage.getItem('xvLayout')||'null');if(j&&typeof j.slots==='string')s=j.slots}catch(e){}
+ s=String(s||LAYOUT_DEF).slice(0,LEVELS.length*6);const seen=new Set(),B=window.xvShelving.bays;
+ s=[...s].map(ch=>ch!=='.'&&ch!=='%'&&ch!=='&'&&B[ch]&&!seen.has(ch)?(seen.add(ch),ch):'.').join('');let n=s.length;while(n>0&&s[n-1]==='.')n--;
+ const lv=Math.max(5,Math.ceil(n/6));return s.padEnd(lv*6,'.').slice(0,lv*6)})();
+const nLevels=layout.length/6,EXT=(nLevels-5)*4,BACK=EXT;   /* BACK: how far the back wall moved */
+const width=27, depth=24+EXT, cols=6, rows=4, sd={}, faces=new Map(), first=['I','N','A','H','C','V','L','T'];
 const OX=4, KS=width+2*OX, tkey=(y,x)=>y*KS+x+OX;   // the shop was widened by one bay on the low-x side: columns -4..-1 live at negative keys so no existing coordinate moves
 const grid=Array.from({length:depth},(_,y)=>{const r=Array.from({length:width},(_,x)=>y<=1||y===depth-1||x===width-1?'#':'.');for(let x=-OX;x<0;x++)r[x]=y<=1||y===depth-1||x===-OX?'#':'.';return r});
 const names=window.xvShelving.bays, bays=[-2,2,6,14,18,22];
 const row=(y,start,end,ch)=>{for(let x=start;x<=end;x++)grid[y][x]=ch};
 const shelfTiles=new Map();
-for(const [level,aisles] of [[6,'cITBLF'],[9,'eDNEVW'],[12,'dHSPAX'],[16,'fZYRMQ'],[20,'iJKCOG']]){
+const AISLE_LIST=LEVELS.slice(0,nLevels).map((lv,i)=>[lv,layout.slice(i*6,i*6+6)]);
+for(const [level,aisles] of AISLE_LIST){
  [...aisles].forEach((ch,j)=>{if(ch==='.')return;const x=bays[j];row(level,x,x+2,ch);
   shelfTiles.set(ch,[1,0,2].map(i=>tkey(level,x+i)));
   sd[ch]=[names[ch][0],['L','T'].includes(ch)?'Personal shelf':`Aisle ${String(level).padStart(2,'0')} / Bay ${j+1}`,names[ch][1],x+1.48,level+(level===14?1.62:2.38),-PI/2];
@@ -47,15 +56,15 @@ function brandLine(c,str,cx,y,maxW,size,weight,fill,which,bh){
 }
 // Hanging aisle banners over the central walkway, naming the bays either side.
 const SIGN_FONT='"Barlow Condensed","Oswald","Arial Narrow","Helvetica Neue",Arial,sans-serif';
-const signCodes=['1','2','3','4','5'], signTexes={};
+const signCodes=['1','2','3','4','5','7','8','0'], signTexes={};   /* '6' is the TV sign, '9' the popcorn buckets */
 const signA={}, signB={}, signY={}, bayBrand={};   /* bayBrand: logo for a renamed (personal) bay, 'T', 'L' or none */
-const AISLES={6:'cITBLF',9:'eDNEVW',12:'dHSPAX',16:'fZYRMQ',20:'iJKCOG'};
+const AISLES=Object.fromEntries(AISLE_LIST);
 /* a stack of boards at the end of each bay: one board per category in that direction, nearest first, each with its own icon and arrow.
    Painted from the bays' current names, and painted again when a bay is renamed (a new Letterboxd / Trakt aisle gets its own board). */
 function aisleSigns(only){
- for(const [i,level] of [6,9,12,16,20].entries()){
+ for(const [i,level] of LEVELS.slice(0,nLevels).entries()){
   for(const [gx,js,dir] of [[9,[2,1,0],-1],[13,[3,4,5],1]]){
-   const codes=js.map(j=>AISLES[level][j]),k=signCodes[i]+gx;if(only&&!codes.some(ch=>only.includes(ch)))continue;
+   const codes=js.map(j=>AISLES[level][j]).filter(ch=>ch!=='.'),k=signCodes[i]+gx;if(!codes.length){if(grid[level][gx]===signCodes[i])grid[level][gx]='.';continue}if(only&&!codes.some(ch=>only.includes(ch)))continue;   /* an aisle side with no bays has no board */
    const nm=ch=>{lastSign[ch]=(sd[ch]?.[0]||names[ch][0])+'|'+(bayBrand[ch]??'');return String(sd[ch]?.[0]||names[ch][0]).toUpperCase()};
    signA[k]=codes.map(ch=>bayTex(nm(ch),dir,ch));signB[k]=codes.map(ch=>bayTex(nm(ch),-dir,ch));
    grid[level][gx]=signCodes[i];
@@ -65,8 +74,8 @@ function aisleSigns(only){
 const lastSign={};let signDirty=new Set(),signT=0;
 function queueSigns(codes){for(const c of codes)signDirty.add(c);clearTimeout(signT);signT=setTimeout(()=>{const ch=[...signDirty].filter(c=>lastSign[c]!==(sd[c]?.[0]||names[c]?.[0])+'|'+(bayBrand[c]??''));signDirty.clear();if(ch.length){aisleSigns(ch);paintShopMaps();invalidate()}},0)}   /* bays are reset and renamed together on every restock: repaint only boards whose name really changed */
 aisleSigns();
-sd.q=['Reviews screen','Trakt & Letterboxd lists and reviews','#5a7d9a',11.5,21.4,PI/2];
-sd.U=['Trailer TV','On-demand previews','#a27244',24.48,21.50,PI/2];
+sd.q=['Reviews screen','Trakt & Letterboxd lists and reviews','#5a7d9a',11.5,21.4+BACK,PI/2];
+sd.U=['Trailer TV','On-demand previews','#a27244',24.48,21.50+BACK,PI/2];
 sd.u=['Aisle Trailer TV','On-demand previews','#a27244',-1.95,10.50,PI];
 sd.v=['Front Trailer TV','On-demand previews','#a27244',24.50,9.50,0];
 sd.w=['Back Wall Trailer TV','On-demand previews','#a27244',-1.92,18.50,PI];
@@ -92,10 +101,13 @@ for(const x of [2,3,7,8,14,15,18,19,21])grid[depth-1][x]='*';
 for(const y of [4,7,10,14,18,21]){grid[y][-OX]=y%2?'#':'*';grid[y][width-1]=y%2?'*':'#'}
 grid[5][-OX]='!';grid[11][width-1]='*';grid[4][width-1]='#';
 /* the four speakers stand in the corners of the shop: front left, front right (just past the snack shelf) and both back corners */
-grid[3][-OX]='&';grid[5][width-1]='&';grid[22][-OX]='&';grid[22][width-1]='&';
+grid[3][-OX]='&';grid[5][width-1]='&';grid[depth-2][-OX]='&';grid[depth-2][width-1]='&';
 grid[10][-OX]='u';grid[9][width-1]='v';grid[18][-OX]='w';
+/* a longer shop: the side walls carry on with the same rhythm of posters, and a speaker halfway along each side */
+for(let y=25;y<depth-1;y+=3){if(y===depth-2)continue;grid[y][-OX]=y%2?'#':'*';grid[y][width-1]=y%2?'*':'#'}
+if(EXT>=8){const ym=22+Math.round(EXT/2);grid[ym][-OX]='&';grid[ym][width-1]='&'}
 for(const x of [10,11,12])grid[7][x]='¶';   // the standing shop map, halfway between the doors and the big TV
-const speakers=[[-3.55,3.5],[26.55,5.5],[-3.55,22.5],[26.55,22.5]];
+const speakers=[[-3.55,3.5],[26.55,5.5],[-3.55,22.5+BACK],[26.55,22.5+BACK],...(EXT>=8?[[-3.55,22.5+Math.round(EXT/2)],[26.55,22.5+Math.round(EXT/2)]]:[])];
 let seed=94517;function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 function texture(w,h,f){let c=document.createElement('canvas');c.width=w;c.height=h;brandUsed=false;const x0=c.getContext('2d',{willReadFrequently:true}),di=x0.drawImage;x0.drawImage=function(im,...a){if(woodC&&im===woodC)brandUsed=true;return di.call(this,im,...a)};f(x0,w,h);delete x0.drawImage;if(brandUsed){c._f=f;brandTexes.push(c)}return c}
 function noise(c,w,h,n,a){
@@ -882,6 +894,8 @@ function genreIcon(c,code,x,y,sz){
  case 'f':c.beginPath();c.moveTo(-.3,-.42);c.lineTo(.3,-.42);c.lineTo(.22,-.02);c.quadraticCurveTo(0,.18,-.22,-.02);c.closePath();fin(GOLD);c.beginPath();c.moveTo(-.3,-.34);c.quadraticCurveTo(-.5,-.3,-.4,-.1);c.moveTo(.3,-.34);c.quadraticCurveTo(.5,-.3,.4,-.1);line(.08);c.beginPath();c.rect(-.06,.1,.12,.2);fin(GOLD);c.beginPath();c.rect(-.22,.3,.44,.12);fin('#8a6a2a');break;   // trophy: top rated
  case 'i':c.beginPath();c.moveTo(0,-.48);c.lineTo(.42,-.34);c.quadraticCurveTo(.42,.22,0,.48);c.quadraticCurveTo(-.42,.22,-.42,-.34);c.closePath();fin(RED);c.beginPath();c.moveTo(.08,-.34);c.lineTo(-.16,.04);c.lineTo(.02,.04);c.lineTo(-.06,.34);c.lineTo(.18,-.06);c.lineTo(.0,-.06);c.lineTo(.1,-.34);c.closePath();fin(GOLD);break;   /* shield with a lightning bolt: superheroes */
  case 'I':c.beginPath();c.arc(0,0,.44,0,7);fin('#9aa4ae');for(let k=0;k<5;k++){const an=-Math.PI/2+k*Math.PI*2/5;dot(Math.cos(an)*.24,Math.sin(an)*.24,.09)}dot(0,0,.07);break;
+ case 'n':c.beginPath();c.arc(0,0,.46,0,7);fin(CREAM);c.beginPath();c.arc(0,0,.22,0,7);fin(RED);c.save();c.translate(.3,-.32);star(4,.2,.06,0);c.fillStyle=GOLD;c.fill();c.lineWidth=.05;c.strokeStyle=INK;c.stroke();c.restore();c.save();c.translate(-.32,.3);star(4,.12,.04,0);c.fillStyle=GOLD;c.fill();c.restore();break;   /* rising sun with sparkles: anime */
+ case 'h':case 'l':case 'o':case 'p':case 'r':case 't':case 'y':c.beginPath();c.moveTo(-.3,-.46);c.lineTo(.3,-.46);c.lineTo(.3,.46);c.lineTo(0,.24);c.lineTo(-.3,.46);c.closePath();fin(GOLD);for(const yy of [-.24,-.08,.08])dot(0,yy,.05);break;   /* bookmark: one of your lists */
  default:c.beginPath();c.rect(-.4,-.4,.8,.8);fin();c.fillStyle=INK;c.font=`900 .7px ${SIGN_FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('?',0,.04)
  }
  c.restore()
@@ -894,7 +908,7 @@ function iconLine(c,str,cx,y,maxW,size,weight,fill,code,isz,face){
  const tw=mt.width,start=cx-(isz+gap+tw)/2,ty=y+((mt.actualBoundingBoxAscent||0)-(mt.actualBoundingBoxDescent||0))/2;   /* centred on the letters themselves, not the font's em box */
  genreIcon(c,code,start+isz/2,y,isz);popText(c,str,start+isz+gap+tw/2,ty,1e4,sz,weight,fill,undefined,face)
 }
-const CAT_FONT={N:'Orbitron',A:'Anton',E:'Pirata One',W:'Chewy',C:'Luckiest Guy',X:'Oswald',G:'Barlow Condensed',D:'Cinzel',F:'Lilita One',S:'MedievalSharp',B:'Cinzel',H:'Creepster',I:'Limelight',M:'Monoton',Y:'Special Elite',R:'Playfair Display',K:'Bebas Neue',Z:'Teko',c:'Bebas Neue',f:'Cinzel',V:'Press Start 2P',P:'Barlow Condensed',Q:'Black Ops One',J:'Rye',O:'Playfair Display','%':'Playfair Display'};
+const CAT_FONT={n:'Chewy',N:'Orbitron',A:'Anton',E:'Pirata One',W:'Chewy',C:'Luckiest Guy',X:'Oswald',G:'Barlow Condensed',D:'Cinzel',F:'Lilita One',S:'MedievalSharp',B:'Cinzel',H:'Creepster',I:'Limelight',M:'Monoton',Y:'Special Elite',R:'Playfair Display',K:'Bebas Neue',Z:'Teko',c:'Bebas Neue',f:'Cinzel',V:'Press Start 2P',P:'Barlow Condensed',Q:'Black Ops One',J:'Rye',O:'Playfair Display','%':'Playfair Display'};
 const shelf=(code,part)=>{const SS=window.FireTV?.5:1;return texture(256*SS,256*SS,(c,w,h)=>{if(SS!==1){c.scale(SS,SS);w/=SS;h/=SS}
  grad(c,w,h,['#5b6168','#3a4047','#6a7076','#3a4047','#454b52']);c.fillStyle='#243044';c.fillRect(9,32,238,190);
  for(let y=36;y<222;y+=6)for(let x=12;x<246;x+=6){c.fillStyle='#0d1522';c.fillRect(x,y,2,2);c.fillStyle='#3a4c68';c.fillRect(x,y+2,2,1)}
@@ -906,9 +920,9 @@ const shelf=(code,part)=>{const SS=window.FireTV?.5:1;return texture(256*SS,256*
  c.fillStyle='#1e262e';c.fillRect(0,235,w,21);c.fillStyle='#66645a';c.fillRect(0,235,w,2);noise(c,w,h,10000,.19)
 })};
 const bannerPool=new Map();   // category code -> 10 film posters, rebuilt whenever the stock changes
-const FEATURED={N:'Alien',A:'Die Hard',H:'The Shining',C:'Superbad',W:'Spirited Away',D:'The Godfather',X:'Heat',Z:'Se7en',R:'Titanic',S:'The Lord of the Rings: The Fellowship of the Ring',Q:'Apocalypse Now',J:'Unforgiven',E:'Raiders of the Lost Ark',Y:'Chinatown',M:'La La Land',I:'Casablanca'};
+const FEATURED={N:'Alien',A:'Die Hard',H:'The Shining',C:'Superbad',W:'Toy Story',n:'Spirited Away',D:'The Godfather',X:'Heat',Z:'Se7en',R:'Titanic',S:'The Lord of the Rings: The Fellowship of the Ring',Q:'Apocalypse Now',J:'Unforgiven',E:'Raiders of the Lost Ark',Y:'Chinatown',M:'La La Land',I:'Casablanca'};
 const bannerPosters=(code)=>{let e=bannerPool.get(code);if(!e||(e.rev!==rev&&_fnow-e.t>2000)){   /* rev moves almost every frame while covers paint: rebuild at most every 2 s */
- const seen=new Set(),list=[],take=(mp,only)=>{for(const [k,arr] of mp){if(only&&grid[Math.floor(k/KS)]?.[k%KS-OX]!==code)continue;for(const m of arr||[]){if(m&&m.title&&!seen.has(m.title)){seen.add(m.title);list.push(m)}if(list.length>=40)return}}};take(faces,true);if(list.length<40)take(facesBack,true);if(!list.length){take(faces,false)}const fw=FEATURED[code];if(fw){const fi=list.findIndex(m=>m.title.toLowerCase()===fw.toLowerCase());if(fi>0)list.unshift(...list.splice(fi,1))}{const w=list.filter(m=>m.bg||m.db?.backdrop);if(w.length&&w.length<list.length)list.splice(0,list.length,...w,...list.filter(m=>!(m.bg||m.db?.backdrop)))}if(list.length>10)list.length=10;   /* looked through 40 for ones with a wide still: personal bays often start with films that have none */if(list.length)for(let i=0;list.length<10;i++)list.push(list[i%list.length]);e={rev,list,t:_fnow};bannerPool.set(code,e)}return e.list};
+ const seen=new Set(),list=[],take=(mp,ok)=>{for(const [k,arr] of mp){if(!Array.isArray(arr))continue;for(const m of arr){if(m&&m.title&&!seen.has(m.title)&&ok(m)){seen.add(m.title);list.push(m)}if(list.length>=240)return}}};   /* films that stand in this bay, front or back of the unit (back-side bays such as Sci-Fi had no tiles of their own and fell back to any film in the shop) */const inBay=m=>m.displayShelf===code||m.alsoOn?.includes(code),ofGenre=m=>m.shelves?.includes(code)&&m.displayShelf!=='x';take(faces,inBay);if(list.length<40)take(facesBack,inBay);if(!list.length){take(faces,ofGenre);take(facesBack,ofGenre)}{const sc=m=>(m.shelf===code?1e7:0)+((m.shelves||[])[0]===code?5e6:0)+(+m.db?.votes||0);list.sort((a,b)=>sc(b)-sc(a))}   /* the banner shows what the bay is about: films whose main genre is this bay first, best known first (it used to take whichever came first, so Comedy showed Green Book) */const fw=FEATURED[code];if(fw){const fi=list.findIndex(m=>m.title.toLowerCase()===fw.toLowerCase());if(fi>0)list.unshift(...list.splice(fi,1))}{const w=list.filter(m=>m.bg||m.db?.backdrop);if(w.length&&w.length<list.length)list.splice(0,list.length,...w,...list.filter(m=>!(m.bg||m.db?.backdrop)))}if(list.length>10)list.length=10;   /* looked through 40 for ones with a wide still: personal bays often start with films that have none */if(list.length)for(let i=0;list.length<10;i++)list.push(list[i%list.length]);e={rev,list,t:_fnow};bannerPool.set(code,e)}return e.list};
 let rev=0,last=null,physicalStock=[];
 function invalidate(){rev++}
 let textures={};const tileOff=new Map();for(const ids of shelfTiles.values())ids.forEach((id,k)=>tileOff.set(id,[1,0,2][k]));
@@ -932,14 +946,16 @@ function bakeMat(){matRevN++;
 }
 bakeMat();logoImg.addEventListener('load',bakeMat);
 // light carpet runners: a spine down the middle aisle, a runner into each category aisle (a touch narrower than the gap between shelves) and one across the front to the tills
-const LANES=new Float32Array([10.35,12.65,2,22.4, -2.85,25.85,7.15,8.85, -2.85,25.85,10.15,11.85, -2.85,25.85,13.2,15.8, -2.85,25.85,17.2,19.8, -2.85,25.85,21.15,22.85, -3,26,3.9,8.85, -2.9,-2.1,5.9,22.4, 1.1,1.9,5.9,22.4, 5.1,5.9,5.9,22.4, 17.1,17.9,5.9,22.4, 21.1,21.9,5.9,22.4, 25.1,25.9,5.9,22.4]);
+const LANES=new Float32Array([10.35,12.65,2,22.4+BACK, -2.85,25.85,7.15,8.85, -2.85,25.85,10.15,11.85, -2.85,25.85,13.2,15.8, -2.85,25.85,17.2,19.8, ...(EXT?[-2.85,25.85,21.2,23.8]:[-2.85,25.85,21.15,22.85]),
+ ...LEVELS.slice(5,nLevels).flatMap((lv,i)=>i===nLevels-6?[-2.85,25.85,lv+1.15,lv+2.85]:[-2.85,25.85,lv+1.2,lv+3.8]),   /* runners for the aisles added at the back */
+ -3,26,3.9,8.85, -2.9,-2.1,5.9,22.4+BACK, 1.1,1.9,5.9,22.4+BACK, 5.1,5.9,5.9,22.4+BACK, 17.1,17.9,5.9,22.4+BACK, 21.1,21.9,5.9,22.4+BACK, 25.1,25.9,5.9,22.4+BACK]);
 function laneW(x,y){   // 0..1 coverage of the light runners, feathered over ~.2 of a tile so edges read as worn carpet, not stencilled blocks
  let w=0;
  for(let k=0;k<LANES.length;k+=4){const d=Math.min(x-LANES[k],LANES[k+1]-x,y-LANES[k+2],LANES[k+3]-y);if(d>.11)return 1;if(d>-.11){const t=d*4.5+.5;if(t>w)w=t}}
  return w
 }
 // the runner coverage never changes, so bake it once on a 1/32-tile grid and look it up per floor pixel
-const LG={x0:-4,y0:0,n:32,w:31*32,h:24*32,d:null};
+const LG={x0:-4,y0:0,n:32,w:31*32,h:depth*32,d:null};
 LG.d=new Uint8Array(LG.w*LG.h);
 for(let j=0;j<LG.h;j++)for(let i=0;i<LG.w;i++)LG.d[j*LG.w+i]=Math.round(laneW(LG.x0+(i+.5)/32,LG.y0+(j+.5)/32)*255);
 function laneF(x,y){const i=((x-LG.x0)*32)|0,j=((y-LG.y0)*32)|0;if(i<0||j<0||i>=LG.w||j>=LG.h)return laneW(x,y);return LG.d[j*LG.w+i]/255}
@@ -1043,6 +1059,18 @@ function phArtDraw(c,m){   // drawn on an 88 x 132 sheet
 }
 /* how long each film on view has stood as a stand-in sleeve: after a minute the app looks for its cover again (stalePlaceholders) */
 const phSeen=new Map(),phKey=m=>m.title+'|'+(m.year||'');
+/* D-pad along a shelf: go to the next slot in that row that holds a film (empty slots and uprights are passed), aim at its
+   real position, and slide along the shelf when it would leave the screen. Exact, so no film is ever skipped. */
+function slotStep(dir){const h=p.hit;if(!h||h.kind!=='shelf'||h.col==null||h.row<0)return false;
+ const dx=Math.cos(p.a),dy=Math.sin(p.a);if(Math.abs(dy)<.5)return false;
+ const back=h.back,mp=back?facesBack:faces,Yf=back?h.gy:h.gy+1,U=col=>.033+(col+.5)*.934/cols,X=(tx,col)=>tx+(back?1-U(col):U(col));
+ const X0=X(h.gx,h.col),s=dir*(dy>0?-1:1);let best=null,bx=0;
+ for(let tx=h.gx-4;tx<=h.gx+4;tx++){const it=mp.get(tkey(h.gy,tx));if(!Array.isArray(it))continue;
+  for(let col=0;col<cols;col++){const m=it[h.row*cols+col];if(!m)continue;const x=X(tx,col),ahead=(x-X0)*s;if(ahead>.01&&(!best||ahead<(bx-X0)*s)){best=m;bx=x}}}
+ if(!best)return false;
+ const f=Math.max(.58,Math.min(1.30,W/H*.49)),aimOf=()=>{const vx=bx-p.x,vy=Yf-p.y,depth=vx*dx+vy*dy,lat=-vx*dy+vy*dx;return depth>.05?(lat/(depth*f)+1)/2:-1};
+ let ax=aimOf();if(ax<.15||ax>.85){p.x=bx+(Yf-p.y)*dx/dy;ax=aimOf()}
+ p.aimX=clamp(ax,.05,.95);return true}
 function stalePlaceholders(ms){const now=performance.now(),out=[];for(const [k,e] of phSeen){if(now-e.last>12000){phSeen.delete(k);continue}if(now-e.t0>=ms)out.push(e.m)}return out}   /* only films still near you (seen by the last scans) */
 function retryArt(m){const k=phKey(m),e=phSeen.get(k);if(e)e.t0=performance.now();   /* another full minute before the next try */
  for(const s of [lighter(m.poster),lighter(m.localPoster)]){if(!s)continue;const im=imgs.get(s);if(!im||im.__cv||(im.complete&&im.naturalWidth))continue;imgs.delete(s);const i=imgRetry.indexOf(im);if(i>=0)imgRetry.splice(i,1);imgFlying.delete(im);if(im.__held){im.__held=0;imgBusy--}}   /* a failed or stuck picture is forgotten, so it downloads fresh */
@@ -1320,7 +1348,8 @@ let W=1,H=1,buf,pixels,quality=window.xvSafe?'lite':'auto',streetMode=window.xvS
 const FARD=(!!window.FireTV||/[?&](tv|remote)=1/.test(location.search))?20:1e9;
 let tvLite=!!window.FireTV||/[?&](tv|remote)=1/.test(location.search),resScale=tvLite?(window.xvProfile&&window.xvProfile.scale)||.62:1,perfEma=0,perfSlow=0,perfN=0,perfPrev=0,perfCool=performance.now()+(tvLite?2500:5000),needSize=false;
 const forcedScale=parseFloat(new URLSearchParams(location.search).get('scale'))||0;if(forcedScale)resScale=forcedScale;
-function perfNote(ms,gap){if(forcedScale||quality!=='auto'||params.get('output'))return;
+let boostOn=false;const BOOST_W=640;
+function perfNote(ms,gap){if(boostOn||forcedScale||quality!=='auto'||params.get('output'))return;
  // gap = time since the previous frame while moving: on a slow TV box canvas work finishes later than draw() returns, so the gap shows the real frame rate
  perfEma=perfEma?perfEma*.6+ms*.4:ms;if(gap>0&&gap<2500)perfSlow=perfSlow?perfSlow*.6+gap*.4:gap;
  const severe=tvLite&&(perfEma>70||perfSlow>150);   // 7 fps or worse: don't wait around, jump straight down
@@ -1335,8 +1364,9 @@ function size(){const r=(cv.parentElement||cv).getBoundingClientRect();if(!r.hei
  const portrait=r.width<r.height;
  H=Math.max(resScale<.6?36:68,Math.round(Math.min(target/aspect,r.height*.78,(portrait?420:(quality==='detail'&&isTV?540:isTV?(target>500?480:400):304))*resScale)));
  if(isTV)H=Math.max(H,Math.round(360/aspect));
+ if(isTV&&boostOn)H=Math.max(H,Math.round(BOOST_W/aspect));   /* close-up covers readable: about 640 px across while you browse a shelf */
  // small TV pictures are scaled up with crisp pixel edges: smoothing a 360 px picture to 1080p smeared everything
- document.body.classList.toggle('xvCrisp',isTV&&Math.round(H*aspect)<600);
+ document.body.classList.toggle('xvCrisp',false);   /* smooth upscaling on the TV too: the hard-pixel look turned far box art into a few big blocks you could not recognise (Dec 2026) */
  W=Math.max(resScale<.6?48:64,Math.round(H*aspect));
  const presented=window.__xvPresented||(window.__xvPresented={w:0,h:0});
  const present=()=>{presented.w=r.width;presented.h=r.height;cv.style.width=W+'px';cv.style.height=H+'px';cv.style.transformOrigin='0 0';cv.style.transform='scale('+(r.width/W)+','+(r.height/H)+')'};
@@ -2715,6 +2745,7 @@ let phBud=0;function art3(m){const im=image(m);if(im)return im;const f=fallback.
 let smBudget=0;function coverSmall(a){let s=a.__sm;if(s&&s.width)return s;if(s||smBudget<=0)return null;smBudget--;
  if(!a.__smX){const w=a.naturalWidth||a.width,h=a.naturalHeight||a.height;if(w&&h&&smallAsync(a,'__sm',0,0,w,h,30,42))return null}
  s=document.createElement('canvas');s.width=30;s.height=42;const c=s.getContext('2d',{willReadFrequently:true});c.imageSmoothingEnabled=true;try{c.drawImage(a,0,0,30,42);s.__id=c.getImageData(0,0,30,42)}catch(e){return null}a.__sm=s;return s}   /* __id: raw pixels, uploaded straight to the GPU (uploading a canvas stalled the stick about 6 ms each) */
+function coverTiny(s){let t=s.__tn;if(t)return t;if(smBudget<=0)return null;smBudget--;t=document.createElement('canvas');t.width=15;t.height=21;const c=t.getContext('2d',{willReadFrequently:true});c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';try{c.drawImage(s,0,0,15,21);t.__id=c.getImageData(0,0,15,21)}catch(e){return null}s.__tn=t;return t}   /* far cases are only 8-12 px tall: half the 30x42 copy, averaged, so the cover reads as a soft picture instead of glittering noise */
 function bannerSmall(a){let s=a.__bs;if(s&&s.width)return s;if(s||smBudget<=0)return null;smBudget--;const w=a.naturalWidth||a.width,h=a.naturalHeight||a.height;
  if(!a.__bsX&&w&&h&&smallAsync(a,'__bs',0,Math.round(h*.2),w,Math.max(1,Math.round(h*.42)),96,34,1))return null;
  s=document.createElement('canvas');s.width=96;s.height=34;s.__bsm=1;const c=s.getContext('2d',{willReadFrequently:true});c.imageSmoothingEnabled=true;try{c.drawImage(a,0,h*.2,w,h*.42,0,0,96,34);s.__id=c.getImageData(0,0,96,34)}catch(e){return null}a.__bs=s;return s}
@@ -2750,7 +2781,7 @@ function bay3(B){const code=B.code,x0=B.x0,gy=B.gy;
   // banner stills on the two side tiles (the middle one carries the category name in its texture)
   if(i!==1){const pk=bannerPosters(code);if(pk.length){const m=pk[i===0?0:2];if(m){const bd=Math.hypot(gx+.5-C3x,Y-C3y);let im=image(m,true)||art(m);const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(bd>3.5&&iw&&ih<=iw*1.1)im=bannerSmall(im)||im;   /* far banners: a 96x34 copy */const
    zA=1+RAISE-(5/256/.152)*(.152+RAISE),zB=1+RAISE-(30/256/.152)*(.152+RAISE),yy=WY(TIERS[0][2]-.004);
-   if(iw&&ih<=iw*1.1){if(im.__bsm)vq(im,X0,yy,X1,yy,zB,zA,0,0,1,1,.025,1);else vq(im,X0,yy,X1,yy,zB,zA,0,.2,1,.62,.025,1)}else vq(null,X0,yy,X1,yy,zB,zA,0,0,1,1,.025,0,DK3)}}}
+   if(iw&&ih<=iw*1.1){if(im.__bsm)vq(im,X0,yy,X1,yy,zB,zA,0,0,1,1,.025,1);else vq(im,X0,yy,X1,yy,zB,zA,0,.2,1,.62,.025,1)}else if(iw&&ih)vq(im,X0,yy,X1,yy,zB,zA,0,.3,1,.46,.025,1);else vq(null,X0,yy,X1,yy,zB,zA,0,0,1,1,.025,0,DK3)   /* a film with only a tall poster shows a strip of it rather than a blank panel */}}}
   // the DVD cases: four rows of six, each leaning back slightly against its tier
   for(let r=0;r<rows;r++){const ins=TIERS[r+1][2],fT=.152+r*.184,zb=1-(fT+.178),zt=1-fT,yB=WY(ins+.004),yT=WY(ins+.07);
    for(let cl=0;cl<cols;cl++){const a=ST+cl*SW,b=a+SW,xa=WX(a),xb=WX(b),m=it?.[r*cols+cl];
@@ -2758,7 +2789,7 @@ function bay3(B){const code=B.code,x0=B.x0,gy=B.gy;
     const crx=(xa+xb)*.5-C3x,cry=yB-C3y,cd=crx*C3dx+cry*C3dy,cl2=cry*C3dx-crx*C3dy;if(cd<.02||Math.abs(cl2)>cd*C3f*1.04+.12)continue;
     if(!m)continue;   /* an empty slot is bare shelf: no plain sleeve standing in for a film that isn't there */
     const fill=fillerSleeve(key,r,cl),dc=Math.hypot(crx,cry);let t=fill,isArt=false;
-    if(m){_artD=dc;let a=dc<LAZYD?art3(m):cover3(m);if(a&&dc>2.2)a=coverSmall(a);   /* full cover only where a case is taller on screen than the 42 px copy */_artD=50;if(a){t=a;isArt=true}}
+    if(m){_artD=dc;let a=dc<LAZYD?art3(m):cover3(m);if(a&&dc>2.2){a=coverSmall(a);if(a&&dc>3.2)a=coverTiny(a)||a}   /* full cover only where a case is taller on screen than the 42 px copy */_artD=50;if(a){t=a;isArt=true}}
     if(selKey&&selKey.startsWith(key+':'+cl+':'+r+':')){   // the case under the reticle: pulled forward, a little bigger, cyan frame and a sweeping shine
      const ea=SW*.07,ez=(zt-zb)*.07,A=WX(a-ea),Bx=WX(b+ea),zT=zt+ez,zB=zb-ez*.3,y1=WY(ins-.06),y0=WY(ins),ec=SW*.05,A2=WX(a-ea-ec),B2=WX(b+ea+ec),q1=WY(ins-.055),q0=WY(ins+.005);
      quad4(A2,q0,zT+.025,B2,q0,zT+.025,B2,q1,zB-.025,A2,q1,zB-.025);emit(null,0,0,1,1,-1,0,CYAN3);
@@ -2835,6 +2866,7 @@ function draw3(dx,dy,f){
 function geoAt(d,rx,ry,sy,gx){const ay=Math.max(.2,Math.abs(ry));for(let ti=0;ti<TIERS.length;ti++){const tr=TIERS[ti],f0=tr[0],f1=tr[1],ins=tr[2],dd=d+ins/ay,hh=H/dd,wx=p.x+dd*rx;let uu=wx-Math.floor(wx);if(sy>0)uu=1-uu;const out=wx<gx||wx>gx+1;const t0=f0===0;const ST=.06,u2=uu<ST||uu>1-ST?uu:.033+(uu-ST)/(1-2*ST)*.934;const o=GEOP[ti];o.f0=f0;o.f1=f1;o.top=t0?(H-hh)/2-hh*RAISE:(H-hh)/2;o.h=t0?hh*(.152+RAISE)/.152:hh;o.u=out?-1:u2;o.ur=out?-1:uu;o.out=out;o.wx=wx}return GEOP}
 function draw(){
  if(!buf)return;shellClock++;shellSpent=0;_fnow=performance.now();_scrNext={};
+ {const b=!!window.xvShelfBoost;if(b!==boostOn){boostOn=b;needSize=true}}   /* standing at a shelf picking a film: a sharper picture (walking keeps the fast size) */
  if(needSize){needSize=false;size()}
  const _t0=performance.now(),_gap=last&&last.ts?_t0-last.ts:0,FS=resScale<.85&&W>=96?2:1;
  try{refreshBinTop()}catch(e){}
@@ -2873,7 +2905,7 @@ function draw(){
    if(side&&x===aimCol&&d<3.05){const geo=geoAt(d,rx,ry,sy,gx),ayp=(p.aimY??.5)*H;let r2=-1;
     for(let r=0;r<rows;r++){const g=geo[r+1],y0=g.top+g.h*(.152+r*.184),y1=y0+g.h*.184;if(ayp>=y0&&ayp<=y1){r2=r;break}}
     const g2=geo[Math.max(0,r2)+1],tcol=clamp(((g2.u-.033)/.934)*cols|0,0,cols-1),onPost=g2.ur<.06||g2.ur>.94,mm=r2>=0&&!onPost?it?.[r2*cols+tcol]:null;
-    p.hit={kind:'shelf',code:c,aim:clamp((top+h*.43)/H,.20,.76),m:mm||null,d,row:r2};newKey=mm?`${face}:${tcol}:${r2}:${d<1.35?1:0}`:''}
+    p.hit={kind:'shelf',code:c,aim:clamp((top+h*.43)/H,.20,.76),m:mm||null,d,row:r2,gx,gy,col:tcol,back:sy>0};newKey=mm?`${face}:${tcol}:${r2}:${d<1.35?1:0}`:''}
   }
   else if(textures[c]&&tileOff.has(face)){   // only real shelf bays: a perimeter tile that merely shares a bay letter (e.g. the '&' wall speakers) stays a plain brick/wall tile
    const frontFace=!!side;
@@ -2955,7 +2987,7 @@ function draw(){
     const ayp=(p.aimY??.5)*H;let r2=-1;
     for(let r=0;r<rows;r++){const g=geo[r+1],y0=g.top+g.h*(.152+r*.184),y1=y0+g.h*.184;if(ayp>=y0&&ayp<=y1){r2=r;break}}
     const g2=geo[Math.max(0,r2)+1],tcol=clamp(((g2.u-.033)/.934)*cols|0,0,cols-1),onPost=g2.ur<.06||g2.ur>.94,mm=r2>=0&&!onPost?it?.[r2*cols+tcol]:null;   /* aiming at the wooden upright between bays picks nothing */
-    p.hit={kind:'shelf',code:c,aim:clamp((top+h*.43)/H,.20,.76),m:mm||null,d,row:r2};newKey=mm?`${face}:${tcol}:${r2}:${d<1.35?1:0}`:''
+    p.hit={kind:'shelf',code:c,aim:clamp((top+h*.43)/H,.20,.76),m:mm||null,d,row:r2,gx,gy,col:tcol,back:sy>0};newKey=mm?`${face}:${tcol}:${r2}:${d<1.35?1:0}`:''
    }
   }else if(F3&&(!SPEC3.has(c)||(WIN3&&(c==='|'||c==='^')))){   // plain wall (and, with the photo street, shop windows): drawn by the 3D pass (TV picture spans and facing still worked out here)
    if(tvTiles.has(c)&&u>.082&&u<.918)scrSpan(gx+','+gy,x,top+h*.133,top+h*.566);
@@ -3074,9 +3106,9 @@ function toggleDoor(){
  door=!door;return true
 }
 window.shopWorld={layout:()=>{const g=f=>{try{return f()}catch{return null}};   // blueprint export: everything that decides where things stand, in shop tiles (1 tile = 1 unit)
- return{units:'tiles',width,depth,OX,cols,rows,grid:grid.map(r=>{let o='';for(let x=-OX;x<width;x++)o+=r[x]??' ';return o}),bays,aisles:AISLES,zones:Object.fromEntries(Object.entries(sd).filter(([k,v])=>v&&v.length>=6).map(([k,v])=>[k,{name:v[0],sub:v[1],colour:v[2],x:v[3],y:v[4],a:v[5]}])),speakers:g(()=>speakers),
+ return{units:'tiles',width,depth,OX,cols,rows,slots:layout,levels:LEVELS.slice(0,nLevels),maxLevels:LEVELS.length,grid:grid.map(r=>{let o='';for(let x=-OX;x<width;x++)o+=r[x]??' ';return o}),bays,aisles:AISLES,zones:Object.fromEntries(Object.entries(sd).filter(([k,v])=>v&&v.length>=6).map(([k,v])=>[k,{name:v[0],sub:v[1],colour:v[2],x:v[3],y:v[4],a:v[5]}])),speakers:g(()=>speakers),
   boxes:Object.fromEntries(Object.entries({binBox:g(()=>binBox),gBinBox:g(()=>gBinBox),clawBox:g(()=>clawBox),comboBox:g(()=>comboBox),machineBox:g(()=>machineBox),regBox:g(()=>regBox),termBox:g(()=>termBox),ipodBox:g(()=>ipodBox),ipodDock:g(()=>ipodDock),spotBox:g(()=>spotBox),counterBox:g(()=>counterBox),AVBOX:g(()=>AVBOX),concCounter:g(()=>CB),concRiser:g(()=>CRISER),slush:g(()=>SL),popBoxes:g(()=>popBoxes)}).filter(([k,v])=>v)),
-  cutouts:g(()=>cutoutDefs),tvTiles:g(()=>[...tvTiles]),doorTile:{x:11,y:1},playerRadius:.15,eyeStart:{x:p.x,y:p.y,a:p.a}}},setOutside,gpu:()=>!!G,glCrashed:()=>glCrashed,glFrames:()=>glFrames,free,neonState,setBasket:list=>{const n=(list||[]).map(String);if(n.join('|')!==tillItems.join('|')){tillItems=n;paintTill();invalidate()}},setBrowseNet:ok=>{const n=ok?'ok':'off';if(n!==browseNet){browseNet=n;paintBrowse()}},ps2Time:()=>ps2T%42,_faces:faces,setCutouts,p,cover:m=>shell(m),sd:ordered,draw,wantsFrame,screenQuad,renameBay,resetBays,artDebug:()=>{const st=[...imgs.values()];return{busy:imgBusy,queued:imgQ.length,retry:imgRetry.length,failedOnce:st.filter(i=>i.__fails).length,failedNow:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).length,giveUp:st.filter(i=>i.__fails>=3&&!(i.__cv||(i.complete&&i.naturalWidth))).map(i=>String(i.__src).slice(-60)).slice(0,8),failSrc:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).slice(0,6).map(i=>String(i.__src).slice(0,90)+' f='+i.__fails),shrunk:st.filter(i=>i.__cv).length,known:imgs.size,held:st.filter(i=>i.__held).length,loaded:st.filter(i=>i.complete&&i.naturalWidth&&i.src).length,heldSrc:st.filter(i=>i.__held).slice(0,3).map(i=>String(i.src).slice(0,70)+' c='+i.complete)}},update,setStock,teleport,speakers,mapLayout:shopMapLayout,mapIcon:iconURL,stalePlaceholders,retryArt,coverFailed,
+  cutouts:g(()=>cutoutDefs),tvTiles:g(()=>[...tvTiles]),doorTile:{x:11,y:1},playerRadius:.15,eyeStart:{x:p.x,y:p.y,a:p.a}}},setOutside,gpu:()=>!!G,glCrashed:()=>glCrashed,glFrames:()=>glFrames,free,neonState,setBasket:list=>{const n=(list||[]).map(String);if(n.join('|')!==tillItems.join('|')){tillItems=n;paintTill();invalidate()}},setBrowseNet:ok=>{const n=ok?'ok':'off';if(n!==browseNet){browseNet=n;paintBrowse()}},ps2Time:()=>ps2T%42,_faces:faces,setCutouts,p,cover:m=>shell(m),sd:ordered,draw,wantsFrame,screenQuad,renameBay,resetBays,artDebug:()=>{const st=[...imgs.values()];return{busy:imgBusy,queued:imgQ.length,retry:imgRetry.length,failedOnce:st.filter(i=>i.__fails).length,failedNow:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).length,giveUp:st.filter(i=>i.__fails>=3&&!(i.__cv||(i.complete&&i.naturalWidth))).map(i=>String(i.__src).slice(-60)).slice(0,8),failSrc:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).slice(0,6).map(i=>String(i.__src).slice(0,90)+' f='+i.__fails),shrunk:st.filter(i=>i.__cv).length,known:imgs.size,held:st.filter(i=>i.__held).length,loaded:st.filter(i=>i.complete&&i.naturalWidth&&i.src).length,heldSrc:st.filter(i=>i.__held).slice(0,3).map(i=>String(i.src).slice(0,70)+' c='+i.complete)}},update,setStock,teleport,speakers,slotStep,mapLayout:shopMapLayout,mapIcon:iconURL,stalePlaceholders,retryArt,coverFailed,
  artFailed:m=>{for(const s of [lighter(m.poster),lighter(m.localPoster)]){if(!s)continue;const im=imgs.get(s);if(!im||!im.__fails||im.__cv||(im.complete&&im.naturalWidth))return false}return !!(m.poster||m.localPoster)},   /* every cover address this film has was tried and failed */clock,toggleDoor,restart,rows,cols,door:()=>door,buffer:()=>[W,H],physical:()=>physicalStock.slice(),setTrailers,tvOn:()=>tvOn,
  setOptions(q,s){quality=window.xvSafe?'lite':(q||'auto');if(quality!=='auto'&&!forcedScale)resScale=window.xvSafe?.6:1;streetMode=window.xvSafe?'simple':(s||'auto');clock();size()},poster:image};
 // Loading-screen speed test: try picture sizes from sharp to soft on this very device and keep the sharpest one that holds ~50 fps
