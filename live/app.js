@@ -2704,12 +2704,45 @@ syncBasketBadge();world.draw();updateHUD(true);
 function cornerCount(yEl,xEl,host,flashEl){
  if(!yEl||!xEl||!host)return;
  const badge=document.createElement('div');badge.className='cornerBadge';badge.setAttribute('aria-live','polite');host.appendChild(badge);
+ const cds=document.createElement('div');cds.className='cdCorners';cds.setAttribute('aria-hidden','true');cds.innerHTML='<i></i><i></i><i></i><i></i>';host.appendChild(cds);   /* a little CD in each corner */
  let n=0;try{n=+localStorage.getItem('xvCorners')||0}catch{}
- const show=pop=>{badge.innerHTML=`<small>Corner hits</small><b>${n}</b>`;if(pop){badge.classList.remove('pop');void badge.offsetWidth;badge.classList.add('pop')}};show(false);
+ /* a hand tally counter: a metal case with number wheels that roll up one place, carrying into the next wheel at 9 */
+ const head=document.createElement('small');head.textContent='Corner hits';const win=document.createElement('div');win.className='tally';win.setAttribute('aria-hidden','true');
+ const sr=document.createElement('span');sr.className='tallySr';badge.append(head,win,sr);badge.classList.add('tallyCase');const wheels=[];
+ const show=pop=>{const s=String(n).padStart(4,'0');sr.textContent=String(n);
+  if(wheels.length!==s.length){win.replaceChildren();wheels.length=0;for(let i=0;i<s.length;i++){const w=document.createElement('span');w.className='tallyW';const st=document.createElement('span');st.className='tallyS';st.innerHTML=[0,1,2,3,4,5,6,7,8,9,0].map(d=>`<b>${d}</b>`).join('');w.appendChild(st);win.appendChild(w);wheels.push({st,d:-1})}}
+  s.split('').forEach((ch,i)=>{const w=wheels[i],d=+ch,roll='transform .5s cubic-bezier(.3,1.35,.55,1)';
+   if(pop&&w.d===9&&d===0){w.st.style.transition=roll;w.st.style.transform='translateY(-10em)';setTimeout(()=>{w.st.style.transition='none';w.st.style.transform='translateY(0)'},540)}   /* 9 rolls on round to 0 */
+   else{w.st.style.transition=pop&&w.d!==d&&w.d>=0?roll:'none';w.st.style.transform=`translateY(${-d}em)`}
+   w.d=d});
+  if(pop){win.classList.add('blue');clearTimeout(win._bt);win._bt=setTimeout(()=>win.classList.remove('blue'),1000)}};show(false);   /* the wheels glow blue for a second as they roll; the counter itself stays put */
  let lx=-9e9,ly=-9e9,lastHit=-9e9;
  const hit=()=>{const t=performance.now();if(t-lastHit<1500)return;lastHit=t;n++;try{localStorage.setItem('xvCorners',String(n))}catch{}show(true);
   try{audioInit();if(audio){if(audio.state!=='running')audio.resume().catch(()=>{});tone(1319,.5,'sine',.16,fxGain||audio.destination);tone(2637,.35,'sine',.06,fxGain||audio.destination,.005);tone(1976,.6,'triangle',.05,fxGain||audio.destination,.09)}}catch(e){}   /* bing! */
-  if(flashEl){flashEl.classList.add('hit');setTimeout(()=>flashEl.classList.remove('hit'),700)}try{tone(988,.09,'square',.05,fxGain);setTimeout(()=>tone(1319,.14,'square',.05,fxGain),90)}catch{}};
+  cds.classList.add('hit');setTimeout(()=>cds.classList.remove('hit'),1200);   /* the corner CDs spin fast for a moment */
+  try{const r=(flashEl||xEl).getBoundingClientRect(),h=host.getBoundingClientRect(),right=r.left+r.width/2>h.left+h.width/2,bottom=r.top+r.height/2>h.top+h.height/2,
+   cd=cds.children[(bottom?2:0)+(right?1:0)];cd.classList.add('blue');setTimeout(()=>cd.classList.remove('blue'),1000)}catch(e){}   /* the disc in the corner it hit turns blue for a second */
+  if(flashEl){flashEl.classList.add('hit');setTimeout(()=>flashEl.classList.remove('hit'),700)}};
+ /* the build-up: the logo's path is two steady animations, so a corner hit can be seen coming a couple of seconds ahead.
+    A snare drum roll speeds up and a crowd "whoaaah" swells (oo opening to ah, pitch rising), landing on the hit and its bing. */
+ const seen=()=>{try{return !host.hidden&&host.isConnected&&host.getClientRects().length>0&&+getComputedStyle(host).opacity>.3}catch(e){return false}};   /* only while the loading screen or the screensaver is actually showing */
+ const buildUp=sec=>{try{if(!seen())return;audioInit();if(!audio)return;if(audio.state!=='running')audio.resume().catch(()=>{});
+  const A=audio,t0=A.currentTime+.02,T=Math.max(.8,sec),dst=fxGain||A.destination;
+  const nb=A.createBuffer(1,Math.round(A.sampleRate*.09),A.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=(Math.random()*2-1)*Math.pow(1-i/nd.length,2.2);
+  const hp=A.createBiquadFilter();hp.type='bandpass';hp.frequency.value=2600;hp.Q.value=.7;hp.connect(dst);
+  for(let t=0,i=0;t<T;i++){const k=t/T,s=A.createBufferSource(),g=A.createGain();s.buffer=nb;g.gain.value=(.05+.16*k*k)*(i%2?.8:1);s.connect(g);g.connect(hp);s.start(t0+t);t+=.085-.05*k}
+  const v=A.createGain();v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(.05,t0+T*.4);v.gain.linearRampToValueAtTime(.12,t0+T);v.gain.setValueAtTime(.12,t0+T);v.gain.exponentialRampToValueAtTime(.001,t0+T+.7);v.connect(dst);
+  const f1=A.createBiquadFilter(),f2=A.createBiquadFilter();f1.type=f2.type='bandpass';f1.Q.value=5;f2.Q.value=7;
+  f1.frequency.setValueAtTime(380,t0);f1.frequency.linearRampToValueAtTime(820,t0+T);f2.frequency.setValueAtTime(850,t0);f2.frequency.linearRampToValueAtTime(1250,t0+T);f1.connect(v);f2.connect(v);
+  for(const [hz,det] of [[165,0],[168,9],[208,-6],[247,5],[262,-9],[330,4]]){const o=A.createOscillator(),lfo=A.createOscillator(),lg=A.createGain();o.type='sawtooth';o.frequency.setValueAtTime(hz*.82,t0);o.frequency.exponentialRampToValueAtTime(hz*1.18,t0+T);o.detune.value=det*2;
+   lfo.frequency.value=4.5+det*.07;lg.gain.value=9;lfo.connect(lg);lg.connect(o.detune);o.connect(f1);o.connect(f2);o.start(t0);lfo.start(t0);o.stop(t0+T+.8);lfo.stop(t0+T+.8)}   /* a few voices, slightly apart, each with its own wobble: a crowd, not one synth */
+ }catch(e){}};
+ let planned=0;const pi=setInterval(()=>{if(!host.isConnected){clearInterval(pi);return}if(document.hidden||!seen())return;
+  try{const ax=xEl.getAnimations?.()[0],ay=yEl.getAnimations?.()[0];if(!ax||!ay||ax.playState!=='running')return;const dx=+ax.effect.getTiming().duration,dy=+ay.effect.getTiming().duration;if(!(dx>0&&dy>0))return;
+   const now=performance.now(),rx=dx-((ax.currentTime||0)%dx),ry=dy-((ay.currentTime||0)%dy);
+   for(let k=0;k<12;k++){const tx=rx+k*dx;if(tx>3400)break;const m=Math.round((tx-ry)/dy);if(m<0)continue;const ty=ry+m*dy;
+    if(Math.abs(tx-ty)<120){const at=now+tx;if(Math.abs(at-planned)>1500&&tx>1200){planned=at;buildUp(tx/1000)}break}}}catch(e){}},250);
+ (window.xvCornerTests??=[]).push(b=>{if(!host.isConnected)return;if(b){buildUp(2.2);setTimeout(()=>{lastHit=-9e9;hit()},2220)}else{lastHit=-9e9;hit()}});window.xvCornerTest=b=>window.xvCornerTests.forEach(f=>f(b));   /* test hook: a pretend corner hit on every counter on screen */
  xEl.addEventListener('animationiteration',e=>{if(e.target!==xEl)return;lx=performance.now();if(lx-ly<120)hit()});
  yEl.addEventListener('animationiteration',e=>{if(e.target!==yEl)return;ly=performance.now();if(ly-lx<120)hit()});
  return {get n(){return n}};

@@ -1508,3 +1508,55 @@ body.xvSky #xvPrompt{visibility:hidden!important}
 .layAddList{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:10px}
 .layAddList button{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
 .layAddList small{opacity:.7}
+
+/* corner hits: a chrome hand tally counter with rolling number wheels */
+.cornerBadge.tallyCase{padding:4px 7px 5px;border-radius:9px 9px 12px 12px;border:2px solid #5d6168;background:linear-gradient(160deg,#f4f6f8 0,#b9bec5 28%,#e9ecef 46%,#8e949c 72%,#cfd3d8 100%);color:#24272b;text-shadow:0 1px 0 #ffffffa0;box-shadow:0 6px 18px #000a,inset 0 1px 0 #fff,inset 0 -2px 4px #0005}
+.cornerBadge.tallyCase::before{content:"";position:absolute;right:16%;top:-7px;width:11px;height:7px;border-radius:5px 5px 0 0;background:linear-gradient(90deg,#8e949c,#f1f3f5 45%,#8e949c);border:1.5px solid #5d6168;border-bottom:0}
+.cornerBadge.tallyCase small{color:#33373c;opacity:1;font-weight:800;margin-bottom:3px;font-size:clamp(8px,1vmin,11px)}
+.tally{display:flex;gap:2px;padding:2px 3px;border-radius:4px;background:#16181b;box-shadow:inset 0 2px 4px #000,0 1px 0 #ffffff80;font:800 clamp(13px,2vmin,20px)/1 "Barlow Condensed",sans-serif}
+.tallyW{position:relative;display:block;width:.62em;height:1em;overflow:hidden;border-radius:2px;background:linear-gradient(#000 0,#2b2e33 22%,#3a3e44 50%,#2b2e33 78%,#000 100%)}
+.tallyS{position:absolute;left:0;top:0;width:100%;will-change:transform}
+.tallyS b{display:block;height:1em;line-height:1em;text-align:center;color:#f4f1e8;text-shadow:none;font-weight:800}
+.tallyW::after{content:"";position:absolute;inset:0;background:linear-gradient(#000c 0,#0000 26%,#0000 74%,#000c 100%);pointer-events:none}
+.tallySr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* the bouncing logo rides over everything on the loading screen and the screensaver: tips, the car, the tally counter */
+#xvLoad .ldY{z-index:20}#idlePano .ipY{z-index:20}
+
+/* fix: the old counter's big-number rule (.cornerBadge b) was sizing the wheel digits too, so they showed cut in half */
+.cornerBadge .tallyS b{font-size:inherit!important;height:1em!important;line-height:1em!important;margin:0;padding:0}
+/* a little CD in each corner of the loading screen and the screensaver: the corners the logo is aiming for */
+.cdCorners{position:absolute;inset:0;pointer-events:none;z-index:4}
+.cdCorners i{position:absolute;width:clamp(26px,4.2vmin,46px);height:clamp(26px,4.2vmin,46px);border-radius:50%;
+ background:radial-gradient(circle,#0d1117 0 11%,#c9ced6 11.5% 15%,#8e959f 15.5% 19%,transparent 19.5%),conic-gradient(from 20deg,#dfe4ea,#f7c8e6,#bfe8ff,#e6f7c4,#fff1b8,#dfe4ea,#c8d0ff,#ffd2c2,#dfe4ea);
+ box-shadow:0 2px 8px #000b,inset 0 0 0 1px #ffffff90,inset 0 0 0 2px #0003;animation:cdSpin 3.2s linear infinite;will-change:transform}
+.cdCorners i:nth-child(1){left:0;top:0}.cdCorners i:nth-child(2){right:0;top:0;animation-duration:2.7s}
+.cdCorners i:nth-child(3){left:0;bottom:0;animation-duration:3.6s}.cdCorners i:nth-child(4){right:0;bottom:0;animation-duration:2.9s}
+.cdCorners.hit i{animation-duration:.35s;filter:brightness(1.4) drop-shadow(0 0 8px #ffe08a)}
+@keyframes cdSpin{to{transform:rotate(360deg)}}
+
+/* hit corner's disc glows blue for a second */
+.cdCorners i.blue{background:radial-gradient(circle,#0d1117 0 11%,#bfe0ff 11.5% 15%,#5aa8ff 15.5% 19%,transparent 19.5%),conic-gradient(from 20deg,#1e6fff,#64b5ff,#2a4dff,#8fd0ff,#1e6fff,#4f8dff,#9ad7ff,#1e6fff)!important;box-shadow:0 0 16px #3d8bff,0 0 4px #9fd0ff,inset 0 0 0 1px #ffffffb0!important;filter:none!important}
+/* the CDs read as discs: a silver rim and darker rainbow so they don't look like plain white dots */
+.cdCorners i{border:1.5px solid #6d747e;box-sizing:border-box}
+/* screensaver: the shop logo moves to the middle of the top bar and the tally counter takes its old place (right of the corner disc) */
+.xvBar .xvLogo{transition:transform .8s ease}
+body.xvIdleOn .xvBar .xvLogo{transform:translateX(calc(50vw - 50% - 10px))}
+#idlePano .cornerBadge{left:calc(clamp(26px,4.2vmin,46px) + 12px);right:auto;top:8px}
+
+/* tally v2: a small mechanical counter that sits wholly inside the black top bar. No pop/grow on a hit: only the wheels roll and glow blue for a second */
+.cornerBadge.tallyCase{flex-direction:row!important;align-items:center;gap:6px;padding:3px 14px 3px 9px!important;height:auto;border-radius:6px!important;border:1.5px solid #3c4046!important;
+ background:repeating-linear-gradient(90deg,#0000 0 2px,#ffffff14 2px 3px),linear-gradient(180deg,#f3f5f7 0,#c3c8ce 30%,#eef0f2 52%,#9097a0 78%,#bfc4ca 100%)!important;
+ box-shadow:0 2px 6px #000c,inset 0 1px 0 #fff,inset 0 -1px 0 #0006,inset 0 0 0 2px #ffffff30!important}
+.cornerBadge.tallyCase.pop{animation:none!important}
+.cornerBadge.tallyCase::before{right:auto!important;left:calc(100% - 4px)!important;top:50%!important;transform:translateY(-50%);width:6px!important;height:12px!important;border-radius:0 3px 3px 0!important;border:1.5px solid #3c4046!important;border-left:0!important;
+ background:repeating-linear-gradient(180deg,#9aa0a8 0 1px,#e9ecef 1px 2px)!important}   /* the knurled reset knob on the side */
+.cornerBadge.tallyCase::after{content:"";position:absolute;left:3px;right:7px;top:50%;height:4px;margin-top:-2px;pointer-events:none;
+ background:radial-gradient(circle at 2px 2px,#5c6168 0 1.3px,#e6e9ec 1.6px 2px,transparent 2.2px) left/4px 4px no-repeat,radial-gradient(circle at 2px 2px,#5c6168 0 1.3px,#e6e9ec 1.6px 2px,transparent 2.2px) right/4px 4px no-repeat}   /* two screw heads */
+.cornerBadge.tallyCase small{margin:0!important;font-size:clamp(7px,.95vmin,10px)!important;line-height:1.05;text-align:right;width:3.2em;letter-spacing:.08em!important;color:#3a3e44!important;text-shadow:0 1px 0 #ffffffb0!important}
+.cornerBadge .tally{font-size:clamp(13px,1.9vmin,19px)!important;padding:2px!important;gap:1px!important;border:1.5px solid #2a2d31;border-radius:3px;background:#0b0c0e!important;box-shadow:inset 0 2px 3px #000,0 1px 0 #ffffffa0!important}
+.cornerBadge .tallyW{width:.64em;border-left:1px solid #000;border-right:1px solid #000;background:linear-gradient(#000 0,#25282c 25%,#33373c 50%,#25282c 75%,#000 100%)!important}
+.cornerBadge .tallyS b{transition:color .25s,text-shadow .25s}
+.cornerBadge .tally.blue .tallyS b{color:#62b4ff!important;text-shadow:0 0 6px #2f8cff!important}
+.cornerBadge .tally.blue .tallyW{box-shadow:inset 0 0 6px #2f8cff}
+#idlePano .cornerBadge.tallyCase{left:clamp(96px,13vw,190px)!important;right:auto!important;top:7px!important}
