@@ -1305,7 +1305,7 @@ function showHeld(){let t=$('heldDisc');if(!held){t?.remove();return}
 // the up-close box goes away (the film goes back on the shelf) as soon as you walk away from where you picked it up
 let heldAt=null;
 function heldWalkCheck(){if(held&&heldAt&&Math.hypot(p.x-heldAt[0],p.y-heldAt[1])>1.05){heldClear();message('Put back on the shelf.')}}
-function pickFromShelf(m){held=labelMovie(m);heldAt=[p.x,p.y];showHeld();sfx();message(`Picked up ${held.title}.`);if(remote||TV)requestAnimationFrame(()=>$('heldDisc')?.querySelector('button')?.focus({preventScroll:true}))}
+function pickFromShelf(m){held=labelMovie(m);heldAt=[p.x,p.y];showHeld();sfx();const snap=()=>{if(held)$('heldDisc')?.querySelector('button')?.focus({preventScroll:true})};requestAnimationFrame(snap);setTimeout(snap,120);setTimeout(snap,400)}   /* no 'Picked up' message: the box itself says what you hold, and the remote lands on Add to basket */
 function heldClear(){held=null;showHeld()}
 function heldInspect(){const m=held;heldClear();if(m)openCase(m)}
 function discToBasket(){const m=held;if(!m)return;if(!picks.some(x=>sameMovie(x,m)))picks.push(m);S.write('picks',picks);syncBasketBadge();heldClear();sfx();message(`${m.title} added to your basket.`)}
@@ -2126,7 +2126,8 @@ function key(k,down,repeat=false){
  toneOnGesture();
  if(k==='Escape'||k==='Back'){if(!repeat)back();return true}
  if(k==='ContextMenu'||k==='Menu'||k==='m'||k==='r'){
-  if(!repeat){if(screen==='shop')show('remoteMenu');else closeAll()}return true
+  if(!repeat){if(screen==='shop'&&(k==='ContextMenu'||k==='Menu')&&(held||(p.hit?.m&&p.hit.code!=='b'))){const m=held||p.hit.m;if(held)discToBasket();else if(picks.some(x=>sameMovie(x,m)))message(`${m.title} is already in your basket.`);else{picks.push(labelMovie(m));S.write('picks',picks);syncBasketBadge();sfx();message(`${m.title} added to your basket.`)}}   /* the remote's menu button drops the film you are holding or looking at into the basket */
+   else if(screen==='shop')show('remoteMenu');else closeAll()}return true
  }
  if(screen==='fish'&&fishRig&&fishRig.phase()!=='show'&&['Enter',' ','ArrowUp'].includes(k)&&!document.activeElement?.matches('[data-action="close"]')){if(!repeat)fishRig.hold(true);return true}
  if(screen==='ipod'&&remote&&window.xvIpodKey&&(k.startsWith('Arrow')||['Enter','Rewind','FastForward','MediaPlayPause'].includes(k))&&!document.activeElement?.matches('.ipodX')){if(!repeat||k.startsWith('Arrow'))window.xvIpodKey(k);return true}
@@ -2597,11 +2598,11 @@ document.addEventListener('keydown',e=>{
  const hd=$('heldDisc');if(!hd)return;
  const btns=[...hd.querySelectorAll('button')],k=e.key,inMenu=hd.contains(document.activeElement);
  const eat=()=>{e.preventDefault();e.stopImmediatePropagation()};
- if(!inMenu){if(k==='Enter'||k==='Select'){eat();btns[0]?.focus({preventScroll:true})}return}
+ if(!inMenu){if(k==='Enter'||k==='Select'||k.startsWith('Arrow')){eat();btns[0]?.focus({preventScroll:true})}return}   /* any arrow or OK snaps back to the buttons; Back puts the film back */
  const i=Math.max(0,btns.indexOf(document.activeElement));
  if(k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowDown'||k==='ArrowUp'){eat();const n=k==='ArrowRight'?i+1:k==='ArrowLeft'?i-1:k==='ArrowDown'?i+2:i-2;if(n>=0&&n<btns.length)btns[n].focus({preventScroll:true})}
  else if(k==='Enter'||k===' '||k==='Select'){eat();btns[i].click()}
- else if(k==='Escape'||k==='Backspace'||k==='GoBack'){eat();document.activeElement.blur()}
+ else if(k==='Escape'||k==='Backspace'||k==='GoBack'||k==='Back'||k==='BrowserBack'){eat();heldClear();sfx(false)}
 },true);
 })();
 

@@ -2777,7 +2777,7 @@ function bay3(B){const code=B.code,x0=B.x0,gy=B.gy;
    if(j){const ya=gy+(j-1)/NS,yb=gy+t,u0=(j-1)/NS*.9,u1=t*.9,va=(1.12-pzw)/1.12,vb=(1.12-zw)/1.12;
     if(outer||inner){const XX=outer?X:Xi,col=outer?W13:TD3;quad4(XX,ya,pzw,XX,yb,zw,XX,yb,0,XX,ya,0);UV8[0]=u0;UV8[1]=va;UV8[2]=u1;UV8[3]=vb;UV8[4]=u1;UV8[5]=1;UV8[6]=u0;UV8[7]=1;G.d3q(shelfPanel,P12,UV8,col,col,.13,0)}
     if(outer&&(zn>zw+.002||pzn>pzw+.002)){const k=clamp(e/.2,0,1),nt=[(64-k*30)/255,(76-k*36)/255,(116-k*54)/255,1];quad4(X,ya,pzn,X,yb,zn,X,yb,zw,X,ya,pzw);emit(null,0,0,1,1,.13,0,nt,NAVYB)}
-    if(pzw<.5||zw<.5||!(outer||inner)){quad4(X,ya,pzw,Xi,ya,pzw,Xi,yb,zw,X,yb,zw);emit(null,0,0,1,1,.13,0,CAPTOP)}}   /* the slab's top shows below eye level; standing right in front of the cap's edge (neither side face in view) its rising arch faces you, so it is drawn too */
+    if(pzw<.5||zw<.5||!(outer||inner)||(t<=.5?C3y<yb:C3y>ya)){quad4(X,ya,pzw,Xi,ya,pzw,Xi,yb,zw,X,yb,zw);emit(null,0,0,1,1,.13,0,CAPTOP)}}   /* the slab's top shows below eye level, and its curved edge whenever it faces you (seen from the shelf front it was missing, so the cap looked paper-thin); standing right in front of the cap's edge (neither side face in view) its rising arch faces you, so it is drawn too */
    pzw=zw;pzn=zn}}
 }
 /* Shop windows as geometry (same layout as pane()): wall above and below the glass, frames and sill, then the glass,

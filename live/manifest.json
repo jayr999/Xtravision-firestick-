@@ -1,6 +1,6 @@
 {
     "files":  {
-                  "app.js":  "fefa049c5c81bd0613f9406faefc23f2307edb5b05f7816b8c372c5fad7bd62c",
+                  "app.js":  "a68a2d220465c2e88e9a98423b877594def97c69cb70b843ef2d100e35ca9a2e",
                   "bargain.js":  "ef3567940ee8acf7e2e101df1e20a1bccde18aa251d97a5b0ed13ce75caa59ef",
                   "cache.js":  "2cd0bc0206f3ba7e2aaec3cf3465908488383439c8cea200b5d9768b04361afd",
                   "case3d.js":  "562ed2e8d5290b0881653fd4d314dd837220aa1d7d74052defb1b579f7990015",
@@ -28,7 +28,7 @@
                   "spotify.js":  "1b71212ac2db1696d741b9af084190fc7e376a0f5aaf64e1ec92abaa10d234c5",
                   "street.js":  "d0beafa3649a507fba1140dd4f0f8f4f9831d790aba6d223120cc1760ba239ef",
                   "style.css":  "7d1bb5fb8be0dd63a6946092ec604105db0ada5ac60cf0b7a7fcb9af8a02a1ce",
-                  "world.js":  "0459da0f5a073276cf32f1caf36e28cc08ab4d946a3fe0fd3016465a8d4fbfef"
+                  "world.js":  "a86bd2e898def2775f2773410a3ca1a98071116c3cb3a7c7afedfdedc36bde50"
               },
-    "v":  15
+    "v":  16
 }
