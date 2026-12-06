@@ -178,6 +178,7 @@
     specs: showSpecs,
     ready() { rec.phase = 'shop'; note() },
     report() {
+      if (!window.XV_OWNER) return;   /* the report is for the owner's stick only; everyone else still gets the silent safe-mode protection */
       if (!prev || prev.clean || !prev.t || Date.now() - prev.t > 7 * 864e5) return;
       const r = prev; prev = null; show(r);
     },

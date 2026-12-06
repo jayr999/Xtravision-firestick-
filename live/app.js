@@ -526,7 +526,7 @@ function applyPersonalBays(){
   const byId=new Map();for(const m of catalogue){const k=S.getId(m);if(k&&!byId.has(k))byId.set(k,m)}
   shelves.forEach(([name,sub,items],i)=>{
    const code=PERSONAL_DONORS[i];
-   for(const it of items.slice(0,144)){const sr=seriesOf(it),k=S.getId(sr||it);let m=(k&&byId.get(k))||null;if(!m){m={...labelMovie(it)};catalogue.push(m);if(k)byId.set(k,m);m.displayShelf=(artless.has(artKey(m))||tubeLike(m))?(m.noArt=true,'x'):code}else if(m.noArt){}else if(m.displayShelf==='&')m.displayShelf=code;else if(m.displayShelf!==code)(m.alsoOn??=[]).includes(code)||m.alsoOn.push(code)}   /* a list shelf shows its own copy: the film stays on its genre shelf too (taking it away left gaps there) */
+   for(const it of items.slice(0,144)){const sr=seriesOf(it),k=S.getId(sr||it);let m=(k&&byId.get(k))||null;if(!m){m={...labelMovie(it)};catalogue.push(m);if(k)byId.set(k,m);m.displayShelf=(artless.has(artKey(m))||tubeLike(m)||notOut(m))?(m.noArt=true,'x'):code}else if(m.noArt){}else if(m.displayShelf==='&')m.displayShelf=code;else if(m.displayShelf!==code)(m.alsoOn??=[]).includes(code)||m.alsoOn.push(code)}   /* a list shelf shows its own copy: the film stays on its genre shelf too (taking it away left gaps there) */
    world.renameBay?.(code,name,sub,/Letterboxd list/.test(sub)?'L':/Trakt list|part-way|what you watch/.test(sub)?'T':null);   /* the aisle board and bay sign carry the source's logo (Favourites mixes both: name only) */
   });
  }catch(e){console.warn('personal bays',e)}
@@ -547,7 +547,7 @@ setInterval(()=>{try{if(!artJob&&screen==='shop'&&catalogue.some(noCover))schedu
    A film whose cover is missing or broken is looked up on TMDB again; one that still has no box art anywhere comes off the
    shelves (it stays in Inventory) and a film with a cover takes its place. Results are kept: working covers are checked again
    after two weeks, films with no art after three days (TMDB may have added one). */
-const artKey=m=>String(m.title||'').toLowerCase()+'|'+(m.year||'');const tubeLike=m=>{if(m.type==='series')return false;const rt=parseInt(m.runtime,10),v=m.db?.votes;return rt>0&&rt<20&&v!=null&&v<5};   /* a few-minute upload with next to no votes is a YouTube video, not a film for the shelf */
+const artKey=m=>String(m.title||'').toLowerCase()+'|'+(m.year||'');const notOut=m=>{if(m.type==='series')return false;const d=m.db?.date,st=m.db?.status,today=new Date().toISOString().slice(0,10);if(d&&/^\d{4}-\d\d-\d\d/.test(d))return d.slice(0,10)>today;if(st)return st!=='Released';return (+m.year||0)>new Date().getFullYear()};   /* not out yet (Shrek 5, 2027): off the shelves until its release date, then back by itself */const tubeLike=m=>{if(m.type==='series')return false;const rt=parseInt(m.runtime,10),v=m.db?.votes;return rt>0&&rt<20&&v!=null&&v<5};   /* a few-minute upload with next to no votes is a YouTube video, not a film for the shelf */
 const artless=new Map(Object.entries(S.read('artless2',{})||{}).filter(([k,t])=>Date.now()-t<3*DAY));
 const artOk=new Map(Object.entries(S.read('artOk',{})||{}).filter(([k,t])=>Date.now()-t<14*DAY));
 let artSweep=false;
@@ -620,7 +620,7 @@ function store(){
  catalogue=S.dedupe(raw.filter(m=>!seriesOf(m)).map(m=>{
   const entry=labelMovie(m);return {...entry,displayShelf:m.s==='b'?'b':m.bay&&(m.source==='TMDB'||entry.shelves.includes(m.bay)||'edf'.includes(m.bay))?m.bay:!builtIn.has(S.getId(m))&&entry.shelf==='&'?m.source==='Letterboxd'?'L':m.source==='Trakt'?'T':'&':entry.shelf}
  }));
- for(const m of catalogue)if((artless.has(artKey(m))||tubeLike(m))){m.noArt=true;m.displayShelf='x'}   /* no box art anywhere: kept in Inventory, off the shelves */
+ for(const m of catalogue)if((artless.has(artKey(m))||tubeLike(m)||notOut(m))){m.noArt=true;m.displayShelf='x'}   /* no box art anywhere: kept in Inventory, off the shelves */
  letterShelf=S.dedupe(letter).map(labelMovie);traktShelf=S.dedupe(trakt).map(labelMovie);
  retireBays();rebalance();fillSpecial();applyPersonalBays();spillOver();topUpSourceBays();
  world.setStock([...catalogue.filter(m=>m.displayShelf!=='c'),...catalogue.filter(m=>m.displayShelf==='c').sort((a,b)=>relDate(b)-relDate(a))]);   /* New Releases: newest at the top left */
@@ -649,7 +649,7 @@ function focusSoon(kind){
   if(overlay.hidden||screen!==kind)return;(first||panel.querySelector('button'))?.focus({preventScroll:kind!=='shelf'})
  })
 }
-function show(kind,options={},remember=false,returnTo=null){
+function show(kind,options={},remember=false,returnTo=null){if(kind==='shop'){returnShop();return}   /* the shop floor is not a panel: opening it as one left an empty panel's border across the screen */
  window.xvRedRoom?.stop();$('xvPrompt')?.classList.remove('on');if($('focusCard'))$('focusCard').hidden=true;   /* the "OK · Open" prompt and the "what you're aiming at" card belongs to the shop floor, not on top of a panel */
  grabbing=false;overlay.classList.remove('taking');
  if(screen==='shop')lastFocus=document.activeElement;
