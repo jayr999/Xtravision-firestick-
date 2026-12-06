@@ -368,7 +368,7 @@ function topUpSourceBays(){
   for(const m of catalogue){if(need<=0)break;if(m.source!==src||m.noArt||m.displayShelf===code||m.alsoOn?.includes(code)||m.s==='b')continue;(m.alsoOn??=[]).push(code);count[code]=(count[code]||0)+1;need--}   /* copies: the film stays where it is */
  }
 }
-const FORMAT_SHELF=new Set(['W','V','K','P','G','M','H','n']);
+const FORMAT_SHELF=new Set(['W','V','K','P','G','M','H','n','κ','ν','ρ','σ','τ']);
 /* a bay shows 144 films (72 a face): films past that stood hidden. Those that also carry another genre with room move there
    (a comedy-drama from a packed Comedy to Drama), never into a format shelf (cartoons, TV, docs) they are not, nor out of one */
 let personalTaken=new Set();
@@ -416,13 +416,13 @@ const SPECIAL_BAYS=[
 ];
 /* TMDB stocking: real new releases, superhero films, the decades and top-rated films, and more films for the quiet genre bays.
    Refreshed every three days; the films join the catalogue after your own, so your copies always win. */
-const TMDB_GENRE={28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',36:'History',27:'Horror',10402:'Music',9648:'Mystery',10749:'Romance',878:'Science Fiction',10770:'TV Movie',53:'Thriller',10752:'War',37:'Western'};
+const TMDB_GENRE={28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',36:'History',27:'Horror',10402:'Music',9648:'Mystery',10749:'Romance',878:'Science Fiction',10770:'TV Movie',53:'Thriller',10752:'War',37:'Western',10759:'Action',10765:'Science Fiction',10768:'War',10762:'Kids',10763:'News',10764:'Reality',10766:'Soap',10767:'Talk'};
 const BAY_GENRE={A:28,E:12,W:16,C:35,X:80,G:99,D:18,F:10751,S:14,B:36,H:27,M:10402,Y:9648,R:10749,N:878,Z:53,Q:10752,J:37,P:10770};
 /* the stocked films are saved compactly (a few short fields each, no blurb or backdrop): at full size two thousand of them
    overflowed the app's 5 MB of storage and the stock was fetched again every launch */
 const TP='https://image.tmdb.org/t/p/w342';
-const packStock=s=>({t:s.t,v:s.v,hero:s.hero,c:1,items:s.items.map(m=>[m.title,m.year,m.tmdb,m.date,String(m.poster||'').replace(TP,''),(m.genre||[]).join('/'),m.rating||'',m.bay||'',m.s||'',m.sourceNote||'',m.lang||''])});
-const unpackStock=s=>!s||!s.c?s:{...s,items:(s.items||[]).map(([title,year,tmdb,date,p,g,rating,bay,sh,note,lang])=>({title,year,type:'movie',tmdb,date,desc:'',poster:p?(/^https?:/.test(p)?p:TP+p):'',bg:'',genre:g?g.split('/'):[],rating,...(sh?{s:sh}:{}),...(bay?{bay}:{}),...(lang?{lang}:{}),source:'TMDB',sourceNote:note}))};
+const packStock=s=>({t:s.t,v:s.v,hero:s.hero,c:1,items:s.items.map(m=>[m.title,m.year,m.tmdb,m.date,String(m.poster||'').replace(TP,''),(m.genre||[]).join('/'),m.rating||'',m.bay||'',m.s||'',m.sourceNote||'',m.lang||'',m.type==='series'?1:''])});
+const unpackStock=s=>!s||!s.c?s:{...s,items:(s.items||[]).map(([title,year,tmdb,date,p,g,rating,bay,sh,note,lang,tv])=>({title,year,type:tv?'series':'movie',tmdb,date,desc:'',poster:p?(/^https?:/.test(p)?p:TP+p):'',bg:'',genre:g?g.split('/'):[],rating,...(sh?{s:sh}:{}),...(bay?{bay}:{}),...(lang?{lang}:{}),source:'TMDB',sourceNote:note}))};
 let tmdbStock=unpackStock(S.read('tmdbStock',null))||{t:0,items:[],hero:[]},heroIds=new Set(tmdbStock.hero||[]),stockBusy=false;
 const stockEntry=(x,note)=>({title:x.title,year:String(x.release_date||'').slice(0,4),type:'movie',tmdb:x.id,date:x.release_date||'',desc:String(x.overview||'').slice(0,320),
  poster:x.poster_path?'https://image.tmdb.org/t/p/w342'+x.poster_path:'',bg:x.backdrop_path?'https://image.tmdb.org/t/p/w780'+x.backdrop_path:'',
@@ -430,7 +430,7 @@ const stockEntry=(x,note)=>({title:x.title,year:String(x.release_date||'').slice
  ...(x.original_language&&!['en','ga'].includes(x.original_language)?{s:'O',lang:x.original_language}:{}),source:'TMDB',sourceNote:note});
 async function stockFromTmdb(force){
  if(stockBusy||!S.tmdbKey())return;{const taken=offFloor(),n={};for(const m of catalogue)n[m.displayShelf]=(n[m.displayShelf]||0)+1;const short=Object.keys(BAY_GENRE).some(c=>!taken.has(c)&&(n[c]||0)<144),age=Date.now()-(tmdbStock.t||0);   /* a genre bay with gaps (films pulled for no cover, YouTube uploads, not out yet, or borrowed by the era bays) is restocked after 6 hours instead of 3 days */
- if(!force&&age<(short?6*36e5:3*DAY)&&tmdbStock.items?.length&&tmdbStock.v===10)return}   /* v10: Anime bay, film languages kept */   /* v2: quiet bays filled to a full front face */
+ if(!force&&age<(short?6*36e5:3*DAY)&&tmdbStock.items?.length&&tmdbStock.v===11)return}   /* v11: TV genre bays */   /* v10: Anime bay, film languages kept */   /* v2: quiet bays filled to a full front face */
  stockBusy=true;
  try{
   const iso=t=>new Date(t).toISOString().slice(0,10),now=Date.now(),items=[],hero=new Set(),wait=()=>new Promise(r=>setTimeout(r,250));
@@ -448,6 +448,10 @@ async function stockFromTmdb(force){
      under Comedy is not taken), enough to fill the front of the bay */
   /* Anime: the best-known Japanese animation (films; your own anime series join from Trakt) */
   if(onFloor('n'))await pages({with_genres:'16',with_original_language:'ja',sort_by:'vote_count.desc','vote_count.gte':'80'},9,'Anime',null,'n');
+  /* the TV-only genre bays (kids, news, reality, soaps, talk): the best-known series of each */
+  for(const [code,gid] of Object.entries(TV_BAYS)){if(!onFloor(code))continue;let need=144;for(let pg=1;pg<=8&&need>0;pg++){let j;try{j=await S.tmdb('/discover/tv',{with_genres:String(gid),sort_by:'vote_count.desc','vote_count.gte':pg>4?'5':'20',page:String(pg)})}catch(e){break}
+    for(const x of j.results||[]){if(need<=0)break;if(!x.poster_path||!x.name)continue;const e={...stockEntry({...x,title:x.name,release_date:x.first_air_date},'Popular '+TMDB_GENRE[gid].toLowerCase()+' TV'),type:'series'};delete e.s;e.bay=code;items.push(e);need--}
+    if(pg>=(j.total_pages||1))break;await wait()}}
   heroIds=hero;
   const count={},taken=offFloor(),have=new Set([...catalogue.filter(m=>m.source!=='TMDB'),...items].map(S.getId));
   for(const m of catalogue)if(m.source!=='TMDB')count[m.displayShelf]=(count[m.displayShelf]||0)+1;
@@ -461,7 +465,7 @@ async function stockFromTmdb(force){
      const l=Shelving.labels(e,null);if(e.s==='O'||isHero(e)||FORMAT_SHELF.has(l.shelf)&&l.shelf!==code)continue;e.bay=code;have.add(S.getId(e));items.push(e);need--}
     await wait()}
   }
-  tmdbStock={t:now,v:10,items:S.dedupe(items),hero:[...hero]};try{S.write('tmdbStock',packStock(tmdbStock))}catch(e){console.warn('stock save',e)}store();
+  tmdbStock={t:now,v:11,items:S.dedupe(items),hero:[...hero]};try{S.write('tmdbStock',packStock(tmdbStock))}catch(e){console.warn('stock save',e)}store();
  }catch(e){console.warn('TMDB stock',e)}finally{stockBusy=false}
 }
 // the Biography and Unclassified bays are gone: their films shelve under History and Drama
@@ -506,7 +510,7 @@ function scheduleCutouts(){clearTimeout(cutTimer);cutTimer=setTimeout(refreshCut
 const PERSONAL_DONORS=Shelving.PERSONAL;
 /* ---- Shop layout: every bay is a slot, six to an aisle (see world.js). Saved as a string of bay codes, '.' for an empty slot.
    Categories you remove are remembered (they are not put back by themselves); new categories and new lists take the first free slot. */
-const LAYOUT_DEF='cITBLFeDNEVWdHSPAXfZYRMQiJKCOG',LAY_MAX=48,LAY_CATS=[...LAYOUT_DEF,'n'];
+const LAYOUT_DEF='cITBLFeDNEVWdHSPAXfZYRMQiJKCOG',LAY_MAX=48,TV_BAYS={'κ':10762,'ν':10763,'ρ':10764,'σ':10766,'τ':10767},LAY_CATS=[...LAYOUT_DEF,'n',...Object.keys(TV_BAYS)];   /* every TMDB genre has a bay: the film genres, Anime, and the TV-only ones (kids, news, reality, soaps, talk) */
 let lay=(()=>{try{const j=JSON.parse(localStorage.getItem('xvLayout')||'null');if(j&&typeof j.slots==='string')return {slots:j.slots,hidden:j.hidden||[],hiddenLists:j.hiddenLists||[],lists:j.lists||{},restock:!!j.restock}}catch(e){}return {slots:LAYOUT_DEF,hidden:[],hiddenLists:[],lists:{},restock:false}})();
 const laySave=()=>{try{localStorage.setItem('xvLayout',JSON.stringify(lay))}catch(e){}};
 const layTrim=s=>String(s||'').replace(/\.+$/,'');
@@ -525,8 +529,8 @@ function relayout(why){
   try{const t=+sessionStorage.getItem('xvRelayT')||0,n=Date.now()-t<120000?(+sessionStorage.getItem('xvRelayN')||0):0;if(n>=2&&why==='auto'){console.warn('layout: not reloading again so soon');return}
    sessionStorage.setItem('xvRelayN',String(n+1));sessionStorage.setItem('xvRelayT',String(Date.now()))}catch(e){}
   try{let ld=$('xvLoad');if(!ld&&window.xvLoadTpl){ld=window.xvLoadTpl.cloneNode(true);document.body.appendChild(ld)}
-   if(ld){ld.classList.remove('done','hit88','live');ld.hidden=false;ld.style.display='';ld.style.setProperty('--lp','0.04');const m=$('ldMsg');if(m)m.textContent=why==='auto'?'Making room for your shelves…':'Rearranging the shop…';const pc=$('ldPct');if(pc)pc.textContent='';
-    let f=.04;setInterval(()=>{f+=(.3-f)*.08;ld.style.setProperty('--lp',f.toFixed(3))},120)}}catch(e){}   /* the car starts off while the page reloads; the start-up page carries on from there */
+   if(ld){ld.classList.remove('done','hit88','live','gone','near','fire');ld.style.removeProperty('--cp');ld.classList.add('ready');ld.hidden=false;ld.style.display='';window.xvDrive?.start(ld,.04);const m=$('ldMsg');if(m)m.textContent=why==='auto'?'Making room for your shelves…':'Rearranging the shop…';const pc=$('ldPct');if(pc)pc.textContent='';
+    }}catch(e){}   /* the car starts off while the page reloads; the start-up page carries on from there */
   setTimeout(()=>location.reload(),why==='auto'?300:700)};
  relayT=setTimeout(go,why==='auto'?80:0)   /* first restock runs while the app is still starting: let it finish */
 }
@@ -542,7 +546,7 @@ function syncLayout(shelves){
 }
 const offFloor=()=>new Set(Object.keys(Shelving.bays).filter(c=>!onFloor(c)));
 /* where a film goes when its bay is not on the floor, or when it does not belong where it stands */
-const NEAR_BAY={K:['C','D'],P:['D','F'],Q:['B','A','D'],J:['A','I','E'],G:['B','D'],M:['R','C','D'],O:['D','I'],Y:['Z','X','D'],B:['G','I','D'],n:['W','O'],W:['F','n'],V:['D'],I:['D'],H:['Z'],Z:['Y','X','A'],X:['Z','A'],S:['N','E'],N:['S','A'],E:['A','F'],F:['W','C'],R:['D','C'],C:['D'],A:['Z','E'],D:['B']};
+const NEAR_BAY={K:['C','D'],P:['D','F'],Q:['B','A','D'],J:['A','I','E'],G:[],M:['R','C','D'],O:['D','I'],Y:['Z','X','D'],B:['I','D'],'κ':['F','W','V'],'ν':['G','V'],'ρ':['V'],'σ':['V','D'],'τ':['V'],n:['W','O'],W:['F','n'],V:['D'],I:['D'],H:['Z'],Z:['Y','X','A'],X:['Z','A'],S:['N','E'],N:['S','A'],E:['A','F'],F:['W','C'],R:['D','C'],C:['D'],A:['Z','E'],D:['B']};
 function homeFor(m,avoid){
  const ok=s=>s&&s!==avoid&&onFloor(s)&&Shelving.GENRE_CODES.has(s)&&Shelving.fits(m,s),sh=m.shelves||[];
  const pref=['n','W',sh[0]==='F'?'F':null,'C'].find(k=>k&&sh.includes(k)&&ok(k));   /* a cartoon to Anime / Animation, a children's film to Family, a comedy to Comedy */
@@ -579,7 +583,6 @@ function personalShelves(all){
 function applyPersonalBays(){
  try{
   world.resetBays?.();personalTaken=offFloor();
-  if(!onFloor('G')&&onFloor('B'))world.renameBay?.('B','History & Docs','History and documentaries',null);   /* no documentaries bay: its films stand with History, and the sign says so */
   const shelves=personalShelves();syncLayout(shelves);if(!shelves.length)return;
   // one index of the catalogue instead of scanning all of it for every list title (that scan stalled start-up)
   const byId=new Map();for(const m of catalogue){const k=S.getId(m);if(k&&!byId.has(k))byId.set(k,m)}
@@ -1007,7 +1010,7 @@ async function layApply(){
  lay={slots:now,hidden:state.hidden,hiddenLists:state.hiddenLists,lists:state.lists,restock:added.length>0||lay.restock};
  state.dirty=false;relayout('user')}
 function layReset(){const used=new Set(Object.values(state.lists));
- state.slots=[...LAYOUT_DEF,'n',...PERSONAL_DONORS.filter(c=>used.has(c))];state.hidden=[];state.carry=null;state.adding=null;state.dirty=true;state.focus=0;sfx();paint()}
+ state.slots=[...LAY_CATS,...PERSONAL_DONORS.filter(c=>used.has(c))];state.hidden=[];state.carry=null;state.adding=null;state.dirty=true;state.focus=0;sfx();paint()}
 function directoryPaint(out){
  out.innerHTML=`<div class="dirScene"><p>Jump to an aisle, then Select to browse the whole shelf.</p><div class="actions"><button data-action="inventory">Browse all titles</button><button data-action="collections">Open collections</button></div></div><div class="directory">${Object.entries(world.sd).filter(([k,[n]])=>!/Trailer TV$/.test(n)).map(([k,[n,l,color]])=>`<button data-go="${k}" style="--zone:${color}"><b>${E(n)}</b><small>${E(l)}${Shelving.bays[k]||k==='b'?` · ${bayItems(k).length} titles`:''}</small></button>`).join('')}<button data-action="trailer" style="--zone:#a27244"><b>Trailer TVs</b><small>Four screens in the shop · on demand</small></button></div>`
 }
@@ -2647,13 +2650,13 @@ window.advanceTime=ms=>{for(let i=0;i<Math.max(1,Math.round(ms/16.667));i++)step
 syncBasketBadge();world.draw();updateHUD(true);
 {const ld=document.getElementById('xvLoad'),bar=ld?.querySelector('.ldBar i'),msg=document.getElementById('ldMsg'),t00=performance.now();
  let prog=0;const car=ld?.querySelector('.ldCar'),pctEl=document.getElementById('ldPct'),mphEl=document.getElementById('ldMph'),needle=document.getElementById('ldNeedle');
- const setProg=(f,force)=>{prog=force?f:Math.max(prog,Math.min(1,f));const P=Math.round(prog*100),v=Math.round(prog*88);if(bar)bar.style.width=P+'%';if(pctEl)pctEl.textContent=P+'%';if(mphEl)mphEl.textContent=v;if(needle)needle.style.transform='rotate('+(-120+v/100*240)+'deg)';ld?.style.setProperty('--lp',prog.toFixed(2));if(prog>=1)ld?.classList.add('hit88')};ld?.classList.add('live');setProg(Math.max(.06,window.xvBootF||0));window.xvLdProg=setProg;
+ const setProg=(f,force)=>{prog=force?f:Math.max(prog,Math.min(1,f));const P=Math.round(prog*100),v=Math.round(prog*88);if(bar)bar.style.width=P+'%';if(pctEl)pctEl.textContent=P+'%';if(mphEl)mphEl.textContent=v;if(needle)needle.style.transform='rotate('+(-120+v/100*240)+'deg)';window.xvBootF=Math.max(window.xvBootF||0,prog);if(!window.xvDrive){ld?.style.setProperty('--lp',prog.toFixed(2));if(prog>=1)ld?.classList.add('gone','hit88')}};   /* the car itself is driven on its own clock by the start-up page (index.html xvDrive): it only learns here when the shop is ready */ld?.classList.add('live','ready');setProg(Math.max(.06,window.xvBootF||0));window.xvLdProg=setProg;
  const creepT=setInterval(()=>{if(prog<.9)setProg(prog+(.9-prog)*.05)},400);   // keeps easing forward while accounts and the first picture finish, so it never looks stuck
  // tips, shuffled, one every few seconds
- const tips=['Walk up to a shelf and your steps lock so you can read the covers. Up and Down choose the shelf row.','Press B on a keyboard, or Fast Forward on the Fire TV remote, to open your basket.','The iPod by the tills plays shop music and, once linked, your Spotify.','Can\u2019t agree on a film? A coin flip, rock paper scissors or a spinning-top battle will decide it.','Link Trakt in Settings to stock the shelves with your own films and shows.','Import a Letterboxd list from a link or a CSV and it appears on the shelves.','Pick up a case to read its details. With Spotify linked, the film\u2019s theme tune plays.','Look up at the TVs: they play trailers while you browse.','Open the iPod menu and choose Settings to change your accounts, weather and audio.','Your basket keeps your picks between visits. Fill it, then take it to the till.','Link Spotify and the shop plays songs from your liked songs.','The shop adjusts its picture to your screen. If it feels slow, it will lower the detail on its own.'];
- for(let i=tips.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[tips[i],tips[k]]=[tips[k],tips[i]]}
+ const pre=window.xvTips,tips=pre||['Walk up to a shelf and your steps lock so you can read the covers. Up and Down choose the shelf row.','Press B on a keyboard, or Fast Forward on the Fire TV remote, to open your basket.','The iPod by the tills plays shop music and, once linked, your Spotify.','Can\u2019t agree on a film? A coin flip, rock paper scissors or a spinning-top battle will decide it.','Link Trakt in Settings to stock the shelves with your own films and shows.','Import a Letterboxd list from a link or a CSV and it appears on the shelves.','Pick up a case to read its details. With Spotify linked, the film\u2019s theme tune plays.','Look up at the TVs: they play trailers while you browse.','Open the iPod menu and choose Settings to change your accounts, weather and audio.','Your basket keeps your picks between visits. Fill it, then take it to the till.','Link Spotify and the shop plays songs from your liked songs.','The shop adjusts its picture to your screen. If it feels slow, it will lower the detail on its own.'];
+ if(!pre)for(let i=tips.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[tips[i],tips[k]]=[tips[k],tips[i]]}
  const tipEl=document.getElementById('ldTip');let ti=0;const nextTip=()=>{if(!tipEl)return;tipEl.style.opacity=0;setTimeout(()=>{tipEl.textContent=tips[ti++%tips.length];tipEl.style.opacity=1},380)};
- if(tipEl){tipEl.textContent=tips[ti++];}const tipT=setInterval(nextTip,4200);
+ if(tipEl){if(pre&&tipEl.textContent)ti=1;else tipEl.textContent=tips[ti++]}const tipT=setInterval(nextTip,3200);
  // DVD-style bouncing logo
  const lg=document.getElementById('ldLogo');
  // the logo drifts on two compositor animations, so it stays smooth even while the page is busy building the shop
@@ -2687,9 +2690,9 @@ syncBasketBadge();world.draw();updateHUD(true);
  };
  // accounts first, so the box art list is complete
  const accounts=Promise.all(tasks).then(()=>wantAll?preload():null);
- const finish=()=>{clearInterval(creepT);window.xvBootDone=true;try{native('livegood')}catch{}try{if(window.xvSafe)setTimeout(()=>message('Safe mode is on'+(window.xvSafeWhy?' ('+window.xvSafeWhy+')':'')+'. Turn it off in Settings → Safe mode.'),2600)}catch{}try{window.xvStage&&window.xvStage('shop open')}catch{}try{if(window.xvProfile&&window.xvProfile.fresh&&window.xvProfile.kind==='tv'){window.xvProfile.fresh=false;setTimeout(()=>message(`Detected ${window.xvProfile.label}. Settings tuned for it (${window.xvProfile.preset.note}). You can change these in Settings.`),3200)}}catch{}try{window.xvCrash&&window.xvCrash.ready();setTimeout(()=>window.xvCrash&&window.xvCrash.report(),1200)}catch{}setTimeout(()=>{try{if(world.glCrashed&&world.glCrashed())message('The app closed last time while using GPU graphics, so it is now using software graphics. You can change this in Settings.')}catch{}},2500);const wait=Math.max(0,(location.search.includes('hold=1')?9000:1300)-(performance.now()-t00));setTimeout(()=>{clearInterval(tipT);ld?.classList.add('done');setTimeout(()=>{try{window.xvLoadTpl=ld?.cloneNode(true)}catch{}ld?.remove()},500);   /* a copy is kept: rebuilding the shop (new layout) shows the same loading screen */world.draw();updateHUD(true);requestAnimationFrame(loop);
+ const finish=()=>{clearInterval(creepT);window.xvBootDone=true;try{native('livegood')}catch{}try{if(window.xvSafe)setTimeout(()=>message('Safe mode is on'+(window.xvSafeWhy?' ('+window.xvSafeWhy+')':'')+'. Turn it off in Settings → Safe mode.'),2600)}catch{}try{window.xvStage&&window.xvStage('shop open')}catch{}try{if(window.xvProfile&&window.xvProfile.fresh&&window.xvProfile.kind==='tv'){window.xvProfile.fresh=false;setTimeout(()=>message(`Detected ${window.xvProfile.label}. Settings tuned for it (${window.xvProfile.preset.note}). You can change these in Settings.`),3200)}}catch{}try{window.xvCrash&&window.xvCrash.ready();setTimeout(()=>window.xvCrash&&window.xvCrash.report(),1200)}catch{}setTimeout(()=>{try{if(world.glCrashed&&world.glCrashed())message('The app closed last time while using GPU graphics, so it is now using software graphics. You can change this in Settings.')}catch{}},2500);const wait=Math.max(0,(location.search.includes('hold=1')?9000:1300)-(performance.now()-t00));const afterCar=f=>window.xvDrive?window.xvDrive.onEnd(f):f();afterCar(()=>setTimeout(()=>{clearInterval(tipT);ld?.classList.add('done');setTimeout(()=>{try{window.xvLoadTpl=ld?.cloneNode(true)}catch{}ld?.remove()},500);   /* a copy is kept: rebuilding the shop (new layout) shows the same loading screen */world.draw();updateHUD(true);requestAnimationFrame(loop);
    try{if(window.xvSpotify?.connected)setTimeout(()=>window.xvSpotify.playLiked().catch(()=>{}),1500)}catch{}
-   try{let first=true;try{first=!localStorage.getItem('xvFirstRun');localStorage.setItem('xvFirstRun','1')}catch{}if(first)show('settings')}catch(e){console.warn(e)}},wait)};
+   try{let first=true;try{first=!localStorage.getItem('xvFirstRun');localStorage.setItem('xvFirstRun','1')}catch{}if(first)show('settings')}catch(e){console.warn(e)}},wait))};   /* the loading screen closes once the car has gone through the door */
  const steps=['Stocking the shelves…','Rewinding the tapes…','Dusting the cases…','Checking this TV…'];
  const cal=Promise.race([(ld&&world.calibrate)?world.calibrate(f=>setProg(.1+f*.4)).catch(()=>{}):Promise.resolve(),sleep(9000)]);
  let fin=false;const finishOnce=()=>{if(fin)return;fin=true;finish()};
@@ -2703,12 +2706,14 @@ syncBasketBadge();world.draw();updateHUD(true);
    The tally is kept on the device, so it keeps counting across loading screens and idle spells. */
 function cornerCount(yEl,xEl,host,flashEl){
  if(!yEl||!xEl||!host)return;
- const badge=document.createElement('div');badge.className='cornerBadge';badge.setAttribute('aria-live','polite');host.appendChild(badge);
- const cds=document.createElement('div');cds.className='cdCorners';cds.setAttribute('aria-hidden','true');cds.innerHTML='<i></i><i></i><i></i><i></i>';host.appendChild(cds);   /* a little CD in each corner */
+ /* the start-up page may already have drawn the counter and the corner CDs (so the whole loading screen appears at once): reuse them */
+ const pre=host.querySelector(':scope>.cornerBadge');const badge=pre||document.createElement('div');if(!pre){badge.className='cornerBadge';badge.setAttribute('aria-live','polite');host.appendChild(badge)}
+ const cds=host.querySelector(':scope>.cdCorners')||document.createElement('div');if(!cds.isConnected){cds.className='cdCorners';cds.setAttribute('aria-hidden','true');cds.innerHTML='<i></i><i></i><i></i><i></i>';host.appendChild(cds)}   /* a little CD in each corner */
  let n=0;try{n=+localStorage.getItem('xvCorners')||0}catch{}
  /* a hand tally counter: a metal case with number wheels that roll up one place, carrying into the next wheel at 9 */
- const head=document.createElement('small');head.textContent='Corner hits';const win=document.createElement('div');win.className='tally';win.setAttribute('aria-hidden','true');
- const sr=document.createElement('span');sr.className='tallySr';badge.append(head,win,sr);badge.classList.add('tallyCase');const wheels=[];
+ let win=badge.querySelector('.tally'),sr=badge.querySelector('.tallySr');if(!win||!sr){const head=document.createElement('small');head.textContent='Corner hits';win=document.createElement('div');win.className='tally';win.setAttribute('aria-hidden','true');
+  sr=document.createElement('span');sr.className='tallySr';badge.replaceChildren(head,win,sr)}badge.classList.add('tallyCase');const wheels=[];
+ for(const st of win.querySelectorAll('.tallyS'))wheels.push({st,d:+(st.dataset.d??-1)});
  const show=pop=>{const s=String(n).padStart(4,'0');sr.textContent=String(n);
   if(wheels.length!==s.length){win.replaceChildren();wheels.length=0;for(let i=0;i<s.length;i++){const w=document.createElement('span');w.className='tallyW';const st=document.createElement('span');st.className='tallyS';st.innerHTML=[0,1,2,3,4,5,6,7,8,9,0].map(d=>`<b>${d}</b>`).join('');w.appendChild(st);win.appendChild(w);wheels.push({st,d:-1})}}
   s.split('').forEach((ch,i)=>{const w=wheels[i],d=+ch,roll='transform .5s cubic-bezier(.3,1.35,.55,1)';
@@ -2720,8 +2725,8 @@ function cornerCount(yEl,xEl,host,flashEl){
  const hit=()=>{const t=performance.now();if(t-lastHit<1500)return;lastHit=t;n++;try{localStorage.setItem('xvCorners',String(n))}catch{}show(true);
   try{audioInit();if(audio){if(audio.state!=='running')audio.resume().catch(()=>{});tone(1319,.5,'sine',.16,fxGain||audio.destination);tone(2637,.35,'sine',.06,fxGain||audio.destination,.005);tone(1976,.6,'triangle',.05,fxGain||audio.destination,.09)}}catch(e){}   /* bing! */
   cds.classList.add('hit');setTimeout(()=>cds.classList.remove('hit'),1200);   /* the corner CDs spin fast for a moment */
-  try{const r=(flashEl||xEl).getBoundingClientRect(),h=host.getBoundingClientRect(),right=r.left+r.width/2>h.left+h.width/2,bottom=r.top+r.height/2>h.top+h.height/2,
-   cd=cds.children[(bottom?2:0)+(right?1:0)];cd.classList.add('blue');setTimeout(()=>cd.classList.remove('blue'),1000)}catch(e){}   /* the disc in the corner it hit turns blue for a second */
+  try{const r=(flashEl||xEl).getBoundingClientRect(),h=host.getBoundingClientRect(),right=r.left+r.width/2>h.left+h.width/2,bottom=r.top+r.height/2>h.top+h.height/2;
+   for(const o of cds.children)o.classList.remove('blue');const cd=cds.children[(bottom?2:0)+(right?1:0)];cd.classList.add('blue')}catch(e){}   /* the disc in the corner it hit turns blue and stays blue until the logo next touches a wall */
   if(flashEl){flashEl.classList.add('hit');setTimeout(()=>flashEl.classList.remove('hit'),700)}};
  /* the build-up: the logo's path is two steady animations, so a corner hit can be seen coming a couple of seconds ahead.
     A snare drum roll speeds up and a crowd "whoaaah" swells (oo opening to ah, pitch rising), landing on the hit and its bing. */
@@ -2743,8 +2748,9 @@ function cornerCount(yEl,xEl,host,flashEl){
    for(let k=0;k<12;k++){const tx=rx+k*dx;if(tx>3400)break;const m=Math.round((tx-ry)/dy);if(m<0)continue;const ty=ry+m*dy;
     if(Math.abs(tx-ty)<120){const at=now+tx;if(Math.abs(at-planned)>1500&&tx>1200){planned=at;buildUp(tx/1000)}break}}}catch(e){}},250);
  (window.xvCornerTests??=[]).push(b=>{if(!host.isConnected)return;if(b){buildUp(2.2);setTimeout(()=>{lastHit=-9e9;hit()},2220)}else{lastHit=-9e9;hit()}});window.xvCornerTest=b=>window.xvCornerTests.forEach(f=>f(b));   /* test hook: a pretend corner hit on every counter on screen */
- xEl.addEventListener('animationiteration',e=>{if(e.target!==xEl)return;lx=performance.now();if(lx-ly<120)hit()});
- yEl.addEventListener('animationiteration',e=>{if(e.target!==yEl)return;ly=performance.now();if(ly-lx<120)hit()});
+ const wall=()=>{if(performance.now()-lastHit>400)for(const o of cds.children)o.classList.remove('blue')};   /* the next wall the logo touches turns the blue disc back */
+ xEl.addEventListener('animationiteration',e=>{if(e.target!==xEl)return;lx=performance.now();if(lx-ly<120)hit();else wall()});
+ yEl.addEventListener('animationiteration',e=>{if(e.target!==yEl)return;ly=performance.now();if(ly-lx<120)hit();else wall()});
  return {get n(){return n}};
 }
 // after 30 seconds without any input the picture softens and the Xtra-vision logo bounces round the screen like an old DVD player; any button wakes it
@@ -2753,7 +2759,7 @@ function cornerCount(yEl,xEl,host,flashEl){
  const wake=e=>{last=performance.now();if(!idle)return;idle=false;window.xvIdle=false;if(e&&e.type!=='pointermove'&&e.type!=='mousemove'){e.preventDefault?.();e.stopImmediatePropagation?.()}ip.classList.remove('on');document.body.classList.remove('xvIdleOn','xvIdleSnapOn');window.xvIdleSnapOff?.();setTimeout(()=>{if(!idle)ip.hidden=true},1250);world.draw?.()};
  for(const ev of ['keydown','pointerdown','touchstart','wheel','mousedown','pointermove'])addEventListener(ev,wake,true);
  window.xvWake=()=>wake();   // test presses count as activity too (see xvTestPress)
- const GAP=(Number(new URLSearchParams(location.search).get('idle'))||30)*1000;
+ const GAP=(Number(new URLSearchParams(location.search).get('idle'))||300)*1000;   /* 5 minutes without a press before the idle screen */
  setInterval(()=>{try{for(const g of (navigator.getGamepads?.()||[]))if(g&&(g.buttons.some(b=>b.pressed)||g.axes.some(a=>Math.abs(a)>.5))){wake();return}}catch{}
   if(ip&&!idle&&screen==='shop'&&overlay.hidden&&!document.hidden&&performance.now()-last>GAP){idle=true;window.xvIdle=true;ip.hidden=false;document.body.classList.add('xvIdleOn');if(window.xvIdleSnap?.())document.body.classList.add('xvIdleSnapOn');requestAnimationFrame(()=>requestAnimationFrame(()=>ip.classList.add('on')))}},2000)}
 // remote / keyboard control for the menu on a case you are holding

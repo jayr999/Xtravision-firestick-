@@ -1201,7 +1201,7 @@ input::selection,textarea::selection{background:#4a6fd0aa}
 
 #xvLoad{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#0d1117;color:#f0c75c;font:600 clamp(14px,2.4vmin,26px)/1.25 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:opacity .45s;--lp:0}
 #xvLoad .ldPano{position:absolute;left:0;right:0;top:50%;height:52vh;margin-top:-26vh;overflow:hidden;opacity:calc(.4 + var(--lp) * .6)}
-#xvLoad .ldPano::before{content:"";position:absolute;left:0;top:0;height:100%;width:1000vh;background:url(art/shop-pano.jpg) repeat-x;background-size:auto 100%;will-change:transform;animation:xvPan 70s linear infinite}
+#xvLoad .ldPano::before{content:"";position:absolute;left:0;top:0;height:100%;width:1000vh;background:url(art/shop-pano.jpg?v=4) repeat-x;background-size:auto 100%;will-change:transform;animation:xvPan 70s linear infinite}
 @keyframes xvPan{to{transform:translate3d(-348.6vh,0,0)}}
 #xvLoad .ldShade{position:absolute;inset:0;background:radial-gradient(ellipse at center,#0d111700 35%,#0d1117e6 100%),linear-gradient(#0d1117 0,#0d111700 22%,#0d111700 78%,#0d1117 100%)}
 #xvLoad .ldY,#xvLoad .ldX{position:absolute;left:0;top:0;will-change:transform}#xvLoad .ldY{animation:xvBY var(--dy,10s) linear infinite alternate}#xvLoad .ldX{animation:xvBX var(--dx,10s) linear infinite alternate}@keyframes xvBY{to{transform:translate3d(0,var(--by,0px),0)}}@keyframes xvBX{to{transform:translate3d(var(--bx,0px),0,0)}}#xvLoad #ldLogo{display:block;width:min(26vw,300px);height:auto;border:2px solid #f0c75c;box-shadow:0 0 0 3px #241a06,0 6px 26px #000c;will-change:transform;transition:filter .25s}
@@ -1559,4 +1559,177 @@ body.xvIdleOn .xvBar .xvLogo{transform:translateX(calc(50vw - 50% - 10px))}
 .cornerBadge .tallyS b{transition:color .25s,text-shadow .25s}
 .cornerBadge .tally.blue .tallyS b{color:#62b4ff!important;text-shadow:0 0 6px #2f8cff!important}
 .cornerBadge .tally.blue .tallyW{box-shadow:inset 0 0 6px #2f8cff}
-#idlePano .cornerBadge.tallyCase{left:clamp(96px,13vw,190px)!important;right:auto!important;top:7px!important}
+#idlePano .cornerBadge.tallyCase{left:clamp(54px,7vw,110px)!important;right:auto!important;top:7px!important}
+/* the header logo slides from this spot to the middle when the screensaver starts (and back on wake), so the counter only shows once the logo has gone and hides straight away on wake: they never overlap */
+#idlePano .cornerBadge{opacity:0;transition:opacity .15s}
+#idlePano.on .cornerBadge{opacity:1;transition:opacity .4s .75s}
+/* loading screen: nothing shows until every part is ready (index.html reveal), so it all appears at once */
+#xvLoad:not(.ready)>*{visibility:hidden}
+/* ---- loading screen v3: the tip sits under the bar; a fire trail burns behind the car; at 88% the car drives through an invisible door ---- */
+#xvLoad .ldTip{bottom:2.6vmin!important;width:min(80vw,820px)}
+#xvLoad .ldTip p{font-size:1.05em;min-height:2.5em}
+#xvLoad .ldBottom{bottom:calc(2.6vmin + 4.4em)!important}
+#xvLoad .ldRow{margin-top:0!important}
+#xvLoad .ldCar{left:calc((100% - var(--cw)) * var(--cp,var(--lp,0)))!important}
+/* the road behind the car: two burning tyre tracks, brighter near the car, with flickering flame tongues on top */
+#xvLoad .ldBar i{position:absolute;left:0;bottom:-.35vmin;height:1.5vmin!important;min-height:7px;width:calc((100% - var(--cw)) * var(--cp,var(--lp,0)) + var(--cw) * .14)!important;transition:width .45s linear;
+ background:linear-gradient(90deg,#ff3c1e00 0,#ff5a3c99 30%,#ff8a2e 75%,#fff3b0 100%)!important;
+ -webkit-mask:linear-gradient(#0000 0 8%,#000 8% 38%,#0000 38% 60%,#000 60% 90%,#0000 90%);mask:linear-gradient(#0000 0 8%,#000 8% 38%,#0000 38% 60%,#000 60% 90%,#0000 90%);filter:drop-shadow(0 0 4px #ff7a2e)}
+#xvLoad .ldBar::before,#xvLoad .ldBar::after{content:"";position:absolute;left:0;bottom:.4vmin;height:2.6vmin;pointer-events:none;width:calc((100% - var(--cw)) * var(--cp,var(--lp,0)) + var(--cw) * .14);transition:width .45s linear;transform-origin:50% 100%;will-change:transform;
+ background:radial-gradient(ellipse 50% 100% at 50% 100%,#ffd36a 0,#ff8a2e 35%,#ff5a3c80 55%,#ff5a3c00 72%) 0 100%/1.5vmin 100% repeat-x;
+ -webkit-mask:linear-gradient(90deg,#0000 0,#000a 35%,#000 100%);mask:linear-gradient(90deg,#0000 0,#000a 35%,#000 100%);animation:ldFlick .26s steps(2) infinite alternate}
+#xvLoad .ldBar::after{background-position:.75vmin 100%;height:2vmin;opacity:.8;animation-duration:.19s;animation-direction:alternate-reverse}
+@keyframes ldFlick{from{transform:scaleY(.55)}to{transform:scaleY(1.08)}}
+/* 88%: the car stops following the bar and drives on through a door no-one can see. Everything past the door line is cut away, a flash marks the spot, the exhaust flames go out and the road fire burns down */
+#xvLoad .ldDoor{position:absolute;bottom:-1vmin;height:calc(var(--cw) * .42);width:1.2vmin;left:calc((100% - var(--cw)) * var(--cp,.88) + var(--cw) - .6vmin);opacity:0;pointer-events:none;border-radius:50%;
+ background:radial-gradient(ellipse at center,#fff 0,#bfe6ff 30%,#5fb4ff55 60%,#5fb4ff00 75%);transform-origin:50% 100%}
+#xvLoad.gone .ldDoor{animation:ldDoor .9s ease-out forwards}
+@keyframes ldDoor{0%{opacity:0;transform:scaleX(1) scaleY(.4)}15%{opacity:1;transform:scaleX(2.4) scaleY(1.15)}60%{opacity:.85;transform:scaleX(1.4) scaleY(1)}100%{opacity:0;transform:scaleX(.2) scaleY(1)}}
+#xvLoad.gone .ldCar{transition:none!important;animation:ldThrough .42s cubic-bezier(.5,0,.9,.6) forwards}
+#xvLoad.gone .ldCar .ldFire{opacity:0!important;transition:opacity .08s}
+@keyframes ldThrough{from{transform:translateX(0);-webkit-clip-path:inset(-40% 0 -40% 0);clip-path:inset(-40% 0 -40% 0)}to{transform:translateX(105%);-webkit-clip-path:inset(-40% 105% -40% 0);clip-path:inset(-40% 105% -40% 0)}}
+#xvLoad.gone .ldBar i,#xvLoad.gone .ldBar::before,#xvLoad.gone .ldBar::after{animation:ldBurnOut 1.8s .35s ease-in forwards}
+@keyframes ldBurnOut{0%{opacity:1}100%{opacity:0}}
+/* sparks: from 78% blue-white sparks crackle off the wheels and body as the car closes on the door (they go through the door with it) */
+#xvLoad .ldSparks{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+#xvLoad.near .ldSparks{opacity:1}
+#xvLoad .ldSparks em{position:absolute;left:var(--x);top:var(--y);width:.55vmin;height:.55vmin;min-width:3px;min-height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#fff;box-shadow:0 0 5px 2px #7fd0ff,0 0 1px 1px #fff;opacity:0;will-change:transform,opacity}
+#xvLoad.near .ldSparks em{animation:ldSpark var(--d,.4s) linear var(--t,0s) infinite}
+@keyframes ldSpark{0%{opacity:0;transform:translate3d(0,0,0) scale(1.3)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--sx),var(--sy),0) scale(.25)}}
+#xvLoad.near .ldCarSvg{filter:drop-shadow(0 0 5px #6cc8ff)}
+/* sparks v2: electricity. Jagged lightning arcs crackle round the body and wheels; each arc flicks between two shapes and on/off (opacity only, so it stays cheap) */
+#xvLoad .ldZapSvg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 1.5px #8fd6ff) drop-shadow(0 0 3px #3d9bff)}
+#xvLoad .ldZapSvg polyline{fill:none;stroke:#e6f6ff;stroke-width:1.3;stroke-linejoin:bevel;stroke-linecap:round}
+#xvLoad .ldZapSvg g{opacity:0}
+#xvLoad.near .ldZapSvg g{animation:ldZap var(--d,.3s) steps(1) var(--t,0s) infinite}
+#xvLoad.near .ldZapSvg polyline{animation:ldZapA calc(var(--d,.3s) * 2) steps(1) var(--t,0s) infinite}
+#xvLoad.near .ldZapSvg polyline.z2{animation-name:ldZapB}
+@keyframes ldZap{0%{opacity:1}35%{opacity:0}55%{opacity:.85}70%{opacity:0}}
+@keyframes ldZapA{0%{opacity:1}50%{opacity:0}}
+@keyframes ldZapB{0%{opacity:0}50%{opacity:1}}
+/* the bar is a road now: long, with lane markings that stream past under a smaller car (transform-only animation) */
+#xvLoad{--cw:21vmin}
+#xvLoad .ldRow{width:min(88vw,1500px)!important}
+#xvLoad .ldBar{height:3.4vmin!important;min-height:16px;margin-bottom:1vmin;border-radius:2px;box-shadow:0 2px 8px #000a;
+ background:linear-gradient(#8a8d93 0 5%,#1c1e22 5% 10%,#2c2f34 10% 90%,#1c1e22 90% 95%,#8a8d93 95%)!important}
+#xvLoad .ldRoad{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#xvLoad .ldRoad s{position:absolute;left:0;top:50%;height:.42vmin;min-height:2px;transform:translateY(-50%);width:calc(100% + 6vmin);text-decoration:none;
+ background:repeating-linear-gradient(90deg,#f0c75c 0 3vmin,#0000 3vmin 6vmin);animation:ldRoad .3s linear infinite;will-change:transform}
+@keyframes ldRoad{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(-6vmin,-50%,0)}}
+#xvLoad.gone .ldRoad s,#xvLoad.done .ldRoad s{animation-play-state:paused}
+#xvLoad .ldCar{bottom:.55vmin!important}
+#xvLoad .ldBar>i{bottom:.35vmin!important;height:1.3vmin!important}
+#xvLoad .ldBar::before,#xvLoad .ldBar::after{bottom:.9vmin}
+/* flames v2: layered tongues (white-hot cores, orange bodies, red tips) in uneven sizes so they never look like a repeating pattern, leaning back from the car and licking up and down; embers drift up off the trail */
+#xvLoad .ldBar::before,#xvLoad .ldBar::after{bottom:.8vmin!important;height:3.6vmin!important;transform-origin:50% 100%;
+ background:radial-gradient(ellipse 34% 62% at 50% 100%,#fffbe6 0,#ffe68a 32%,#ffe68a00 72%) 0 100%/1.15vmin 62% repeat-x,
+  radial-gradient(ellipse 42% 100% at 50% 100%,#ffc04d 0,#ff8a22 38%,#f0461c 62%,#f0461c00 80%) .4vmin 100%/1.7vmin 88% repeat-x,
+  radial-gradient(ellipse 46% 100% at 50% 100%,#ff7a1e 0,#e8341c 45%,#a8160f80 70%,#a8160f00 84%) 1.1vmin 100%/2.6vmin 100% repeat-x!important;
+ -webkit-mask:linear-gradient(90deg,#0000 0,#0007 22%,#000 65%);mask:linear-gradient(90deg,#0000 0,#0007 22%,#000 65%);
+ filter:drop-shadow(0 0 3px #ff6a1e);animation:ldFlame .52s linear infinite!important;opacity:1}
+#xvLoad .ldBar::after{height:2.7vmin!important;background-position:.6vmin 100%,1.3vmin 100%,0 100%!important;animation-duration:.37s!important;animation-direction:reverse!important;opacity:.85}
+@keyframes ldFlame{0%{transform:skewX(-14deg) scaleY(.78)}20%{transform:skewX(-22deg) scaleY(1.06)}45%{transform:skewX(-9deg) scaleY(.66)}70%{transform:skewX(-19deg) scaleY(1.14)}100%{transform:skewX(-14deg) scaleY(.78)}}
+#xvLoad .ldEmb{position:absolute;left:0;bottom:1.4vmin;height:5vmin;width:calc((100% - var(--cw)) * var(--cp,var(--lp,0)) + var(--cw) * .14);transition:width .45s linear;overflow:hidden;pointer-events:none;
+ -webkit-mask:linear-gradient(#0000 0,#000 70%),linear-gradient(90deg,#0000 0,#000 40%);-webkit-mask-composite:source-in;mask:linear-gradient(#0000 0,#000 70%) intersect,linear-gradient(90deg,#0000 0,#000 40%)}
+#xvLoad .ldEmb::before{content:"";position:absolute;left:0;right:0;top:0;height:200%;will-change:transform;animation:ldEmb 1.1s linear infinite;
+ background:radial-gradient(circle,#ffe09a 0 .16vmin,#ff9a3c00 .32vmin) 0 0/3.1vmin 2.5vmin repeat,radial-gradient(circle,#ff8a2e 0 .12vmin,#ff8a2e00 .26vmin) 1.5vmin 1.2vmin/4.3vmin 2.5vmin repeat}
+@keyframes ldEmb{from{transform:translate3d(0,0,0)}to{transform:translate3d(-1vmin,-2.5vmin,0)}}
+#xvLoad.gone .ldEmb{animation:ldBurnOut 1.8s .35s ease-in forwards}
+/* the exhaust flame licks and flickers */
+#xvLoad .ldCar .ldFire path{transform-origin:24px 45px;animation:ldExh .11s steps(2) infinite alternate}
+#xvLoad .ldCar .ldFire path+path{animation-duration:.08s}
+@keyframes ldExh{from{transform:scale(1,1)}to{transform:scale(.72,1.25)}}
+#xvLoad.gone .ldBar::before,#xvLoad.gone .ldBar::after{animation:ldBurnOut 1.8s .35s ease-in forwards!important}
+#xvLoad .ldEmb::before{background:radial-gradient(circle,#ffe09a 0 .15vmin,#ff9a3c00 .3vmin) .3vmin .4vmin/3.1vmin 2.5vmin repeat,radial-gradient(circle,#ff8a2e 0 .12vmin,#ff8a2e00 .25vmin) 1.7vmin 1.6vmin/4.7vmin 2.5vmin repeat,radial-gradient(circle,#fff3c0 0 .1vmin,#fff3c000 .2vmin) 2.9vmin .9vmin/6.3vmin 2.5vmin repeat,radial-gradient(circle,#ff6a1e 0 .13vmin,#ff6a1e00 .26vmin) .9vmin 2vmin/5.3vmin 2.5vmin repeat!important;opacity:.85}
+@keyframes ldEmb{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-2.5vmin,0)}}
+/* ---- car v4: a little 3D (far-side wheels, roof and bonnet top, slight turn), one flame strip per back wheel, no smoke; blue flames and a slow fade into the wall at 88% ---- */
+#xvLoad.live .ldCar .ldCarSvg{transform:perspective(60vmin) rotateY(14deg) rotateX(6deg)!important;transform-origin:50% 80%}
+/* near back wheel touches the road about .9vmin up, the far one about 1.6vmin up */
+#xvLoad .ldBar>i{bottom:.72vmin!important;height:1vmin!important;filter:none!important;
+ -webkit-mask:linear-gradient(0deg,#000 0 28%,#0000 28% 66%,#000 66% 96%,#0000 96%)!important;mask:linear-gradient(0deg,#000 0 28%,#0000 28% 66%,#000 66% 96%,#0000 96%)!important;
+ background:linear-gradient(90deg,#ff7a1e00 0,#ff8a2e 45%,#ffd36a 85%,#fff6cc 100%)!important}
+#xvLoad .ldBar::before,#xvLoad .ldBar::after{filter:none!important;
+ background:radial-gradient(ellipse 34% 64% at 50% 100%,#fffbe6 0,#ffe68a 34%,#ffe68a00 74%) 0 100%/1vmin 62% repeat-x,
+  radial-gradient(ellipse 40% 100% at 50% 100%,#ffcf5a 0,#ff9a2e 45%,#ff7a1e00 78%) .35vmin 100%/1.45vmin 92% repeat-x!important}
+#xvLoad .ldBar::before{bottom:.85vmin!important;height:1.5vmin!important;width:calc((100% - var(--cw)) * var(--cp,var(--lp,0)) + var(--cw) * .2)}
+#xvLoad .ldBar::after{bottom:1.55vmin!important;height:1.15vmin!important;width:calc((100% - var(--cw)) * var(--cp,var(--lp,0)) + var(--cw) * .24);background-position:.5vmin 100%,0 100%!important}
+#xvLoad .ldEmb{display:none}
+/* at the door: the fire goes electric blue, and the car slides into the wall slowly, a slice at a time vanishing at the wall line */
+#xvLoad .ldBar>i,#xvLoad .ldBar::before,#xvLoad .ldBar::after,#xvLoad .ldCar .ldFire{transition:filter .25s}
+#xvLoad.gone .ldBar>i,#xvLoad.gone .ldBar::before,#xvLoad.gone .ldBar::after{filter:hue-rotate(195deg) saturate(1.5) brightness(1.15)!important}
+#xvLoad.gone .ldCar .ldFire{opacity:1!important;filter:hue-rotate(195deg) saturate(1.5)}
+#xvLoad.gone .ldCar{animation:ldThrough 1.6s cubic-bezier(.3,0,.75,.6) forwards!important}
+#xvLoad.gone .ldDoor{animation:ldDoor 2s ease-out forwards!important}
+@keyframes ldDoor{0%{opacity:0;transform:scaleX(1) scaleY(.5)}10%{opacity:1;transform:scaleX(2.2) scaleY(1.1)}80%{opacity:.8;transform:scaleX(1.3) scaleY(1)}100%{opacity:0;transform:scaleX(.2) scaleY(1)}}
+#xvLoad.gone .ldBar>i,#xvLoad.gone .ldBar::before,#xvLoad.gone .ldBar::after{animation:ldBurnOut 1.6s 1.4s ease-in forwards!important}
+#xvLoad.gone .ldBar::before,#xvLoad.gone .ldBar::after{animation:ldFlame .52s linear infinite,ldBurnOut 1.6s 1.4s ease-in forwards!important}
+#xvLoad.live .ldCar .ldCarSvg{transform:perspective(55vmin) rotateY(22deg) rotateX(9deg)!important}
+/* ---- loader v5: no percentage or status line, a full-width road, flames from just behind the back wheels once the car passes 60%, bold tip header ---- */
+#xvLoad #ldPct,#xvLoad #ldMsg{display:none!important}
+#xvLoad .ldTip small{font-weight:800!important;font-size:.7em!important;letter-spacing:.32em;color:#f0c75c!important;margin-bottom:.75em!important}
+#xvLoad .ldBottom{bottom:calc(2.6vmin + 4.2em)!important;left:0!important;right:0!important}
+#xvLoad .ldRow{width:100vw!important;gap:0!important}
+#xvLoad .ldBar{height:4.6vmin!important;margin:0!important;border-radius:0!important;box-shadow:0 3px 10px #000b,0 -1px 0 #000!important;
+ background:linear-gradient(#e9e6dc 0 4%,#2a2d32 4% 6%,#33363b 6% 94%,#2a2d32 94% 96%,#e9e6dc 96%)!important}
+#xvLoad .ldRoad s{top:0!important;bottom:0;height:auto!important;transform:none;animation:ldRoad2 .3s linear infinite!important;
+ background:linear-gradient(#0000 0 47%,#f0c75c 47% 53%,#0000 53%) 0 0/6vmin 100% repeat-x,
+  repeating-linear-gradient(90deg,#f0c75c 0 3vmin,#0000 3vmin 6vmin) 0 0/100% 0 no-repeat,
+  radial-gradient(circle,#ffffff16 0 .09vmin,#0000 .14vmin) 0 0/1.5vmin 1.1vmin,radial-gradient(circle,#00000030 0 .1vmin,#0000 .16vmin) .7vmin .5vmin/2vmin 1.3vmin!important;
+ -webkit-mask:linear-gradient(90deg,#000 0 50%,#0000 50%) 0 0/6vmin 100% repeat-x;mask:none}
+#xvLoad .ldRoad s{-webkit-mask:none!important;background:
+  linear-gradient(90deg,#f0c75c 0 50%,#0000 50%) 0 50%/6vmin .42vmin repeat-x,
+  linear-gradient(90deg,#d8382c 0 50%,#f2efe6 50%) 0 0/3vmin 4% repeat-x,
+  radial-gradient(circle,#ffffff18 0 .09vmin,#0000 .14vmin) 0 0/1.5vmin 1.1vmin,radial-gradient(circle,#0000003a 0 .1vmin,#0000 .16vmin) .7vmin .5vmin/2vmin 1.3vmin!important}
+@keyframes ldRoad2{from{transform:translate3d(0,0,0)}to{transform:translate3d(-6vmin,0,0)}}
+#xvLoad.live .ldCar .ldCarSvg{transform:none!important}
+#xvLoad .ldCar{bottom:.45vmin!important}
+/* flames: nothing until 60%, then two burning tracks that end right at the back of each rear tyre (near tyre lower, far tyre higher) */
+#xvLoad .ldBar>i,#xvLoad .ldBar::before,#xvLoad .ldBar::after{left:calc((100% - var(--cw)) * .6 + var(--cw) * .207)!important;width:max(0px,calc((100% - var(--cw)) * (var(--cp,var(--lp,0)) - .6)))!important;opacity:0;transition:width .45s linear,opacity .2s,filter .25s!important}
+#xvLoad.fire .ldBar>i,#xvLoad.fire .ldBar::before{opacity:1}
+#xvLoad.fire .ldBar::after{opacity:.9}
+#xvLoad .ldBar::after{left:calc((100% - var(--cw)) * .6 + var(--cw) * .248)!important}
+#xvLoad .ldBar>i{bottom:.5vmin!important;height:.95vmin!important;-webkit-mask:linear-gradient(0deg,#000 0 32%,#0000 32% 62%,#000 62% 92%,#0000 92%)!important;mask:linear-gradient(0deg,#000 0 32%,#0000 32% 62%,#000 62% 92%,#0000 92%)!important}
+#xvLoad .ldBar::before{bottom:.6vmin!important;height:1.4vmin!important}
+#xvLoad .ldBar::after{bottom:1.15vmin!important;height:1.05vmin!important}
+#xvLoad .ldCar .ldFire{opacity:0!important}
+#xvLoad.gone .ldCar .ldFire{opacity:1!important}
+/* time-machine touches: the coil band and rear vents glow, a blue under-glow builds near the door */
+#xvLoad .ldGlow{opacity:0;transition:opacity .5s}
+#xvLoad.near .ldGlow{opacity:.85}
+#xvLoad.fire .ldVent{fill:#c8ecff}
+#xvLoad.near .ldFlux{stroke:#ffb347}
+/* smoother car: it rides on a compositor transform (runs off the busy start-up thread) with a longer glide between progress steps */
+#xvLoad .ldCar{left:0!important;transform:translate3d(calc((100vw - var(--cw)) * var(--lp,0)),0,0);transition:transform .7s linear!important;will-change:transform}
+#xvLoad.gone .ldCar{left:calc((100% - var(--cw)) * var(--cp,.88))!important;transform:none;transition:none!important}
+#xvLoad .ldBar>i,#xvLoad .ldBar::before,#xvLoad .ldBar::after{transition:width .7s linear,opacity .2s,filter .25s!important}
+/* track v2: the car starts fully off screen on the left (x = (road + car) * progress - car); flames, door and the stop at the wall all use the same track */
+#xvLoad .ldCar{transform:translate3d(calc((100vw + var(--cw)) * var(--lp,0) - var(--cw)),0,0)}
+#xvLoad.gone .ldCar{left:calc((100% + var(--cw)) * var(--cp,.88) - var(--cw))!important;transform:none}
+#xvLoad .ldDoor{left:calc((100% + var(--cw)) * var(--cp,.88) - .6vmin)}
+#xvLoad .ldBar>i,#xvLoad .ldBar::before{left:calc((100% + var(--cw)) * .6 - var(--cw) * .793)!important;width:max(0px,calc((100% + var(--cw)) * (var(--cp,var(--lp,0)) - .6)))!important}
+#xvLoad .ldBar::after{left:calc((100% + var(--cw)) * .6 - var(--cw) * .752)!important;width:max(0px,calc((100% + var(--cw)) * (var(--cp,var(--lp,0)) - .6)))!important}
+/* into the wall: the burning tracks follow the back tyres right up to the wall line and stop dead there */
+#xvLoad.gone .ldBar>i,#xvLoad.gone .ldBar::before{width:calc((100% + var(--cw)) * (var(--cp,.88) - .6) + var(--cw) * .793)!important;transition:width 1.25s cubic-bezier(.3,0,.75,.6),filter .25s!important}
+#xvLoad.gone .ldBar::after{width:calc((100% + var(--cw)) * (var(--cp,.88) - .6) + var(--cw) * .752)!important;transition:width 1.3s cubic-bezier(.3,0,.75,.6),filter .25s!important}
+/* track v3: x = 93.2% * progress - car, so the car starts off screen and the wall (car front at 88%) always sits at 82% of the screen width */
+#xvLoad .ldCar{transform:translate3d(calc(93.2vw * var(--lp,0) - var(--cw)),0,0)}
+#xvLoad.gone .ldCar{left:calc(93.2% * var(--cp,.88) - var(--cw))!important}
+#xvLoad .ldDoor{left:calc(93.2% * var(--cp,.88) - .6vmin)}
+#xvLoad .ldBar>i,#xvLoad .ldBar::before{left:calc(55.92% - var(--cw) * .793)!important;width:max(0px,calc(93.2% * (var(--cp,var(--lp,0)) - .6)))!important}
+#xvLoad .ldBar::after{left:calc(55.92% - var(--cw) * .752)!important;width:max(0px,calc(93.2% * (var(--cp,var(--lp,0)) - .6)))!important}
+#xvLoad.gone .ldBar>i,#xvLoad.gone .ldBar::before{width:calc(93.2% * (var(--cp,.88) - .6) + var(--cw) * .793)!important}
+#xvLoad.gone .ldBar::after{width:calc(93.2% * (var(--cp,.88) - .6) + var(--cw) * .752)!important}
+/* the fire burns out behind the car: only the last stretch of each track is alight, measured from the back tyre, not the whole trail */
+#xvLoad .ldBar::before,#xvLoad .ldBar::after{-webkit-mask:linear-gradient(270deg,#000 0,#000 9vmin,#0000 32vmin)!important;mask:linear-gradient(270deg,#000 0,#000 9vmin,#0000 32vmin)!important}
+#xvLoad .ldBar>i{-webkit-mask:linear-gradient(0deg,#000 0 32%,#0000 32% 62%,#000 62% 92%,#0000 92%),linear-gradient(270deg,#000 0,#000 13vmin,#0000 40vmin)!important;-webkit-mask-composite:source-in!important;
+ mask:linear-gradient(0deg,#000 0 32%,#0000 32% 62%,#000 62% 92%,#0000 92%),linear-gradient(270deg,#000 0,#000 13vmin,#0000 40vmin)!important;mask-composite:intersect!important}
+/* panorama v2: five views of the fully stocked shop (entrance, across the aisles, Fantasy/Horror, Crime/Action, the tills), cross-faded into one loop */
+#xvLoad .ldPano::before{width:800vh!important;background-image:url(art/shop-pano.jpg?v=4)!important;animation:xvPan2 122s linear infinite!important}
+@keyframes xvPan2{to{transform:translate3d(-611.8vh,0,0)}}
+@keyframes xvPanP2{to{transform:translate3d(-400vh,0,0)}}
+@media (orientation:portrait){#xvLoad .ldPano::before{animation-name:xvPanP2!important;animation-duration:80s!important}}
+/* the car is moved every frame on its own clock (index.html xvDrive), so no easing lag behind it: the flames and road glow follow it exactly */
+#xvLoad .ldCar{transition:none!important}
+#xvLoad .ldBar>i,#xvLoad .ldBar::before,#xvLoad .ldBar::after{transition:opacity .2s,filter .25s!important}#xvLoad .ldEmb{transition:none!important}
+/* idle screen: no Browse prompt or shelf name card over the picture */
+body.xvIdleOn #xvPrompt,body.xvIdleOn #target{visibility:hidden!important;opacity:0!important}

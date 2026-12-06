@@ -11,14 +11,16 @@ const bays={
  '%':['Biography','#805c56'],'&':['Unclassified','#556071'],
  L:['Letterboxd','#397462'],T:['Trakt','#a23c40'],
  n:['Anime','#a8344e'],
+ /* TMDB's TV-only genres. Every single letter is already a floor tile in the world, so these bays use Greek letters */
+ 'κ':['Kids','#3f86a8'],'ν':['News','#5a6470'],'ρ':['Reality TV','#a0507a'],'σ':['Soaps','#8a4a6a'],'τ':['Talk Shows','#7a6a2a'],
  /* personal list bays (favourites, watching now, each Trakt / Letterboxd list): renamed to the list's name once it is known */
  h:['Your list','#4a6a8a'],l:['Your list','#6a4a7a'],o:['Your list','#3f6f5f'],p:['Your list','#7a5a3a'],r:['Your list','#5a4a8a'],t:['Your list','#7a3f4f'],y:['Your list','#4f6a3a']
 };
 const PERSONAL=['h','l','o','p','r','t','y'];
 /* anime: animation made in Japan (a film or a series) */
 const isAnimeRec=(movie,record)=>{const lang=record?.language||movie.lang||movie.db?.originalLanguage||'';const anim=(Array.isArray(record?.genres)&&record.genres.length?record.genres.includes(16):(movie.genre||[]).some(g=>/^animation$/i.test(g)));return anim&&lang==='ja'};
-const genreId={28:'A',12:'E',16:'W',35:'C',80:'X',99:'G',18:'D',10751:'F',14:'S',36:'B',27:'H',10402:'M',9648:'Y',10749:'R',878:'N',53:'Z',10770:'P',10752:'Q',37:'J',10759:'A',10765:'N',10762:'F',10768:'Q'};
-const genreName={action:'A',adventure:'E',animation:'W',comedy:'C',crime:'X',documentary:'G',drama:'D',family:'F',fantasy:'S',history:'B',horror:'H',music:'M',musical:'M',mystery:'Y',romance:'R','science fiction':'N','sci-fi':'N',short:'K',thriller:'Z',western:'J',war:'Q',biography:'%','tv movie':'P'};
+const genreId={28:'A',12:'E',16:'W',35:'C',80:'X',99:'G',18:'D',10751:'F',14:'S',36:'B',27:'H',10402:'M',9648:'Y',10749:'R',878:'N',53:'Z',10770:'P',10752:'Q',37:'J',10759:'A',10765:'N',10762:'κ',10763:'ν',10764:'ρ',10766:'σ',10767:'τ',10768:'Q'};
+const genreName={kids:'κ',news:'ν',reality:'ρ',soap:'σ',talk:'τ',action:'A',adventure:'E',animation:'W',comedy:'C',crime:'X',documentary:'G',drama:'D',family:'F',fantasy:'S',history:'B',horror:'H',music:'M',musical:'M',mystery:'Y',romance:'R','science fiction':'N','sci-fi':'N',short:'K',thriller:'Z',western:'J',war:'Q',biography:'%','tv movie':'P'};
 const priority=['P','K','G','W','M','H','N','S','J','Q','B','%','Y','Z','R','X','C','F','A','E','D'];
 const overseas=lang=>!!lang&&!['en','ga','und','xx'].includes(lang);
 function labels(movie,record){
@@ -38,7 +40,7 @@ function labels(movie,record){
  if(isAnimeRec(movie,record))set.add('n');
  let primary;
  /* a cartoon stands with the cartoons, whatever its language or age (Peter Pan was going to Classics); Japanese animation, film or series, has its own Anime bay */
- for(const code of ['n','V','W','I','O','P','K'])if(set.has(code)){primary=code;break}
+ for(const code of ['n','ν','τ','ρ','σ','κ','V','W','I','O','P','K'])if(set.has(code)){primary=code;break}
  if(!primary){
   const old={N:null,A:null,S:null,B:null,K:null,Z:null};
   const hint=Object.prototype.hasOwnProperty.call(old,movie.s)?old[movie.s]:movie.s;
@@ -60,7 +62,7 @@ const lists={
 };
 /* does this film belong on that bay? Used after every restock so no film stands under a category it is not (a romance on Horror).
    Bays that are not genres (personal lists, Letterboxd / Trakt, bargain bin, the era and curated bays) are checked by the app. */
-const GENRE_CODES=new Set('AEWCXGDFSBHIMYRNKZVPQJOn'.split(''));
+const GENRE_CODES=new Set([...'AEWCXGDFSBHIMYRNKZVPQJOn','κ','ν','ρ','σ','τ']);
 function fits(m,code){
  if(!GENRE_CODES.has(code))return true;
  const sh=m.shelves||[];if(sh.includes(code))return true;

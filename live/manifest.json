@@ -1,6 +1,6 @@
 {
     "files":  {
-                  "app.js":  "b1f9e757701ed64a616e9685806fdb4f24c2f9e57c2133e841ed9447a8afb86a",
+                  "app.js":  "6a9151a9b6608fcbce509dbde3795daaf69ad4f45c83223c245a67cdeb21f12b",
                   "bargain.js":  "ef3567940ee8acf7e2e101df1e20a1bccde18aa251d97a5b0ed13ce75caa59ef",
                   "cache.js":  "c8b731f6ee627ecf7ac9274033099fc06e5a22fcb2bef1dd239e70311202fd31",
                   "case3d.js":  "9ff43bc08e8b7b46635f300d71b1ccdbcd1adc33d76b9d348088b95690e8be09",
@@ -11,7 +11,7 @@
                   "diecut.js":  "c0390bdf9e90fdbe1f0a1a45c58134c2ad61fced0267d58250a73a099d360972",
                   "games.js":  "a086bdec02d1283d6aae117f0d78e27eb467f029dd002df762bff9db63a31b93",
                   "hands.js":  "0e954a43851aabc19ef61642e0248f19c75819a4bc6c6f0fed557626a6f30b43",
-                  "index.html":  "42d7d16125197e340b3d6901b5f70c2e0d7673bae61037404d4406aabccc47fc",
+                  "index.html":  "480e2b4a18d3f572f698d6e37bc1ba82a78164e36b07efe1b620961cec131663",
                   "lbseed.js":  "0976cc69348a6e5645bc54adfbe54398b8aed8ce50c73e84fba86a7461d6857d",
                   "manifest.webmanifest":  "0327e3bbc17ecf7b8630f399f227c589a3a98747751637c76d8364e1c59a45aa",
                   "music.js":  "48aa04fe461528ebc68c93b741974a6c6b2229061f18c25a824fa9ea396d8cb6",
@@ -23,12 +23,12 @@
                   "rating.js":  "44477367234e4aa827f2cad5a34292df45c2bafa68036caab97508b894c014ef",
                   "redroom.js":  "f25b243a2a8dafb7710c1092c143759e35025970622017266fa7552b440b2428",
                   "services.js":  "0a5de3b6dc3bed5e6b1e63b95eca5c615ac3f0e88fc586cd832d7b5e5b992655",
-                  "shelving.js":  "5d09071ff2ce242c708d6896aaa20f8436c194a1217abd00b8488b9e268503c8",
+                  "shelving.js":  "89e7f2c58f3d86254048c475aacb474c70943e0299b8f23efb712d377aacdeb2",
                   "snacks.js":  "99e5de284f6c4c31aef1add3109ca19c141886ae4319ab277b67de4b0c09e957",
                   "spotify.js":  "1b71212ac2db1696d741b9af084190fc7e376a0f5aaf64e1ec92abaa10d234c5",
                   "street.js":  "d0beafa3649a507fba1140dd4f0f8f4f9831d790aba6d223120cc1760ba239ef",
-                  "style.css":  "e4ea38380c33acf758aed81c87fc05cd623a6a7face83bab3d697e159128bf36",
-                  "world.js":  "2fc7ae28620a9bad2c312d84976efdb9afa689bb154e3f6950bb2af4ed96fbb5"
+                  "style.css":  "461d5fc984729aad6a08824f0a8dce28c3cc75b8fad8919654da6a3b1d330942",
+                  "world.js":  "1e9cac1c2f541f2c6df4b2d61b63d838d4b10965bb4dc1d571c3693df0a602c2"
               },
-    "v":  18
+    "v":  19
 }
