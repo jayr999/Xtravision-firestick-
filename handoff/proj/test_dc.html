@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#556"><div id=o style="display:flex;flex-wrap:wrap;gap:6px;padding:6px"></div>
+<script src="diecut.js"></script><script>
+const ids=(location.search.slice(1)||'').split(',').filter(Boolean);
+(async()=>{for(const id of ids){await new Promise(r=>{const im=new Image();im.onload=()=>{const t0=performance.now();const d=xvDieCut.make(im,{});const dt=performance.now()-t0;
+ const wrap=document.createElement('div');wrap.style.cssText='background:#8a7;padding:4px;color:#fff;font:11px sans-serif';
+ const c=d.canvas;c.style.cssText='height:230px;background:repeating-conic-gradient(#999 0 25%,#bbb 0 50%) 0 0/16px 16px';wrap.append(c,document.createElement('br'),id+' '+(d.fallback?'FALLBACK ':'')+(d.tainted?'TAINT ':'')+dt.toFixed(0)+'ms '+d.aspect.toFixed(2));
+ document.getElementById('o').append(wrap);r()};im.onerror=r;im.src='art/'+id+'.jpg'})}document.title='done'})();
+</script>

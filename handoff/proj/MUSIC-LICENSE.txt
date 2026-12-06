@@ -1,0 +1,36 @@
+Xtra-Vision Dundalk — soundtrack
+
+All music in music.js is original: melodies, bass lines, chords and drum
+patterns are written for this project and played back as synthesised note data.
+There are no samples, no recordings, and no reproductions of any commercial
+song's melody or lyrics.
+
+Ten tracks ship in this build:
+
+  Last Rental              original synth pop
+  Popcorn After Five       original funk pop
+  High Street Lights       original soft pop
+  Ode to Joy (Ceiling Mix) Beethoven, public-domain melody
+  Twinkle (Midnight Mix)   traditional, public-domain melody
+  Frere Jacques           traditional, public-domain melody
+  Moonlight Aisle          new, late-80s pop-funk pastiche
+  Car Park Pop-Punk        new, 172 bpm pop-punk pastiche
+  Bargain Basket Shuffle   new, blues shuffle pastiche
+  Last Late Fee            new, slow synth ballad pastiche
+
+The four new tracks are pastiche: they borrow a genre's tempo, instrumentation
+and mood, not any artist's actual composition. They are not covers of Michael
+Jackson, Blink-182 or anyone else, and no artist's melody appears in them.
+
+The soundtrack is released under CC0 1.0 Universal. You may copy, perform,
+adapt and redistribute it.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+This dedication covers the soundtrack only, not third-party film artwork,
+trailers, trademarks or other assets.
+
+
+Street photograph (art/street-day.jpg / street-night.jpg):
+The Long Walk Shopping Centre, Dundalk © Eric Jones, Geograph Ireland
+https://www.geograph.ie/photo/2253778
+Licensed under Creative Commons Attribution-ShareAlike 2.0

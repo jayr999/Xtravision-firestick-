@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');const fs=require('fs');
+const RATE=+process.argv[2]||4,PRE=process.argv[3]||'mid';
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:3,isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'});
+const img=fs.readFileSync('fakeposter.jpg');
+await ctx.route(/image\.tmdb\.org|metahub/,async r=>{await new Promise(x=>setTimeout(x,120));r.abort()});
+await ctx.route(/api\.themoviedb|fonts\.g|open-meteo/,r=>r.abort());
+await ctx.addInitScript(()=>{try{localStorage.setItem('xvFirstRun','1');const G=['Drama','Comedy','Horror','Action','Thriller','Science Fiction','Animation','Crime'];const a=[];for(let i=0;i<1000;i++)a.push({id:'tt'+(1000000+i),tmdb:50000+i,title:'Film number '+i,year:String(1960+i%60),type:'movie',genre:[G[i%8]],poster:'https://image.tmdb.org/t/p/w500/x'+i+'.jpg'});localStorage.setItem('xv:v3:trakt',JSON.stringify(a))}catch(e){}});
+const p=await ctx.newPage();const cdp=await ctx.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:RATE});
+await p.goto('http://localhost:8765/index.html');await p.waitForSelector('#xvLoad',{state:'detached',timeout:250000});await p.waitForTimeout(8000);
+await p.evaluate(()=>{window.__st=[];const o=window.requestAnimationFrame;let n=0;const tick=()=>{window.__st.push([window.__tf||0,window.__tc||0,window.__tu||0]);requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:500});await cdp.send('Profiler.start');
+for(let k=0;k<6;k++){await p.keyboard.down('ArrowUp');if(k%2)await p.keyboard.down('ArrowLeft');await p.waitForTimeout(k%2?600:2500);if(k%2)await p.keyboard.up('ArrowLeft');await p.keyboard.up('ArrowUp')}
+const {profile}=await cdp.send('Profiler.stop');
+const st=await p.evaluate(()=>{const a=window.__st.slice(5);const m=i=>a.reduce((s,x)=>s+x[i],0)/a.length;return {n:a.length,floorMs:+m(0).toFixed(1),wallsPropsEndMs:+m(1).toFixed(1),totalDrawMs:+m(2).toFixed(1),W:window.shopWorld.buffer&&window.shopWorld.buffer()}});
+console.log('stage ms (throttled)',JSON.stringify(st));
+const self={};const nodes=new Map(profile.nodes.map(n=>[n.id,n]));const dt=profile.timeDeltas;let tot=0;
+profile.samples.forEach((id,i)=>{const n=nodes.get(id),cf=n.callFrame,key=(cf.functionName||'(anon)')+' '+(cf.url.split('/').pop().split('?')[0])+':'+cf.lineNumber;self[key]=(self[key]||0)+dt[i];tot+=dt[i]});
+const par=new Map();profile.nodes.forEach(n=>(n.children||[]).forEach(c=>par.set(c,n.id)));const callers={};profile.samples.forEach((id,i)=>{const n=nodes.get(id);if(n.callFrame.functionName==='drawImage'){let p=nodes.get(par.get(id)),k=[];for(let j=0;j<3&&p;j++){k.push((p.callFrame.functionName||'anon')+':'+p.callFrame.url.split('/').pop().split('?')[0]+':'+p.callFrame.lineNumber);p=nodes.get(par.get(p.id))}const key=k.join(' < ');callers[key]=(callers[key]||0)+dt[i]}});console.log('DRAWIMAGE callers');Object.entries(callers).sort((a,b)=>b[1]-a[1]).slice(0,6).forEach(([k,v])=>console.log(Math.round(v/1000)+'ms',k));console.log('total sampled ms',Math.round(tot/1000));
+Object.entries(self).sort((a,b)=>b[1]-a[1]).slice(0,22).forEach(([k,v])=>console.log((v/tot*100).toFixed(1).padStart(5)+'%',Math.round(v/1000)+'ms',k));
+await b.close()})();

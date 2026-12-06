@@ -1,0 +1,11 @@
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const pg=await ctx.newPage();
+const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('http://localhost:8123/index.html?device=ios');await pg.waitForTimeout(3000);
+await pg.click('#basketHint');await pg.waitForTimeout(500);
+await pg.click('button[data-action=inventory]');await pg.waitForTimeout(1500);
+const n=await pg.evaluate(()=>{const b=[...document.querySelectorAll('#panel button')].filter(x=>x.dataset.index!==undefined||x.dataset.open!==undefined||x.dataset.m!==undefined);return b.length+' '+[...document.querySelectorAll('#panel button')].slice(0,12).map(x=>Object.keys(x.dataset).join('/')).join(',')});console.log(n);
+await pg.click('#panel button[data-item]');await pg.waitForTimeout(1500);
+console.log(await pg.evaluate(()=>document.querySelector('#panel h3')?.textContent));
+await pg.screenshot({path:'sv/i-a.png'});
+await pg.evaluate(()=>{const a=document.querySelector('.inspectStats');a&&a.scrollTo(0,99999);document.getElementById('panel').scrollTo(0,99999)});await pg.waitForTimeout(400);await pg.screenshot({path:'sv/i-b.png'});console.log(errs);await b.close()})();

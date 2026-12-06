@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1280,height:720}});
+const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('http://localhost:8123/index.html?tv=0');await pg.waitForTimeout(2800);
+await pg.evaluate(()=>{const p=shopWorld.p;p.x=21.95;p.y=4.9;p.a=-Math.PI/2;shopWorld.draw()});await pg.waitForTimeout(400);await pg.screenshot({path:'n-pc.png'});
+await pg.evaluate(()=>document.getElementById('touch-use').click());await pg.waitForTimeout(700);await pg.screenshot({path:'n-settings.png'});
+await pg.evaluate(()=>document.querySelector('[data-action="close"]').click());await pg.waitForTimeout(300);
+await pg.evaluate(()=>{const p=shopWorld.p;p.x=5.5;p.y=4.8;p.a=-Math.PI/2+.7;shopWorld.draw()});await pg.waitForTimeout(400);await pg.screenshot({path:'n-claw.png'});
+await pg.evaluate(()=>{const bt=document.createElement('button');bt.dataset.action='enterRoom';document.body.append(bt);bt.click()});await pg.waitForTimeout(1500);await pg.screenshot({path:'n-room.png'});
+await pg.evaluate(()=>document.querySelector('[data-action="wake"]').click());await pg.waitForTimeout(1800);
+console.log(await pg.evaluate(()=>JSON.stringify({s:window.render_game_to_text&&JSON.parse(render_game_to_text()).screen,p:JSON.parse(render_game_to_text()).position})));
+await pg.evaluate(()=>{const p=shopWorld.p;p.x=12.5;p.y=4.4;p.a=-Math.PI/2;shopWorld.draw()});await pg.waitForTimeout(5000);await pg.screenshot({path:'n-street.png'});
+console.log(errs.join('|')||'no errors');await b.close()})();

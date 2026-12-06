@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:960,height:540}});
+const log=[];p.on('pageerror',e=>console.log('ERR',e.stack.split('\n').slice(0,3).join(' | ')));
+await p.exposeFunction('rec',(m,v)=>{log.push(m+':'+v)});
+await p.addInitScript(()=>{window.FireTV=true;window.xvNativePrefs={get(){return null},set(){return true},remove(){}};const real=window.prompt;window.prompt=(m,v)=>{if(String(m).startsWith('xv:')){window.rec(m,v);return m==='xv:liveinfo'?'7|0':'ok'}return null}});
+await p.route(/image\.tmdb|api\.themoviedb/,r=>r.abort());
+await p.goto('http://localhost:8765/index.html?tv=1');await p.waitForTimeout(9000);
+await p.evaluate(()=>{const b=document.createElement('button');b.dataset.action='settings';document.body.append(b);b.click()});await p.waitForTimeout(800);console.log('tv',await p.evaluate(()=>document.body.className+' '+location.search));
+console.log(await p.evaluate(()=>{const g=i=>{const e=document.getElementById(i);return e?(e.hidden?'hidden':'shown:'+e.textContent):'none'};return [g('liveBtn'),g('liveResetBtn'),g('liveNote')].join(' | ')}));
+await p.evaluate(()=>document.getElementById('liveBtn')&&document.getElementById('liveBtn').click());
+console.log(log.join(' ; '));await b.close()})();

@@ -1,0 +1,7 @@
+# Xtra-Vision 3D: After Hours — handoff
+- Repo: jayr999/Xtravision-firestick- (live/ manifest v11; APK release "latest"). Artifact: https://claude.ai/artifact/DSZuYr8xzC4xzukqYdbqUr (v228).
+- proj/ = web source of truth (index.html, world.js, app.js, games.js, crash.js, style.css, art/). java/ = Android wrapper (MainActivity, BootReceiver, manifest). tests/ = Playwright sims (tsim5.js, tphone*.js, tprofpos.js, tgrid.js, sweep.sh...). blueprint/ = shop layout for a new renderer.
+- Stick: Fire TV (AFTKM), Fire OS 8.1.8.6, IP 192.168.1.196, ADB debugging ON. Cloud session cannot reach it (private LAN, no adb, package installs off). Routes: link desktop app computer with adb; user-run adb; in-app GitHub update button after one Downloader install of https://github.com/jayr999/Xtravision-firestick-/releases/download/latest/xtravision.apk
+- Done: safe mode, idle blur+DVD logo, coin preload, music on audio clock, update button (Java only syntax-checked), spawn at PC, presets, blueprint, iPhone software default.
+- Not done: true 60fps on stick (best sim 25-35fps, auto detail/art off/lock 60); culling/pop-in cache; window/till speedups; WebGL/native GLES renderer rewrite (staged, test on stick via FPS badge); verify Actions build + install flow on real stick.
+- Sync rule: after editing proj/, copy to fireproj assets/www, pub/, rebuild web.zip if Java changed; sims run sequentially (2 cores).

@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/index.html?tv=1');await p.waitForTimeout(9000);
+await p.evaluate(()=>{const t=document.getElementById('target');document.getElementById('targetArt').src='art/ph-fist.png';document.getElementById('targetArt').hidden=false;document.getElementById('targetTitle').textContent='The Shawshank Redemption';document.getElementById('targetType').textContent='DVD shelf';t.hidden=false;window.__hold=setInterval(()=>{t.hidden=false;document.getElementById('targetArt').hidden=false},30)});
+await p.waitForTimeout(500);await p.screenshot({path:'tv-art.png'});console.log(errs);await b.close()})()

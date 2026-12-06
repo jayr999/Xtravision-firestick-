@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:393,height:760},hasTouch:true,deviceScaleFactor:1});
+p.on('pageerror',e=>console.log('ERR',e.message));
+await p.addInitScript(()=>{localStorage.setItem('xv:v3:picks',JSON.stringify([{id:1,title:'The Matrix',year:'1999',type:'movie'},{id:2,title:'Alien',year:'1979',type:'movie'}]))});
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(2500);
+const open=a=>p.evaluate(w=>{const b=document.createElement('button');b.dataset.action=w;document.body.appendChild(b);b.click()},a);
+await open('coinSetup');await p.waitForTimeout(1200);await p.screenshot({path:'f_coin.png'});
+const cb=p.locator('[data-action=coinChoose]');await cb.scrollIntoViewIfNeeded();console.log('coin vis',await cb.isVisible());
+await p.locator('#turnT').tap();await p.waitForTimeout(900);await p.screenshot({path:'f_coin2.png'});
+await p.evaluate(()=>document.querySelector('#overlay [data-action],#overlay button')&&0);
+await p.reload();await p.waitForTimeout(2500);
+await open('battleSetup');await p.waitForTimeout(800);
+const rb=p.locator('[data-action=lockSpin]');await rb.tap();await p.waitForTimeout(600);await p.screenshot({path:'f_rip.png'});
+console.log('grade',await p.evaluate(()=>document.getElementById('ripGrade')?.textContent));
+await p.waitForTimeout(1500);console.log('after',await p.evaluate(()=>document.querySelector('.eyebrow')?.textContent));
+await p.reload();await p.waitForTimeout(2500);await open('rpsSetup');await p.waitForTimeout(800);await p.locator('button:has-text("Show my choices")').tap();await p.waitForTimeout(600);await p.locator('.rpsCard').nth(1).tap();await p.waitForTimeout(400);await p.screenshot({path:'f_rps.png'});await b.close()})();

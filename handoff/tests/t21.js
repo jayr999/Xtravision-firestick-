@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1280,height:720}});
+const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('http://localhost:8123/index.html?tv=0');await pg.waitForTimeout(2600);
+await pg.evaluate(()=>{const c=document.createElement('canvas');c.id='tc';c.style.cssText='position:fixed;inset:0;width:100vw;height:56vw;z-index:99;background:#000';document.body.appendChild(c);xvRedRoom.start(c,()=>{})});
+await pg.waitForTimeout(800);console.log(await pg.evaluate(()=>document.getElementById('panel')?.dataset.screen));
+await pg.screenshot({path:'../rr1.png'});
+await pg.keyboard.down('w');await pg.waitForTimeout(1400);await pg.keyboard.up('w');await pg.screenshot({path:'../rr2.png'});
+await pg.keyboard.down('ArrowLeft');await pg.waitForTimeout(700);await pg.keyboard.up('ArrowLeft');await pg.screenshot({path:'../rr3.png'});
+console.log(await pg.evaluate(()=>JSON.stringify(xvRedRoom._p())));console.log(errs);await b.close()})();

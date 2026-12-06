@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+const W=+process.argv[2]||960,H=+process.argv[3]||540;
+const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:1});
+await ctx.route(/image\.tmdb|metahub|api\.themoviedb|fonts\.g/,r=>r.abort());
+await ctx.addInitScript(()=>{window.FireTV=true;try{localStorage.setItem('xvFirstRun','1')}catch(e){}});
+const p=await ctx.newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,100)));
+await p.goto('http://localhost:8765/index.html?tv=1&gl=0&debug=1');await p.waitForSelector('#xvLoad',{state:'detached',timeout:100000});await p.waitForTimeout(1500);
+await p.evaluate(()=>window.xvShow('fish'));await p.waitForTimeout(1500);
+await p.screenshot({path:'fish_a.png'});
+const info=await p.evaluate(()=>{const r=e=>{const q=document.querySelector(e);if(!q)return null;const b=q.getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]};return {stage:r('.fishStage'),reel:r('#fishReel'),note:r('#fishNote'),panel:r('#panel'),overlay:r('#overlay'),vh:innerHeight,vw:innerWidth,scroll:[document.documentElement.scrollHeight,document.getElementById('panel')?.scrollHeight]}});
+console.log(JSON.stringify(info));
+for(const k of ['Enter']){await p.keyboard.down(k);await p.waitForTimeout(400);await p.keyboard.up(k)}await p.waitForTimeout(3500);await p.screenshot({path:'fish_b.png'});
+await b.close()})();

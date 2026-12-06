@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});
+await p.addInitScript(()=>{try{localStorage.setItem('xvFirstRun','1')}catch(e){}});
+const c=await p.context().newCDPSession(p);
+await p.goto('http://localhost:8765/index.html?tv=1&scale=1');await p.waitForSelector('#xvLoad',{state:'detached',timeout:90000});await p.waitForTimeout(1500);
+await p.evaluate(()=>{const w=window.shopWorld;w.p.x=4;w.p.y=3;w.p.a=1.0;for(let i=0;i<20;i++){w.p.a+=.01;w.draw()}});
+await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:200});await c.send('Profiler.start');
+await p.evaluate(()=>{const w=window.shopWorld;for(let i=0;i<150;i++){w.p.a+=Math.sin(i/10)*.02;w.draw()}});
+const {profile}=await c.send('Profiler.stop');
+const self={};const byId={};profile.nodes.forEach(n=>byId[n.id]=n);
+const dt=profile.timeDeltas;profile.samples.forEach((id,i)=>{const n=byId[id];const k=n.callFrame.functionName+':'+n.callFrame.lineNumber+':'+n.callFrame.url.split('/').pop();self[k]=(self[k]||0)+dt[i]/1000});
+const tot=Object.values(self).reduce((a,b)=>a+b,0);
+console.log('total ms',tot.toFixed(0));Object.entries(self).sort((a,b)=>b[1]-a[1]).slice(0,14).forEach(([k,v])=>console.log((v/tot*100).toFixed(1)+'%',k));
+await b.close()})();

@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:393,height:760},deviceScaleFactor:2});const pg=await ctx.newPage();
+pg.on('pageerror',e=>console.log('ERR',e.message));
+await pg.goto('http://localhost:8124/page.html');await pg.waitForTimeout(3500);
+await pg.evaluate(()=>{const p=shopWorld.p;p.x=14.9;p.y=21.6;p.a=Math.PI/2;shopWorld.draw()});await pg.waitForTimeout(1200);
+console.log(await pg.evaluate(()=>JSON.stringify(shopWorld.p.hit)));
+await pg.screenshot({path:'sv/b1.png'});
+await pg.evaluate(()=>{shopWorld.p.x=14.9;shopWorld.p.y=21.6;shopWorld.draw()});
+await pg.keyboard.press('Enter');await pg.waitForTimeout(1500);
+await pg.screenshot({path:'sv/b2.png'});
+await ctx.setOffline(true);await pg.waitForTimeout(800);await pg.screenshot({path:'sv/b3.png'});
+await b.close()})();

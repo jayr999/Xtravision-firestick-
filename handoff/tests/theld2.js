@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:720}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{try{localStorage.setItem('xvFirstRun','1')}catch(e){}});
+await p.goto('http://localhost:8765/index.html?tv=1&gl=0');await p.waitForSelector('#xvLoad',{state:'detached',timeout:90000});await p.waitForTimeout(1000);
+await p.evaluate(()=>{const w=window.shopWorld;w.p.hit={kind:'shelf',code:'c',m:{title:'Test Film',year:1999,type:'movie'},d:1};document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))});await p.waitForTimeout(600);
+console.log('held',await p.evaluate(()=>!!document.getElementById('heldDisc')),'focus',await p.evaluate(()=>document.activeElement.dataset.action));
+await p.screenshot({path:'held.png'});
+await p.keyboard.press('ArrowRight');console.log('R',await p.evaluate(()=>document.activeElement.dataset.action));
+await p.keyboard.press('ArrowDown');console.log('D',await p.evaluate(()=>document.activeElement.dataset.action));
+await p.keyboard.press('ArrowUp');console.log('U',await p.evaluate(()=>document.activeElement.dataset.action));
+await p.keyboard.press('Escape');console.log('esc',await p.evaluate(()=>document.activeElement.tagName),await p.evaluate(()=>!!document.getElementById('heldDisc')));
+await p.keyboard.press('Enter');console.log('enter refocus',await p.evaluate(()=>document.activeElement.dataset.action));
+await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');await p.waitForTimeout(500);console.log('after back? held',await p.evaluate(()=>!!document.getElementById('heldDisc')&&document.getElementById('heldDisc').children.length));
+console.log(errs);await b.close()})();
