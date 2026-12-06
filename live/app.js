@@ -660,6 +660,7 @@ function show(kind,options={},remember=false,returnTo=null){if(kind==='shop'){re
  paint(true);focusSoon(kind);wallPlace(kind);window.xvCrumb?.('open '+kind);
 }
 function back(){if($('tip')?.classList.contains('on')&&screen==='shop'){clearTimeout(timer);$('tip').classList.remove('on');return}
+ if(screen==='shop'&&held){heldClear();sfx(false);return}   /* Back closes the picked-up film's box (Add to basket / Inspect / To the TV) instead of opening the menu */
  if(screen==='shop'){show('basket');return}
  if(screen==='stopped')return;
  if(screen==='ipod'&&window.xvIpodBack?.())return;
@@ -1185,7 +1186,7 @@ function basketPaint(out){
  const {out:cells,rows,COLS}=re4Pack(items),cur=items[re4Sel];
  out.innerHTML=`<div class="re4"><div class="re4Head"><b>Your basket</b><span>${items.length} ${items.length===1?'disc':'discs'} · ${COLS*rows-cells.reduce((n,c)=>n+c.w*c.h,0)} free</span></div>
  <div class="re4Main"><div class="re4Grid" style="--cols:${COLS};--rows:${rows}">${cells.map((c,i)=>`<button class="re4Item${i===re4Sel?' sel':''}${c.rot?' rot':''}" data-action="re4Sel" data-choice="${i}" style="grid-column:${c.x+1}/span ${c.w};grid-row:${c.y+1}/span ${c.h}" aria-label="${E(c.m.title)}"><span class="bayCase">${image(c.m,'eager')}</span></button>`).join('')}</div>
- <aside class="re4Info">${cur?`<h3>${E(cur.title)}</h3><p>${E([cur.year,cur.runtime?String(cur.runtime).replace(/\s*min.*/i,'')+' min':''].filter(Boolean).join(' · '))}</p><div class="re4Cmds"><button data-action="re4Inspect" class="primary">Inspect</button><button data-action="carryTV">To the TV</button><button data-action="re4Rotate">Rotate</button><button data-action="re4Drop">Discard</button></div>`:`<h3>Empty</h3><p>Pick a disc off a shelf and choose Add to basket.</p>`}</aside></div>
+ <aside class="re4Info">${cur?`<h3>${E(cur.title)}</h3><p>${E([cur.year,cur.runtime?String(cur.runtime).replace(/\s*min.*/i,'')+' min':''].filter(Boolean).join(' · '))}</p><div class="re4Cmds"><button data-action="re4Inspect" class="primary">Inspect</button><button data-action="carryTV">To the TV</button><button data-action="re4Rotate">Rotate</button><button data-action="re4Drop">Discard</button><button data-action="clearBasket">Discard basket</button></div>`:`<h3>Empty</h3><p>Pick a disc off a shelf and choose Add to basket.</p>`}</aside></div>
  <div id="spotBar" class="spotBar spotMini" hidden></div><div class="re4Cmds re4Games">${[['voteFromBasket','vote','Vote'],['battleSetup','battle','Spin battle'],['coinSetup','chance','Coin flip'],['rpsSetup','rps','Rock paper scissors'],['wheel','wheel','Wheel'],...(basketFromTV?[]:[['claw','claw','Claw']]),['front','front','Go to the entrance']].map(([a,ic,t])=>`<button data-action="${a}">${menuIcon(ic)}<span>${t}</span></button>`).join('')}</div>
 </div>`;
  const sel=out.querySelector('.re4Item.sel');sel?.focus({preventScroll:true});spotBarPaint()   /* Spotify skip and pause in the basket too */
@@ -1193,13 +1194,15 @@ function basketPaint(out){
 function re4Sel_(i){re4Sel=i;basketPaint($('content'))}
 function re4Cur(){return S.dedupe(picks).map(labelMovie)[re4Sel]}
 function re4Rotate(){const m=re4Cur();if(!m)return;const k=m.id||m.title;re4Rot.has(k)?re4Rot.delete(k):re4Rot.add(k);sfx();basketPaint($('content'))}
-function re4Drop(){const m=re4Cur();if(!m)return;const i=picks.findIndex(x=>sameMovie(x,m));if(i>=0)picks.splice(i,1);S.write('picks',picks);syncBasketBadge();sfx(false);basketPaint($('content'))}
+function keepFocus(a){const go=()=>{const c=$('content'),b=c?.querySelector('[data-action="'+a+'"]')||c?.querySelector('.re4Cmds button,button');b?.focus()};go();setTimeout(go,0);setTimeout(go,120)}   /* after a repaint the remote stays on the button just pressed (or the nearest one when the basket is empty) */
+function re4Drop(){const m=re4Cur();if(!m)return;const i=picks.findIndex(x=>sameMovie(x,m));if(i>=0)picks.splice(i,1);S.write('picks',picks);syncBasketBadge();sfx(false);basketPaint($('content'));keepFocus('re4Drop')}
 function re4Inspect(){const m=re4Cur();if(m)openCase(m)}
 function voteFromBasket(){
  vote=newVote();vote.films=S.dedupe(picks).map(labelMovie).filter(m=>m.type==='movie').slice(0,8);
  show('vote',{},true)
 }
-function clearBasket(){picks.length=0;S.write('picks',picks);syncBasketBadge();sfx(false);message('Basket emptied.');basketPaint($('content'))}
+let clearArm=0;function clearBasket(){if(!picks.length)return;const b=$('content')?.querySelector('[data-action="clearBasket"]');if(Date.now()-clearArm>4000){clearArm=Date.now();if(b)b.textContent='Press again to discard all';setTimeout(()=>{if(b&&b.isConnected)b.textContent='Discard basket'},4000);return}   /* two presses, so one stray click does not empty the basket */
+ clearArm=0;picks.length=0;S.write('picks',picks);syncBasketBadge();sfx(false);message('Basket emptied.');basketPaint($('content'));keepFocus('clearBasket')}
 
 /* ------------------------------------------------------- spin battle (beyblade) */
 const pickPool=()=>S.dedupe([...picks.map(labelMovie),...catalogue]).filter(m=>m.type!=='series');
@@ -1298,7 +1301,7 @@ function showCarry(){let t=$('carryTag');if(!carry){t?.remove();return}
 let held=null;
 function showHeld(){let t=$('heldDisc');if(!held){t?.remove();return}
  if(!t){t=document.createElement('div');t.id='heldDisc';['pointerdown','touchstart','mousedown'].forEach(ev=>t.addEventListener(ev,e=>e.stopPropagation()));$('stage').appendChild(t)}
- t.innerHTML=`<div class="heldCase">${image(held,'eager')}</div><div class="heldInfo"><b>${E(held.title)}</b><small>${E(held.year||'')}</small><div class="heldBtns"><button data-action="heldBasket" class="primary heldAdd">＋ Add to basket</button><button data-action="heldInspect">Inspect</button><button data-action="heldTV">To the TV</button><button data-action="heldBack">Put back</button></div>${remote||TV?'<small class="heldHint">◀ ▶ choose · OK confirm · Back keeps walking</small>':''}</div>`}
+ t.innerHTML=`<div class="heldCase">${image(held,'eager')}</div><div class="heldInfo"><b>${E(held.title)}</b><small>${E(held.year||'')}</small><div class="heldBtns"><button data-action="heldBasket" class="primary heldAdd">＋ Add to basket</button><button data-action="heldInspect">Inspect</button><button data-action="heldTV">To the TV</button><button data-action="heldBack">Put back</button></div>${remote||TV?'<small class="heldHint">◀ ▶ choose · OK confirm · Back puts it back</small>':''}</div>`}
 // the up-close box goes away (the film goes back on the shelf) as soon as you walk away from where you picked it up
 let heldAt=null;
 function heldWalkCheck(){if(held&&heldAt&&Math.hypot(p.x-heldAt[0],p.y-heldAt[1])>1.05){heldClear();message('Put back on the shelf.')}}
@@ -2178,6 +2181,8 @@ document.addEventListener('keyup',e=>key(normKey(e.key.length===1?e.key.toLowerC
 window.xvTestLock=false;let testLockT=0;
 function testBanner(on){let b=document.getElementById('xvTestBanner');if(on&&!b){b=document.createElement('div');b.id='xvTestBanner';b.setAttribute('role','status');b.textContent='Claude is testing. The remote is paused for a few minutes.';document.body.appendChild(b)}if(b)b.hidden=!on}
 window.xvTestLockSet=(on,mins=10)=>{window.xvTestLock=!!on;clearTimeout(testLockT);keyMap.clear();if(on)testLockT=setTimeout(()=>window.xvTestLockSet(false),mins*60000);testBanner(!!on);return window.xvTestLock};
+/* Spotify on the remote's play/pause button: press = pause or play, press twice quickly or hold = next song (the iPod screen keeps its own controls) */
+{let spT=0,spHeld=false;const isPP=k=>['MediaPlayPause','MediaPlay','MediaPause','AudioPlay','AudioPause','AudioPlayPause'].includes(k);const spOn=()=>{const s=window.xvSpotify;return !!(s&&s.connected&&s.now&&screen!=='ipod'&&screen!=='trailer')};const spNext=()=>{clearTimeout(spT);spT=0;window.xvSpotify.next();message('Spotify: next song.')};window.addEventListener('keydown',e=>{if(!isPP(e.key)||!spOn()||(window.xvTestLock&&!e.__xvTest))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat){if(!spHeld){spHeld=true;spNext()}return}spHeld=false;if(spT){spNext();return}spT=setTimeout(()=>{spT=0;if(spHeld)return;const s=window.xvSpotify,was=s.playing;s.toggle();message(was?'Spotify paused.':'Spotify playing.')},450)},true)}
 {const block=e=>{if(window.xvTestLock&&!e.__xvTest&&!(document.getElementById('xvCrash')&&['Escape','Back','GoBack','BrowserBack','Backspace'].includes(e.key))){e.stopImmediatePropagation();e.preventDefault()}};window.addEventListener('keydown',block,true);window.addEventListener('keyup',block,true)}
 window.xvTestKey=(k,down=true)=>{window.xvWake?.();return key(normKey(k),!!down)};
 window.xvTestPress=k=>{window.xvWake?.();const n=normKey(k);key(n,true);key(n,false)};
