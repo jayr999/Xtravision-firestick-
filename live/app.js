@@ -1962,6 +1962,10 @@ function settingsPaint(out){
  trackDisplay();
  // the field holds only a key this person entered; the app's built-in key is used whenever it is empty and is never shown
  $('tmdb').value=S.ownTmdb?S.ownTmdb():S.tmdbKey();if(S.builtIn?.tmdb)$('tmdb').placeholder='Built in. Leave empty to use it';
+ /* keys built into the app: users only sign in. The key boxes stay folded away under a drop-down, open only when the app has no key of its own */
+ {const adv=(b,x,open)=>{const B=$(b),X=$(x);if(!B||!X)return;B.onclick=()=>{X.hidden=!X.hidden;B.setAttribute('aria-expanded',String(!X.hidden))};if(open){X.hidden=false;B.hidden=true}};
+  adv('tmdbAdv','tmdbAdvBox',!S.builtIn?.tmdb);if(!S.builtIn?.tmdb&&$('tmdbLead'))$('tmdbLead').textContent='Posters, descriptions and genres come from TMDB. Enter a TMDB key below to load them.';
+  const spIn=!!window.xvSpotify?.builtIn?.();adv('spotAdv','spotAdvBox',!spIn);if($('spotAsk'))$('spotAsk').hidden=!spIn||!!(window.xvSpotify?.clientId?.()&&window.xvSpotify.clientId()!==window.XV_KEYS?.spotifyId);if(!spIn&&$('spotLead'))$('spotLead').textContent='Link Spotify so inspecting a film plays its theme. Needs Spotify Premium and a Spotify app Client ID (below).'}
  const tmdbStatus=()=>setupStatus('tmdbStatus',tmdbNote||(S.builtIn?.tmdb&&!S.ownTmdb()?'Using the app\'s built-in TMDB key.':S.tmdbKey()?S.read('tmdbChecked',false)?'TMDB key saved and tested.':'TMDB key saved. Test it if the connection changes.':'No key entered.'));
  $('tmdbSave').onclick=async()=>{
   const k=$('tmdb').value.trim(), btn=$('tmdbSave');
@@ -2232,16 +2236,24 @@ function focusMove(dir){
  // so they are no longer jumped over in favour of a small button whose centre happens to be nearer.
  const all=focusable(),a=document.activeElement,i=all.indexOf(a);if(i<0){all[0]?.focus();return}
  const r=a.getBoundingClientRect(),horiz=/Left|Right/.test(dir),pos=/Right|Down/.test(dir);
- let best=null,bs=Infinity;
+ // Up/Down go to the NEAREST row first and pick the closest item in it: before, a button lined up further down beat the
+ // row right below (Settings skipped "Load TMDB catalogue", Sign out, the QR buttons, and Up could jump to Close).
+ // Left/Right stay on the row; at its end they stop instead of leaping to the Close button.
+ const c=[];
  for(const el of all){if(el===a)continue;const z=el.getBoundingClientRect();
   const gap=dir==='ArrowRight'?z.left-r.right:dir==='ArrowLeft'?r.left-z.right:dir==='ArrowDown'?z.top-r.bottom:r.top-z.bottom;
   const cr=horiz?(z.left+z.width/2)-(r.left+r.width/2):(z.top+z.height/2)-(r.top+r.height/2);
-  if((pos?cr:-cr)<=2)continue;   // must lie beyond the focused item
+  if((pos?cr:-cr)<=(horiz?2:Math.max(2,r.height*.4)))continue;   // must lie beyond the focused item
   const lo=horiz?Math.max(r.top,z.top):Math.max(r.left,z.left),hi=horiz?Math.min(r.bottom,z.bottom):Math.min(r.right,z.right);
   const cross=hi>lo?0:lo-hi,off=horiz?Math.abs((z.top+z.height/2)-(r.top+r.height/2)):Math.abs(z.left-r.left);
-  const score=Math.max(gap,0)+cross*4+off*.3+(cross>0?500:0);   // same row/column always beats a diagonal neighbour
-  if(score<bs){bs=score;best=el}}
- (best||all[i+(pos?1:-1)])?.focus()
+  c.push({el,gap:Math.max(gap,0),cross,off})}
+ if(!c.length){all[i+(pos?1:-1)]?.focus();return}
+ let pool;
+ if(horiz){pool=c.filter(o=>o.cross===0);if(!pool.length)pool=c.filter(o=>o.cross<r.height*1.5);if(!pool.length)return}
+ else{const body=c.filter(o=>!o.el.closest('.panelHead'));const cv=body.length?body:c;   /* the pinned header (Close) sits on top of whatever has scrolled under it: not a row to step into */
+  const g=Math.min(...cv.map(o=>o.gap));pool=cv.filter(o=>o.gap<=g+14)}
+ const sc=o=>o.gap+o.cross*4+o.off*.3;let best=pool[0];for(const o of pool)if(sc(o)<sc(best))best=o;
+ best.el.focus()
 }
 const moveKeys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'];
 function key(k,down,repeat=false){
@@ -2399,17 +2411,17 @@ function warmBay(code){
 function updateHUD(force=false){
  heldWalkCheck();
  {const n=(typeof picks!=='undefined'&&picks)?picks.length:0;if(window.__pn>0&&n===0&&carry){carry=null;showCarry()}window.__pn=n}   // emptying the basket drops the 'carrying … to the big TV' tag
- const zone=world.sd[p.zone], hit=p.hit, tgt=hit?.m?.title||({shelf:world.sd[hit?.code]?.[0],trailer:'Trailer TV',browse:'Reviews & lists screen',centreTV:carry?`Play ${carry.title}`:'Big screen TV',terminal:'Windows 97 PC',ipod:'iPod music player',map:'Store map · fast travel',snacks:'Popcorn & snacks',door:world.door()?'Close front door':'Open front door',claw:'Xtra-Grab claw machine',deal:world.sd[hit?.code]?.[0]}[hit?.kind]||''), target=hit?hit.kind+tgt:'';
+ const zone=world.sd[p.zone], hit=p.hit, tgt=hit?.m?.title||({shelf:world.sd[hit?.code]?.[0],trailer:'Trailer TV',browse:'Reviews & lists screen',centreTV:carry?`Play ${carry.title}`:'Big screen TV',terminal:'Windows 97 PC',ipod:'iPod music player',map:'Store map · fast travel',snacks:'Popcorn & snacks',door:world.door()?'Close front door':'Open front door',claw:'Xtra-Grab claw machine',deal:world.sd[hit?.code]?.[0]}[hit?.kind]||''), emptyBay=hit?.kind==='shelf'&&!hit.m&&hit.code&&hit.code!=='b'&&!catalogue.some(m=>!m.noArt&&(m.displayShelf===hit.code||m.alsoOn?.includes(hit.code))), target=hit?hit.kind+tgt+(emptyBay?'!':''):'';   /* a bay with nothing on it at all: the prompt says how to stock it */
  if(zone&&(force||area!==p.zone)){area=p.zone;$('area').textContent=zone[0];$('areaLine').textContent=zone[1];if(Shelving.bays[p.zone]||p.zone==='b')warmBay(p.zone)}
  $('reticle').style.top=`${(shelfLock()?(p.aimY??.5):(hit?.aim||.5))*100}%`;$('reticle').style.left=`${(p.aimX??.5)*100}%`;   // the aiming dot follows the picked case
  if(force||targetKey!==target){targetKey=target;$('target').hidden=!tgt;$('reticle').style.opacity=tgt?'1':'.52';
   $('targetType').textContent=hit?.code==='b'?'Clearance':({shelf:'DVD shelf',poster:'Wall poster',door:'High street',snacks:'Concessions',trailer:'Preview station',browse:'Trakt & Letterboxd',centreTV:'Movie night',terminal:'Store PC',ipod:'Shop music',map:'Find your way',claw:'Free play arcade',deal:'Promotional poster'}[hit?.kind]||'');
   const select=remote?'Select':matchMedia('(pointer: coarse)').matches?'Tap SELECT':'Enter';
   const verb=hit?.kind==='shelf'&&hit.m&&hit.code!=='b'&&(hit.d??9)<1.35?'inspect':hit?.kind==='shelf'&&hit.code==='b'?'go fishing':hit?.kind==='shelf'||hit?.kind==='b'?'browse':hit?.kind==='door'?'door':hit?.kind==='trailer'||hit?.kind==='browse'?(hit.kind==='browse'?'browse':'watch'):hit?.kind==='trailer'?'watch':hit?.kind==='centreTV'?(carry?'play':'look'):hit?.kind==='map'?'open map':'inspect';
-  {const im=$('targetArt'),u=hit?.m&&(hit.m.poster||hit.m.localPoster);if(im){if(u){if(im.dataset.u!==u){im.dataset.u=u;im.hidden=true;im.onload=()=>{if(im.dataset.u===u)im.hidden=false};im.onerror=()=>{im.hidden=true};im.removeAttribute('src');im.src=u}}else{im.hidden=true;im.dataset.u=''}}}   /* the old picture never shows under a new title: hidden until the right one has loaded */$('targetTitle').textContent=tgt;$('targetKey').textContent=`${select} · ${verb}`;{const fc=$('focusCard');if(fc){fc.hidden=!tgt||screen!=='shop'||!overlay.hidden;$('fcTitle').textContent=tgt||'';$('fcType').textContent=$('targetType').textContent;$('fcKey').textContent=`${select} · ${verb}`}}
+  {const im=$('targetArt'),u=hit?.m&&(hit.m.poster||hit.m.localPoster);if(im){if(u){if(im.dataset.u!==u){im.dataset.u=u;im.hidden=true;im.onload=()=>{if(im.dataset.u===u)im.hidden=false};im.onerror=()=>{im.hidden=true};im.removeAttribute('src');im.src=u}}else{im.hidden=true;im.dataset.u=''}}}   /* the old picture never shows under a new title: hidden until the right one has loaded */$('targetTitle').textContent=tgt;$('targetKey').textContent=emptyBay?'Empty: link Trakt, then TMDB in Settings':`${select} · ${verb}`;{const fc=$('focusCard');if(fc){fc.hidden=!tgt||screen!=='shop'||!overlay.hidden;$('fcTitle').textContent=tgt||'';$('fcType').textContent=$('targetType').textContent;$('fcKey').textContent=`${select} · ${verb}`}}
    // button prompt in the style of big open-world games: a round button glyph and the action, popping up while something is in reach
    {let pr=$('xvPrompt');if(!pr){pr=document.createElement('div');pr.id='xvPrompt';pr.setAttribute('aria-hidden','true');pr.innerHTML='<span class="pBtn"></span><span class="pTxt"><b></b><small></small></span>';$('stage').appendChild(pr)}
-    pr.classList.toggle('on',!!tgt&&screen==='shop'&&overlay.hidden);if(tgt){pr.querySelector('.pBtn').textContent=remote?'OK':matchMedia('(pointer: coarse)').matches?'TAP':'⏎';pr.querySelector('b').textContent=verb[0].toUpperCase()+verb.slice(1);pr.querySelector('small').textContent=tgt}}
+    pr.classList.toggle('on',!!tgt&&screen==='shop'&&overlay.hidden);if(tgt){pr.querySelector('.pBtn').textContent=remote?'OK':matchMedia('(pointer: coarse)').matches?'TAP':'⏎';pr.querySelector('b').textContent=emptyBay?'Empty shelf: link Trakt, then TMDB':verb[0].toUpperCase()+verb.slice(1);pr.querySelector('small').textContent=emptyBay?tgt+' · Settings, Accounts':tgt}}
  }
  const {minute,period}=world.clock(), current=Math.floor(minute);
  if(force||clockKey!==`${current}${period}`){clockKey=`${current}${period}`;$('storeTime').textContent=`${String(current/60|0).padStart(2,'0')}:${String(current%60).padStart(2,'0')}`;$('storePeriod').textContent=period;$('weatherIcon').textContent=period==='Night'?'☾':'☀'}

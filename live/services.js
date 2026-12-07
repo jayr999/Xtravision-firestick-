@@ -175,7 +175,7 @@ async function loadDetails(m,{refresh=false,knownId,persist=true}={}){
  pending.set(slot,{key,promise});
  try{return await promise}finally{if(pending.get(slot)?.promise===promise)pending.delete(slot)}
 }
-const TRAKT='https://api.trakt.tv';
+const TRAKT='https://api.trakt.tv',TRAKT_AUTH='https://auth.trakt.tv';   /* Trakt: every OAuth call (device code, token, refresh, revoke) goes to auth.trakt.tv */
 // The built-in Trakt app: its secret ships only if no proxy is set up; with XK.traktProxy the secret stays on the proxy.
 const builtInSecret=c=>c&&c===XK.traktId&&!XK.traktProxy?(XK.traktSecret||''):'';
 let client=read('traktClient','')||XK.traktId||'',secret=read('traktSecret','')||builtInSecret(client),token=read('traktToken',null);
@@ -191,7 +191,7 @@ async function trakt(path,opt={}){
  const headers={'Content-Type':'application/json','trakt-api-key':client,'trakt-api-version':'2'};
  if(opt.auth&&token?.access_token)headers.Authorization='Bearer '+token.access_token;
  // token exchanges for the built-in app go through the proxy, which adds the client secret
- const base=opt.secretCall&&viaProxy()?String(XK.traktProxy).replace(/\/+$/,''):TRAKT;
+ const base=opt.secretCall&&viaProxy()?String(XK.traktProxy).replace(/\/+$/,''):path.startsWith('/oauth/')?TRAKT_AUTH:TRAKT;
  return request(base+path,{headers,cache:'no-store',method:opt.data?'POST':'GET',...(opt.data?{body:JSON.stringify(opt.data)}:{})})   /* always fresh: a cached answer hid films just added on Trakt */
 }
 const authData=()=>({client_id:client,...(secret&&!viaProxy()?{client_secret:secret}:{})});

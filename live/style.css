@@ -1733,3 +1733,5 @@ body.xvIdleOn .xvBar .xvLogo{transform:translateX(calc(50vw - 50% - 10px))}
 #xvLoad .ldBar>i,#xvLoad .ldBar::before,#xvLoad .ldBar::after{transition:opacity .2s,filter .25s!important}#xvLoad .ldEmb{transition:none!important}
 /* idle screen: no Browse prompt or shelf name card over the picture */
 body.xvIdleOn #xvPrompt,body.xvIdleOn #target{visibility:hidden!important;opacity:0!important}
+
+.spotAsk{font-size:.82em;opacity:.8;margin:.35em 0 0}

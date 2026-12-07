@@ -36,7 +36,7 @@ function sleeve(kind,m,format,im){
   if(!crop(0,0,w,445)){c.fillStyle=gold;c.fillRect(0,0,w,9);c.font='800 43px Barlow,sans-serif';wrap(c,m.title,20,110,280,49,5)}
   const glare=c.createLinearGradient(0,0,w,180);glare.addColorStop(0,'#fff3ce47');glare.addColorStop(.30,'#fff3ce12');glare.addColorStop(.48,'#fff3ce00');c.fillStyle=glare;c.fillRect(0,0,w,445);
   window.xvDrawRating?.(c,12,12,58,window.xvRating?.(m));
-  c.fillStyle='#0a0d15';c.fillRect(0,445,w,35);c.fillStyle='#e6bd61';c.fillRect(0,444,w,2);c.fillStyle='#faf1db';c.font='800 20px Barlow,sans-serif';c.fillText(format,11,470,146);c.fillStyle=gold;c.fillText('XTRA-VISION',193,470,116);
+  c.fillStyle='#0a0d15';c.fillRect(0,444,w,36);   /* no gold line between the cover art and the format strip */c.fillStyle='#faf1db';c.font='800 20px Barlow,sans-serif';c.fillText(format,11,470,146);c.fillStyle=gold;c.fillText('XTRA-VISION',193,470,116);
  }else if(kind==='back'){
   const fg='#f3c876',ink='#fff0d0',soft='#e7ddc7';
   // three "screen grabs" cropped from the artwork
@@ -64,7 +64,7 @@ function sleeve(kind,m,format,im){
   c.save();c.translate(w,0);c.scale(-1,1);/* spine UVs are mirrored on the mesh; pre-flip so the print reads correctly */
   let sg=c.createLinearGradient(0,0,w,0);sg.addColorStop(0,'#0c1018');sg.addColorStop(.5,'#1a2130');sg.addColorStop(1,'#0c1018');c.fillStyle=sg;c.fillRect(0,0,w,h);
   c.fillStyle=gold;c.fillRect(0,0,w,14);c.fillRect(0,h-14,w,14);
-  c.fillStyle='#f3cf7c55';c.fillRect(8,20,2,h-40);c.fillRect(w-10,20,2,h-40);
+
   // title: upper-case condensed type, centred on the spine in both directions, reading top to bottom
   const FONT='"Barlow Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif';
   const title=String(m.title||'').toUpperCase(),top=26,bot=h-78,avail=bot-top;

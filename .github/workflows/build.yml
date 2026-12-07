@@ -22,6 +22,16 @@ jobs:
             if [ -f "$z" ]; then unzip -q -o "$z" -d src; fi
           done
 
+      - name: Built-in service keys (from repository secrets; the committed keys.js stays empty)
+        env:
+          XV_TMDB: ${{ secrets.XV_TMDB }}
+          XV_TRAKT_ID: ${{ secrets.XV_TRAKT_ID }}
+          XV_TRAKT_SECRET: ${{ secrets.XV_TRAKT_SECRET }}
+          XV_TRAKT_PROXY: ${{ secrets.XV_TRAKT_PROXY }}
+          XV_SPOTIFY_ID: ${{ secrets.XV_SPOTIFY_ID }}
+        run: |
+          node -e "const e=process.env,s=v=>JSON.stringify(v||'');require('fs').writeFileSync(process.argv[1],'window.XV_KEYS = { tmdb: '+s(e.XV_TMDB)+', traktId: '+s(e.XV_TRAKT_ID)+', traktSecret: '+s(e.XV_TRAKT_SECRET)+', traktProxy: '+s(e.XV_TRAKT_PROXY)+', spotifyId: '+s(e.XV_SPOTIFY_ID)+' };\n');for(const k of ['XV_TMDB','XV_TRAKT_ID','XV_SPOTIFY_ID'])console.log(k+': '+(e[k]?'set':'not set'))" src/app/src/main/assets/www/keys.js
+
       - name: Prune files the TV does not use (see prune.txt)
         run: |
           cd src/app/src/main/assets/www
