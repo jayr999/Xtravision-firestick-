@@ -11,8 +11,14 @@ function read(k,def){
  if(MIRROR.has(k)){const value=nm.get()[k];if(value!=null){box[k]=value;return value}}
  return def
 }
+/* big caches that can always be fetched again: kept on the device only, never copied through the Android bridge.
+   Sending the 3.6 MB film-details cache into SharedPreferences on every new film froze the shop for a moment each time (Dec 2026). */
+const BIG=new Set(['tmdbMetaV2','tmdbStock','artOk','artless2','tmdbChecked']);
+try{if(disk&&ls&&ls.getItem('xvBigOff')!=='1'){for(const k of BIG){if(k==='tmdbMetaV2')continue;const raw=disk.get(k);if(raw!=null){if(ls.getItem('xv:v3:'+k)==null)try{ls.setItem('xv:v3:'+k,raw)}catch{}disk.remove(k)}}ls.setItem('xvBigOff','1')}}catch{}   // one time: take the caches back out of the Android copy
 function write(k,v){
  box[k]=v;
+ if(k==='tmdbMetaV2'){metaSave();return true}
+ if(BIG.has(k)){try{ls?.setItem('xv:v3:'+k,JSON.stringify(v))}catch{}return true}
  try{ls?.setItem('xv:v3:'+k,JSON.stringify(v))}catch{}
  if(MIRROR.has(k))nm.set(k,v);
  if(!disk)return false;
@@ -75,7 +81,32 @@ async function tmdb(route,params={},key=tmdbKey){
  const response=await request(`${TM}${route}?${qp}`,{headers});if(!response.ok)throw Object.assign(Error(`TMDB returned ${response.status}. Check the key or try again.`),{status:response.status});
  return response.json()
 }
-const dbCache=Object.assign(Object.create(null),read('tmdbMetaV2',{})), pending=new Map(), dbAliases=new Map();
+/* Film details live in IndexedDB on the device's storage: saving no longer stringifies megabytes on the main thread,
+   and they no longer fill local storage (which is capped at a few MB; once full, new details silently stopped saving
+   and were downloaded again on every start). One record per film, and only the films that changed are written, a few
+   seconds after the last change and a couple of hundred at a time: writing the whole cache as one value took ~270 ms on the stick. */
+const metaDB=(()=>{let op=null;const open=()=>op||(op=new Promise((res,rej)=>{const r=indexedDB.open('xv-meta',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('d'))d.createObjectStore('d')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const req=(st,mode,f)=>open().then(db=>new Promise(r=>{const t=db.transaction(st,mode),s=t.objectStore(st);let out;const q=f(s);if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>r(mode==='readonly'?out:true);t.onerror=t.onabort=()=>r(mode==='readonly'?undefined:false)})).catch(()=>mode==='readonly'?undefined:false);
+ return{
+  legacy:()=>req('kv','readonly',s=>s.get('tmdbMetaV2')),dropLegacy:()=>req('kv','readwrite',s=>{s.delete('tmdbMetaV2')}),
+  all:()=>Promise.all([req('d','readonly',s=>s.getAllKeys()),req('d','readonly',s=>s.getAll())]).then(([k,v])=>k&&v&&k.length===v.length?[k,v]:null),
+  putMany:list=>req('d','readwrite',s=>{for(const [k,v] of list)s.put(v,k)})}})();
+const legacyMeta=read('tmdbMetaV2',null);delete box.tmdbMetaV2;
+const dbCache=Object.assign(Object.create(null),legacyMeta||{}), pending=new Map(), dbAliases=new Map();
+let metaT=0,metaLoaded=false,metaAll=!!legacyMeta,metaBusy=false,metaLegacyKV=false;const metaDirty=new Set();
+function metaSave(slot){if(slot)metaDirty.add(slot);else metaAll=true;if(!metaLoaded)return;clearTimeout(metaT);metaT=setTimeout(metaFlush,4000)}
+async function metaFlush(){if(!metaLoaded||metaBusy||(!metaAll&&!metaDirty.size))return;metaBusy=true;clearTimeout(metaT);
+ const slots=metaAll?Object.keys(dbCache):[...metaDirty];metaAll=false;metaDirty.clear();let ok=true;
+ try{for(let i=0;i<slots.length;i+=200){ok=(await metaDB.putMany(slots.slice(i,i+200).filter(s=>dbCache[s]).map(s=>[s,dbCache[s]])))&&ok;if(i+200<slots.length)await new Promise(r=>setTimeout(r,40))}}catch{ok=false}
+ if(ok){try{ls?.removeItem('xv:v3:tmdbMetaV2')}catch{}try{disk?.remove?.('tmdbMetaV2')}catch{}if(metaLegacyKV){metaLegacyKV=false;metaDB.dropLegacy()}}
+ else{try{ls?.setItem('xv:v3:tmdbMetaV2',JSON.stringify(dbCache))}catch{}}
+ metaBusy=false;if(metaAll||metaDirty.size)metaSave()}
+addEventListener('pagehide',()=>{metaFlush()});document.addEventListener('visibilitychange',()=>{if(document.hidden)metaFlush()});
+const metaReady=Promise.all([metaDB.all(),metaDB.legacy()]).then(([rows,old])=>{
+ if(rows)for(let i=0;i<rows[0].length;i++){const s=rows[0][i];if(!dbCache[s]){dbCache[s]=rows[1][i];indexRecord(s,rows[1][i])}}
+ if(old&&typeof old==='object'){metaLegacyKV=true;metaAll=true;for(const s in old)if(!dbCache[s]){dbCache[s]=old[s];indexRecord(s,old[s])}}   // the one-value copy an earlier test build wrote
+ metaLoaded=true;if(metaAll||metaDirty.size)metaFlush();   // first run of this version: move the old copy across, then free local storage and the Android copy
+ try{window.dispatchEvent(new Event('xvmeta'))}catch{}});
 function indexRecord(slot,record){
  if(!record?.db)return;
  const type=slot.split(':',1)[0];
@@ -91,7 +122,7 @@ function cacheSlot(m,hint){
  return keys.find(k=>dbCache[k])||(!keys.length&&record?name:getId(m));
 }
 const lookup=(m,hint)=>dbCache[cacheSlot(m,hint)]||null;
-function saveDetails(){return write('tmdbMetaV2',dbCache)}
+function saveDetails(){if(metaDirty.size)metaSave(metaDirty.values().next().value);return true}   // only the films that changed are written
 function cacheMovie(m,record=lookup(m)){
  if(!record?.db)return m;
  return {...m,...(m.type!=='series'&&record.db.seasons>0?{type:'series'}:{}),id:record.imdb||m.id,tmdb:record.id,db:record.db,   /* logged as a film but TMDB knows it as a show (Cowboy Bebop): a TV box set */
@@ -159,6 +190,7 @@ let type=typeOf(m)==='series'?'tv':'movie';const direct=Number(knownId||m.tmdb)>
   genre:{id,genres,language:j.original_language||match.original_language||'',origin:j.origin_country||j.production_countries?.map(x=>x.iso_3166_1)||match.origin_country||[]}};
 }
 async function loadDetails(m,{refresh=false,knownId,persist=true}={}){
+ if(!metaLoaded)await metaReady;   // saved details first: never download what is already on the device
  const key=tmdbKey, slot=cacheSlot(m,knownId), before=dbCache[slot];
  if(!refresh&&before)return before;
  if(!key)throw Error('Add a TMDB key in Settings first.');
@@ -168,8 +200,8 @@ async function loadDetails(m,{refresh=false,knownId,persist=true}={}){
   if(key!==tmdbKey)throw Error('The TMDB key changed. Load again when ready.');
   if(result.missing&&before?.db)return before; // a failed refresh must not erase a saved title
   if(before?.db){for(const [alias,s] of dbAliases)if(s===slot)dbAliases.delete(alias)}
-  dbCache[slot]=result;indexRecord(slot,result);
-  if(persist)saveDetails();
+  dbCache[slot]=result;indexRecord(slot,result);metaDirty.add(slot);
+  if(persist)metaSave(slot);
   return result
  })();
  pending.set(slot,{key,promise});

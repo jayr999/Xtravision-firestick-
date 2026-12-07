@@ -2,8 +2,8 @@
 (()=>{
 'use strict';
 const REMOTE=/^https:\/\/(images\.metahub\.space|image\.tmdb\.org|live\.metahub\.space|episodes\.metahub\.space)\//;
-const TV=!!window.FireTV,SMALLW=256,NAME=TV?'xv-posters-s1':'xv-posters-v1',MAX=TV?3000:2000,MEMCAP=TV?420:800,mem=new Map(),inflight=new Map();let puts=0;
-/* more covers kept on disk (shrunk, ~15 KB each on the stick: about 45 MB for 3000) so they are not downloaded and decoded again;
+const TV=!!window.FireTV,SMALLW=256,NAME=TV?'xv-posters-s1':'xv-posters-v1',MAX=TV?12000:4000,MEMCAP=TV?420:800,mem=new Map(),inflight=new Map();let puts=0;
+/* every cover kept on disk (shrunk, ~15 KB each on the stick: about 180 MB for 12000, room for every shelf and list; was 3000, fewer than the shop stocks, so covers were thrown away and fetched again) so they are not downloaded and decoded again;
    the in-memory copies are capped and the oldest let go, so memory stays flat however long you browse */
 function remember(src,url){mem.delete(src);mem.set(src,url);if(mem.size>MEMCAP){for(const [k,u] of mem){if(mem.size<=MEMCAP-40)break;mem.delete(k);try{URL.revokeObjectURL(u)}catch(e){}}}}
 // On a Fire Stick covers are stored already shrunk (about 15 KB each instead of 60+): less storage, less to decode, quicker reboots.
@@ -24,7 +24,7 @@ async function open(){
  if(backend)return backend;
  try{if(window.caches){const c=await caches.open(NAME);backend={
   async get(k){const r=await c.match(k);return r?await r.blob():null},
-  async put(k,b){await c.put(k,new Response(b,{headers:{'content-type':b.type||'image/jpeg'}}));if(++puts%40)return;const keys=await c.keys();if(keys.length>MAX)for(const q of keys.slice(0,keys.length-MAX))await c.delete(q)}};return backend}}catch(e){}
+  async put(k,b){await c.put(k,new Response(b,{headers:{'content-type':b.type||'image/jpeg'}}));if(++puts%250)return;const keys=await c.keys();if(keys.length>MAX)for(const q of keys.slice(0,keys.length-MAX))await c.delete(q)}};return backend}}catch(e){}
  try{const db=await idb();backend={
   get:k=>new Promise(r=>{const q=db.transaction('p').objectStore('p').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}),
   put:(k,b)=>new Promise(r=>{const t=db.transaction('p','readwrite');t.objectStore('p').put(b,k);t.oncomplete=()=>r();t.onerror=()=>r()})};return backend}catch(e){}
@@ -68,7 +68,7 @@ window.xvClearCaches=async()=>{
  mem.clear();inflight.clear();backend=null;
  try{if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch{}
  try{await new Promise(r=>{const q=indexedDB.deleteDatabase(TV?'xv-posters-s':'xv-posters');q.onsuccess=q.onerror=q.onblocked=()=>r()})}catch{}
- try{for(const k of ['xv:v3:shelfCacheV3','xv:v3:genreIndexV1','xv:v3:tmdbMetaV2'])localStorage.removeItem(k)}catch{}
+ try{indexedDB.deleteDatabase('xv-meta')}catch{}try{for(const k of ['xv:v3:shelfCacheV3','xv:v3:genreIndexV1','xv:v3:tmdbMetaV2'])localStorage.removeItem(k)}catch{}
  let after=0;try{const e=await navigator.storage?.estimate?.();after=e?.usage||0}catch{}
  return {before:freed,after}
 };

@@ -1833,6 +1833,9 @@ function storageStatus(){
  setupStatus('saveStatus',TV&&native?errors?'Some changes could not be written to this Fire TV. Check available storage.':'Settings, connections and imported shelves are saved on this Fire TV.':TV?'This build could not open device storage. Changes will last for this visit only.':'Browser preview: settings, account connections and imports last for this visit only. Use the Fire TV app to save them.')
 }
 function sortStatus(){
+ /* while titles are loading only the progress line changes: counting every title (a full dedupe of the catalogue and two lookups each)
+    ran after every batch of three and cost the stick 100+ ms a time, a hitch in the walk every half second (Dec 2026) */
+ if(sortJob&&sortResult){setupStatus('sortStatus',sortResult);if($('tmdbSort')){$('tmdbSort').disabled=true;$('tmdbRefresh').disabled=true}return}
  const items=rawCatalogue(), checked=items.filter(titleRecord).length, saved=items.filter(m=>titleRecord(m)?.db).length;
  setupStatus('sortStatus',sortResult||`${saved} of ${items.length} titles have saved TMDB details.${checked>saved?` ${checked-saved} checked with no match.`:''}`);
  if($('tmdbSort')){
@@ -2646,7 +2649,7 @@ function step(dt){
  window.xvShelfBoost=shelfLock();   /* world.js draws a sharper picture while you browse a shelf */
  world.clock(dt);heldBasket.style.visibility=screen==='shop'?'visible':'hidden';
  if(screen!=='shop'||grabbing){pollPad(true);setWalking(false);return}
- const gp=pollPad();let fw=clamp(k('ArrowUp')+k('w')-k('ArrowDown')-k('s')+joy.y+gp.y),tu=clamp(k('ArrowRight')-k('ArrowLeft')+joy.x+gp.turn),sd2=clamp(k('d')-k('a')+gp.x);if(fw||tu||sd2)window.xvMoveT=performance.now();if((fw||tu||sd2)&&screen==='shop'&&(!audio||audio.state!=='running'))window.xvUnlock?.();{const lk=shelfLock();if(lk)tu=0;/* only when facing the shelf front (shelves run along x): at an aisle end, looking at the wall past an end cap used to lock walking */if(lk){sd2=0;const ay=p.aimY??.5;if(fw>0)p.aimY=Math.max(.2,ay-fw*dt*.55);else if(fw<0&&ay<.8){p.aimY=Math.min(.8,ay-fw*dt*.55);fw=0}   /* locked at a shelf: up/down picks the DVD row; keep pressing down past the bottom row to step away */ if(fw>0)fw=0}else if(remote&&screen==='shop'&&!(p.hit?.kind==='shelf')){if(p.aimY!=null&&Math.abs((p.aimY??.5)-.5)>.01)p.aimY=.5;if(p.aimX!=null&&Math.abs((p.aimX??.5)-.5)>.01)p.aimX=.5}}world.update(dt,fw,tu,sd2);setWalking(Math.abs(fw)+Math.abs(sd2)>.08)
+ const gp=pollPad();let fw=clamp(k('ArrowUp')+k('w')-k('ArrowDown')-k('s')+joy.y+gp.y),tu=clamp(k('ArrowRight')-k('ArrowLeft')+joy.x+gp.turn),sd2=clamp(k('d')-k('a')+gp.x);if(fw||tu||sd2)window.xvMoveT=performance.now();if((fw||tu||sd2)&&screen==='shop'&&(!audio||audio.state!=='running'))window.xvUnlock?.();{const lk=shelfLock();if(lk){tu=0;world.stopTurn?.()}   /* locked on a shelf: no eased turn left over to drift the view *//* only when facing the shelf front (shelves run along x): at an aisle end, looking at the wall past an end cap used to lock walking */if(lk){sd2=0;const ay=p.aimY??.5;if(fw>0)p.aimY=Math.max(.2,ay-fw*dt*.55);else if(fw<0&&ay<.8){p.aimY=Math.min(.8,ay-fw*dt*.55);fw=0}   /* locked at a shelf: up/down picks the DVD row; keep pressing down past the bottom row to step away */ if(fw>0)fw=0}else if(remote&&screen==='shop'&&!(p.hit?.kind==='shelf')){if(p.aimY!=null&&Math.abs((p.aimY??.5)-.5)>.01)p.aimY=.5;if(p.aimX!=null&&Math.abs((p.aimX??.5)-.5)>.01)p.aimX=.5}}world.update(dt,fw,tu,sd2);setWalking(Math.abs(fw)+Math.abs(sd2)>.08)
 }
 // one bad frame must never stop the game: the loop always schedules the next frame (an error in the HUD used to freeze
 // all movement for good, e.g. when facing a wall poster, whose zone has no area name)

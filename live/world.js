@@ -1040,7 +1040,7 @@ const shelf=(code,part)=>{const SS=window.FireTV?.5:1;return texture(256*SS,256*
 })};
 const bannerPool=new Map();   // category code -> 10 film posters, rebuilt whenever the stock changes
 const FEATURED={N:'Alien',A:'Die Hard',H:'The Shining',C:'Superbad',W:'Toy Story',n:'Spirited Away',D:'The Godfather',X:'Heat',Z:'Se7en',R:'Titanic',S:'The Lord of the Rings: The Fellowship of the Ring',Q:'Apocalypse Now',J:'Unforgiven',E:'Raiders of the Lost Ark',Y:'Chinatown',M:'La La Land',I:'Casablanca'};
-const bannerPosters=(code)=>{let e=bannerPool.get(code);if(!e||(e.rev!==rev&&_fnow-e.t>2000)){   /* rev moves almost every frame while covers paint: rebuild at most every 2 s */
+let bannerBud=0;const bannerPosters=(code)=>{let e=bannerPool.get(code);if(!e||(e.rev!==rev&&_fnow-e.t>20000&&bannerBud-->0)){   /* rev moves almost every frame while covers paint: rebuild a bay's pick at most every 20 s and one bay a frame (each rebuild walks every shelf in the shop: at 2 s, some bay was rebuilding nearly every frame on the stick) */
  const seen=new Set(),list=[],take=(mp,ok)=>{for(const [k,arr] of mp){if(!Array.isArray(arr))continue;for(const m of arr){if(m&&m.title&&!seen.has(m.title)&&ok(m)){seen.add(m.title);list.push(m)}if(list.length>=240)return}}};   /* films that stand in this bay, front or back of the unit (back-side bays such as Sci-Fi had no tiles of their own and fell back to any film in the shop) */const inBay=m=>m.displayShelf===code||m.alsoOn?.includes(code),ofGenre=m=>m.shelves?.includes(code)&&m.displayShelf!=='x';take(faces,inBay);if(list.length<40)take(facesBack,inBay);if(!list.length){take(faces,ofGenre);take(facesBack,ofGenre)}{const sc=m=>(m.shelf===code?1e7:0)+((m.shelves||[])[0]===code?5e6:0)+(+m.db?.votes||0);list.sort((a,b)=>sc(b)-sc(a))}   /* the banner shows what the bay is about: films whose main genre is this bay first, best known first (it used to take whichever came first, so Comedy showed Green Book) */const fw=FEATURED[code];if(fw){const fi=list.findIndex(m=>m.title.toLowerCase()===fw.toLowerCase());if(fi>0)list.unshift(...list.splice(fi,1))}{const w=list.filter(m=>m.bg||m.db?.backdrop);if(w.length&&w.length<list.length)list.splice(0,list.length,...w,...list.filter(m=>!(m.bg||m.db?.backdrop)))}if(list.length>10)list.length=10;   /* looked through 40 for ones with a wide still: personal bays often start with films that have none */if(list.length)for(let i=0;list.length<10;i++)list.push(list[i%list.length]);e={rev,list,t:_fnow};bannerPool.set(code,e)}return e.list};
 let rev=0,last=null,physicalStock=[];
 function invalidate(){rev++}
@@ -1532,8 +1532,11 @@ function update(dt,mv,turn,strafe){
   if(best){p.x=best[0];p.y=best[1]}
  }
  door=Math.abs(p.x-11.5)<1.55&&p.y<4.65;
- p.a=(p.a+turn*dt*1.95)%(PI*2);const x=(Math.cos(p.a)*mv-Math.sin(p.a)*strafe)*dt*2.45,y=(Math.sin(p.a)*mv+Math.cos(p.a)*strafe)*dt*2.45;const ox0=p.x,oy0=p.y;if(free(p.x+x,p.y))p.x+=x;if(free(p.x,p.y+y))p.y+=y;stride+=Math.hypot(p.x-ox0,p.y-oy0);if(stride>.7){stride=0;try{window.xvStep&&window.xvStep()}catch{}}}
-let stride=0;
+ /* turning eases in and out (about a tenth of a second) instead of jumping straight to full speed and stopping dead: the D-pad is
+    all-or-nothing, and with the shelves close up that jump read as a jerk. Touch and mouse look set p.a directly and are untouched. */
+ turnV+=(turn-turnV)*Math.min(1,dt*(Math.abs(turn)>Math.abs(turnV)?11:16));if(Math.abs(turnV)<.004&&!turn)turnV=0;
+ p.a=(p.a+turnV*dt*1.95)%(PI*2);const x=(Math.cos(p.a)*mv-Math.sin(p.a)*strafe)*dt*2.45,y=(Math.sin(p.a)*mv+Math.cos(p.a)*strafe)*dt*2.45;const ox0=p.x,oy0=p.y;if(free(p.x+x,p.y))p.x+=x;if(free(p.x,p.y+y))p.y+=y;stride+=Math.hypot(p.x-ox0,p.y-oy0);if(stride>.7){stride=0;try{window.xvStep&&window.xvStep()}catch{}}}
+let stride=0,turnV=0;
 function clock(dt=0){
  doorSlide=clamp(doorSlide+dt*(door?1.25:-0.95),0,1);   // slower, eased bi-parting doors (see pane)
  const now=new Date(),localMinute=now.getHours()*60+now.getMinutes()+now.getSeconds()/60+now.getMilliseconds()/60000;
@@ -2898,6 +2901,22 @@ function case3(t,isArt,m,xa,xb,yT,yB,zT,zB,sg,dc,fb,fill){
  if(dc<3){sq(0,1,3/110,100/110,.005);emit(caseGloss3(),0,0,1,1,fb,1,GL3);
   if(window.xvRating){sq(9/78,25/78,83/110,99/110,.007);emit(rateTex3(window.xvRating(m)),0,0,1,1,fb,1,GL3)}}
 }
+/* Far rows of cases as one picture. Each case is two or more quads (cover, case frame...) and from the doorway the 3D pass built
+   thousands a frame: about 40 ms of a 52 ms frame on the stick (Dec 2026). Past IMPD a full row of six is a few pixels tall, so it is
+   drawn as one quad from a small picture of the row (tiny covers in dark case edges), remade (a few a frame) when a cover arrives. */
+const IMP=new Map(),IMPD=5.2,IMPW=16,IMPH=24,_impR=[];let impBud=0;
+function impRow(key,r,it){const k=key*4+r,E=IMP.get(k),R=_impR;let any=0,same=!!E&&E.it===it;
+ for(let cl=0;cl<cols;cl++){const m=it?.[r*cols+cl];let a=0;if(m){any=1;a=cover3(m);if(a){a=coverSmall(a);if(a)a=coverTiny(a)||a}a=a||null}R[cl]=a;if(same&&E.R[cl]!==a)same=false}if(!any)return null;   /* one scratch array: a new one per row per frame kept the garbage collector busy */
+ if(same)return E.cv;
+
+ if(impBud<=0)return E&&E.it===it?E.cv:null;impBud--;
+ const cv=document.createElement('canvas');cv.width=cols*IMPW;cv.height=IMPH;const c=cv.getContext('2d',{willReadFrequently:true});c.imageSmoothingEnabled=true;
+ const y0=Math.round(IMPH*3/110),y1=Math.round(IMPH*100/110);
+ for(let cl=0;cl<cols;cl++){const x=cl*IMPW,a=R[cl];c.fillStyle='#15171d';c.fillRect(x,0,IMPW,IMPH);
+  if(a===0)continue;try{if(a&&(a.width||a.naturalWidth))c.drawImage(a,x+1,y0,IMPW-2,y1-y0);else c.drawImage(fillerSleeve(key,r,cl),x,0,IMPW,IMPH)}catch(e){}
+  c.fillStyle='rgba(255,255,255,.14)';c.fillRect(x,0,IMPW,1);c.fillStyle='#090c11';c.fillRect(x+IMPW-1,0,1,IMPH)}
+ try{cv.__id=c.getImageData(0,0,cv.width,cv.height)}catch(e){}   // raw pixels go straight to the GPU, like the small cover copies
+ IMP.delete(k);IMP.set(k,{R:R.slice(0,cols),it,cv});if(IMP.size>2400)IMP.delete(IMP.keys().next().value);return cv}
 function bay3(B){const code=B.code,x0=B.x0,gy=B.gy;
  _xs[0]=x0;_ys[0]=gy;_xs[1]=x0+3;_ys[1]=gy;_xs[2]=x0+3;_ys[2]=gy+1;_xs[3]=x0;_ys[3]=gy+1;if(!vis3(4))return;
  const tx=textures[code];if(!tx)return;const ST=.06,SW=(1-2*ST)/cols,south=C3y>gy+.5;
@@ -2905,7 +2924,7 @@ function bay3(B){const code=B.code,x0=B.x0,gy=B.gy;
  const Y=south?gy+1:gy,sg=south?-1:1,mp=south?faces:facesBack,WY=ins=>Y+sg*ins;
  for(let i=0;i<3;i++){const gx=x0+i,key=B.keys[i],tex=tx[i],it=mp.get(key),WX=uu=>south?gx+uu:gx+1-uu;
   _xs[0]=gx;_ys[0]=Y;_xs[1]=gx+1;_ys[1]=Y;_xs[2]=gx+1;_ys[2]=Y+sg*.45;_xs[3]=gx;_ys[3]=Y+sg*.45;if(!vis3(4))continue;
-  const X0=WX(ST),X1=WX(1-ST),loOut=south?i===0:i===2,hiOut=south?i===2:i===0,XA=WX(0),XB=WX(1),near=Math.hypot(gx+.5-C3x,Y-C3y)<8;   /* near: small parts that are a pixel or two wide further away */
+  const X0=WX(ST),X1=WX(1-ST),loOut=south?i===0:i===2,hiOut=south?i===2:i===0,XA=WX(0),XB=WX(1),td=Math.hypot(gx+.5-C3x,Y-C3y),near=td<8;   /* near: small parts that are a pixel or two wide further away */
   // tiers: each shelf level a little further back than the one below; the case rows' back panels sit behind the cases
   for(let k=0;k<6;k++){const T=TIERS[k],f0=T[0],f1=T[1],ins=T[2],zt=k?1-f0:1+RAISE,zb=1-f1,bk=k>=1&&k<=4?ins+BK3:ins,yb=WY(bk),yf=WY(ins);
    vq(tex,X0,yb,X1,yb,zb,zt,.033,f0,.967,f1,.025,0);
@@ -2921,7 +2940,11 @@ function bay3(B){const code=B.code,x0=B.x0,gy=B.gy;
    zA=1+RAISE-(5/256/.152)*(.152+RAISE),zB=1+RAISE-(30/256/.152)*(.152+RAISE),yy=WY(TIERS[0][2]-.004);
    if(iw&&ih<=iw*1.1){if(im.__bsm)vq(im,X0,yy,X1,yy,zB,zA,0,0,1,1,.025,1);else vq(im,X0,yy,X1,yy,zB,zA,0,.2,1,.62,.025,1)}else if(iw&&ih)vq(im,X0,yy,X1,yy,zB,zA,0,.3,1,.46,.025,1);else vq(null,X0,yy,X1,yy,zB,zA,0,0,1,1,.025,0,DK3)   /* a film with only a tall poster shows a strip of it rather than a blank panel */}}}
   // the DVD cases: four rows of six, each leaning back slightly against its tier
+  const farRow=td>IMPD&&!window.xvNoImp&&!(selKey&&selKey.startsWith(key+':'));
   for(let r=0;r<rows;r++){const ins=TIERS[r+1][2],fT=.152+r*.184,zb=1-(fT+.178),zt=1-fT,yB=WY(ins+.004),yT=WY(ins+.07);
+   if(farRow){const im=impRow(key,r,it);if(im){let ok=true;   // a far row: one quad per run of cases, cut from the row picture, instead of two or more quads per case (gaps stay bare shelf)
+     for(let s=0;s<cols&&ok;){if(!it[r*cols+s]){s++;continue}let e=s+1;while(e<cols&&it[r*cols+e])e++;const xa=WX(ST+s*SW),xb=WX(ST+e*SW);quad4(xa,yT,zt,xb,yT,zt,xb,yB,zb,xa,yB,zb);ok=emit(im,s/cols,0,e/cols,1,.025,1);s=e}
+     if(ok)continue}}
    for(let cl=0;cl<cols;cl++){const a=ST+cl*SW,b=a+SW,xa=WX(a),xb=WX(b),m=it?.[r*cols+cl];
     /* off-screen cases are skipped: painting covers for cases nobody can see filled the case cache and made it repaint over and over */
     const crx=(xa+xb)*.5-C3x,cry=yB-C3y,cd=crx*C3dx+cry*C3dy,cl2=cry*C3dx-crx*C3dy;if(cd<.02||Math.abs(cl2)>cd*C3f*1.04+.12)continue;
@@ -2990,7 +3013,7 @@ function win3draw(){
  return true}
 function draw3(dx,dy,f){
  if(!walls3)build3Static();
- C3x=p.x;C3y=p.y;C3dx=dx;C3dy=dy;C3f=f;C3far=Math.min(FARD,40)+1.5;smBudget=8;phBud=2;c3Clock++;
+ C3x=p.x;C3y=p.y;C3dx=dx;C3dy=dy;C3f=f;C3far=Math.min(FARD,40)+1.5;smBudget=8;phBud=2;impBud=4;c3Clock++;
  if(!G.d3begin({x:p.x,y:p.y,dx,dy,f,keep:1}))return false;   // keep: the floor pass already cleared depth and wrote the floor
  try{
   for(const w of walls3){_xs[0]=w.ax;_ys[0]=w.ay;_xs[1]=w.bx;_ys[1]=w.by;if(!vis3(2))continue;const c=w.c;
@@ -3002,8 +3025,10 @@ function draw3(dx,dy,f){
  return true}
 function geoAt(d,rx,ry,sy,gx){const ay=Math.max(.2,Math.abs(ry));for(let ti=0;ti<TIERS.length;ti++){const tr=TIERS[ti],f0=tr[0],f1=tr[1],ins=tr[2],dd=d+ins/ay,hh=H/dd,wx=p.x+dd*rx;let uu=wx-Math.floor(wx);if(sy>0)uu=1-uu;const out=wx<gx||wx>gx+1;const t0=f0===0;const ST=.06,u2=uu<ST||uu>1-ST?uu:.033+(uu-ST)/(1-2*ST)*.934;const o=GEOP[ti];o.f0=f0;o.f1=f1;o.top=t0?(H-hh)/2-hh*RAISE:(H-hh)/2;o.h=t0?hh*(.152+RAISE)/.152:hh;o.u=out?-1:u2;o.ur=out?-1:uu;o.out=out;o.wx=wx}return GEOP}
 function draw(){
- if(!buf)return;shellClock++;shellSpent=0;_fnow=performance.now();_scrNext={};
- {const b=!!window.xvShelfBoost;if(b!==boostOn){boostOn=b;needSize=true}}   /* standing at a shelf picking a film: a sharper picture (walking keeps the fast size) */
+ if(!buf)return;shellClock++;shellSpent=0;bannerBud=1;_fnow=performance.now();_scrNext={};
+ /* only once you have stopped at the shelf (then kept while you pick a row): turning or walking past shelves flicked the lock on and off,
+    and each flick resized the picture and the GPU buffers mid-turn, which made turning by the shelves choppy (Dec 2026) */
+ {const b=!!window.xvShelfBoost&&(boostOn||window.xvStill!==false);if(b!==boostOn){boostOn=b;needSize=true}}   /* standing at a shelf picking a film: a sharper picture (walking keeps the fast size) */
  if(needSize){needSize=false;size()}
  const _t0=performance.now(),_gap=last&&last.ts?_t0-last.ts:0,FS=resScale<.85&&W>=96?2:1;
  try{refreshBinTop()}catch(e){}
@@ -3245,7 +3270,7 @@ function toggleDoor(){
 window.shopWorld={layout:()=>{const g=f=>{try{return f()}catch{return null}};   // blueprint export: everything that decides where things stand, in shop tiles (1 tile = 1 unit)
  return{units:'tiles',width,depth,OX,cols,rows,slots:layout,levels:LEVELS.slice(0,nLevels),maxLevels:LEVELS.length,grid:grid.map(r=>{let o='';for(let x=-OX;x<width;x++)o+=r[x]??' ';return o}),bays,aisles:AISLES,zones:Object.fromEntries(Object.entries(sd).filter(([k,v])=>v&&v.length>=6).map(([k,v])=>[k,{name:v[0],sub:v[1],colour:v[2],x:v[3],y:v[4],a:v[5]}])),speakers:g(()=>speakers),
   boxes:Object.fromEntries(Object.entries({binBox:g(()=>binBox),gBinBox:g(()=>gBinBox),clawBox:g(()=>clawBox),comboBox:g(()=>comboBox),machineBox:g(()=>machineBox),regBox:g(()=>regBox),termBox:g(()=>termBox),ipodBox:g(()=>ipodBox),ipodDock:g(()=>ipodDock),spotBox:g(()=>spotBox),counterBox:g(()=>counterBox),AVBOX:g(()=>AVBOX),concCounter:g(()=>CB),concRiser:g(()=>CRISER),slush:g(()=>SL),popBoxes:g(()=>popBoxes)}).filter(([k,v])=>v)),
-  cutouts:g(()=>cutoutDefs),tvTiles:g(()=>[...tvTiles]),doorTile:{x:11,y:1},playerRadius:.15,eyeStart:{x:p.x,y:p.y,a:p.a}}},setOutside,gpu:()=>!!G,glCrashed:()=>glCrashed,glFrames:()=>glFrames,free,neonState,setBasket:list=>{const n=(list||[]).map(String);if(n.join('|')!==tillItems.join('|')){tillItems=n;paintTill();invalidate()}},setBrowseNet:ok=>{const n=ok?'ok':'off';if(n!==browseNet){browseNet=n;paintBrowse()}},ps2Time:()=>ps2T%42,_faces:faces,setCutouts,p,cover:m=>shell(m),sd:ordered,draw,wantsFrame,screenQuad,renameBay,resetBays,artDebug:()=>{const st=[...imgs.values()];return{busy:imgBusy,queued:imgQ.length,retry:imgRetry.length,failedOnce:st.filter(i=>i.__fails).length,failedNow:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).length,giveUp:st.filter(i=>i.__fails>=3&&!(i.__cv||(i.complete&&i.naturalWidth))).map(i=>String(i.__src).slice(-60)).slice(0,8),failSrc:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).slice(0,6).map(i=>String(i.__src).slice(0,90)+' f='+i.__fails),shrunk:st.filter(i=>i.__cv).length,known:imgs.size,held:st.filter(i=>i.__held).length,loaded:st.filter(i=>i.complete&&i.naturalWidth&&i.src).length,heldSrc:st.filter(i=>i.__held).slice(0,3).map(i=>String(i.src).slice(0,70)+' c='+i.complete)}},update,setStock,teleport,speakers,slotStep,mapLayout:shopMapLayout,mapIcon:iconURL,stalePlaceholders,retryArt,coverFailed,
+  cutouts:g(()=>cutoutDefs),tvTiles:g(()=>[...tvTiles]),doorTile:{x:11,y:1},playerRadius:.15,eyeStart:{x:p.x,y:p.y,a:p.a}}},setOutside,stopTurn:()=>{turnV=0},glStats:()=>G?G.stats():null,gpu:()=>!!G,glCrashed:()=>glCrashed,glFrames:()=>glFrames,free,neonState,setBasket:list=>{const n=(list||[]).map(String);if(n.join('|')!==tillItems.join('|')){tillItems=n;paintTill();invalidate()}},setBrowseNet:ok=>{const n=ok?'ok':'off';if(n!==browseNet){browseNet=n;paintBrowse()}},ps2Time:()=>ps2T%42,_faces:faces,setCutouts,p,cover:m=>shell(m),sd:ordered,draw,wantsFrame,screenQuad,renameBay,resetBays,artDebug:()=>{const st=[...imgs.values()];return{busy:imgBusy,queued:imgQ.length,retry:imgRetry.length,failedOnce:st.filter(i=>i.__fails).length,failedNow:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).length,giveUp:st.filter(i=>i.__fails>=3&&!(i.__cv||(i.complete&&i.naturalWidth))).map(i=>String(i.__src).slice(-60)).slice(0,8),failSrc:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).slice(0,6).map(i=>String(i.__src).slice(0,90)+' f='+i.__fails),shrunk:st.filter(i=>i.__cv).length,known:imgs.size,held:st.filter(i=>i.__held).length,loaded:st.filter(i=>i.complete&&i.naturalWidth&&i.src).length,heldSrc:st.filter(i=>i.__held).slice(0,3).map(i=>String(i.src).slice(0,70)+' c='+i.complete)}},update,setStock,teleport,speakers,slotStep,mapLayout:shopMapLayout,mapIcon:iconURL,stalePlaceholders,retryArt,coverFailed,
  artFailed:m=>{for(const s of [lighter(m.poster),lighter(m.localPoster)]){if(!s)continue;const im=imgs.get(s);if(!im||!im.__fails||im.__cv||(im.complete&&im.naturalWidth))return false}return !!(m.poster||m.localPoster)},   /* every cover address this film has was tried and failed */clock,toggleDoor,restart,rows,cols,door:()=>door,buffer:()=>[W,H],physical:()=>physicalStock.slice(),setTrailers,tvOn:()=>tvOn,
  setOptions(q,s){quality=window.xvSafe?'lite':(q||'auto');if(quality!=='auto'&&!forcedScale)resScale=window.xvSafe?.6:1;streetMode=window.xvSafe?'simple':(s||'auto');clock();size()},poster:image};
 // Loading-screen speed test: try picture sizes from sharp to soft on this very device and keep the sharpest one that holds ~50 fps
