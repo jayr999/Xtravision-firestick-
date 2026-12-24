@@ -13,7 +13,7 @@ function read(k,def){
 }
 /* big caches that can always be fetched again: kept on the device only, never copied through the Android bridge.
    Sending the 3.6 MB film-details cache into SharedPreferences on every new film froze the shop for a moment each time (Dec 2026). */
-const BIG=new Set(['tmdbMetaV2','tmdbStock','artOk','artless2','tmdbChecked']);
+const BIG=new Set(['tmdbMetaV2','tmdbStock','artOk','artless3','tmdbChecked']);
 try{if(disk&&ls&&ls.getItem('xvBigOff')!=='1'){for(const k of BIG){if(k==='tmdbMetaV2')continue;const raw=disk.get(k);if(raw!=null){if(ls.getItem('xv:v3:'+k)==null)try{ls.setItem('xv:v3:'+k,raw)}catch{}disk.remove(k)}}ls.setItem('xvBigOff','1')}}catch{}   // one time: take the caches back out of the Android copy
 function write(k,v){
  box[k]=v;

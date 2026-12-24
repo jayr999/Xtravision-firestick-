@@ -15,16 +15,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron&family=Black+Ops+One&family=Cinzel&family=Special+Elite&family=Playfair+Display&family=Creepster&family=Monoton&family=Press+Start+2P&family=Rye&family=Yesteryear&family=Anton&family=Pirata+One&family=Chewy&family=Luckiest+Guy&family=Oswald:wght@700&family=Lilita+One&family=MedievalSharp&family=Limelight&family=Bebas+Neue&family=Teko:wght@600&display=swap" rel="stylesheet" media="print" onload="this.media='all';window.dispatchEvent(new Event('xvfonts'))">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all';window.dispatchEvent(new Event('xvfonts'))">
 <!-- the web fonts load alongside the app instead of holding it up (they cost ~2.5 s at every start on the stick); the shop repaints its signs once they arrive -->
-<link rel="stylesheet" href="style.css?v=20261224a">
+<link rel="stylesheet" href="style.css?v=20261224more">
 <script>if(new URLSearchParams(location.search).get('tv')==='1'&&location.hostname==='appassets.androidplatform.net')window.FireTV=true;</script>
 <script src="persist.js?v=4"></script>
 <script src="keys.js?v=1"></script><script src="lbseed.js?v=1"></script><!-- your Letterboxd export, personal builds only (empty in the repo) --><!-- built-in service keys, written at build time (empty in the repo) -->
 
 <script src="profile.js?v=1"></script><script src="crash.js?v=10"></script>
-<script src="cache.js?v=20261212a" type="text/xv-defer"></script><script src="rating.js?v=2" type="text/xv-defer"></script><script src="native-entry.js?v=20261125g" type="text/xv-defer"></script><script src="street.js?v=20261207a" type="text/xv-defer"></script><script src="snacks.js?v=20261201zu" type="text/xv-defer"></script><script src="catalog.js?v=20261125g" type="text/xv-defer"></script><script src="bargain.js?v=20261125g" type="text/xv-defer"></script><script src="services.js?v=20261224b" type="text/xv-defer"></script><script src="shelving.js?v=20261209a" type="text/xv-defer"></script><script src="music.js?v=20261125g" type="text/xv-defer"></script><script src="redroom.js?v=20261205c"></script>
-<script src="spotify.js?v=20261201zv"></script>
+<script src="cache.js?v=20261212a" type="text/xv-defer"></script><script src="rating.js?v=2" type="text/xv-defer"></script><script src="native-entry.js?v=20261125g" type="text/xv-defer"></script><script src="street.js?v=20261207a" type="text/xv-defer"></script><script src="snacks.js?v=20261201zu" type="text/xv-defer"></script><script src="catalog.js?v=20261125g" type="text/xv-defer"></script><script src="shelf-fixes.js?v=1" type="text/xv-defer"></script><script src="covers.js?v=20261224tv" type="text/xv-defer"></script><script src="stock-more.js?v=20261224seq" type="text/xv-defer"></script><script src="series.js?v=20261224seq" type="text/xv-defer"></script><script>
+/* extra shelves on the floor (Settings, Shop layout): the films kept for them join the stock */
+window.XV_MORE=function(c,list){var n=0,e={};try{e=JSON.parse(localStorage.getItem('xvLayout')||'{}').extra||{}}catch(x){}for(var k in e)if(e[k]===c)n++;
+ var have={};(window.STOCK||[]).forEach(function(m){have[m.id]=1});window.STOCK=(window.STOCK||[]).concat(list.filter(function(m){return !have[m.id]}).slice(0,n*72))};
+(function(){try{var j=JSON.parse(localStorage.getItem('xvLayout')||'null'),done={},R='FNQJBGnWOVIHYRZXACDedf';if(j&&j.extra)for(var k in j.extra){var c=j.extra[k];if(done[c]||R.indexOf(c)<0||String(j.slots).indexOf(k)<0)continue;done[c]=1;
+ document.write('<script src="more/u'+c.charCodeAt(0).toString(16)+'.js?v=2" type="text/xv-defer"><\/script>')}}catch(e){}})();
+</script><script src="bargain.js?v=20261125g" type="text/xv-defer"></script><script src="services.js?v=20261224shelves" type="text/xv-defer"></script><script src="shelving.js?v=20261224seq" type="text/xv-defer"></script><script src="music.js?v=20261125g" type="text/xv-defer"></script><script src="redroom.js?v=20261205c"></script>
+<script src="spotify.js?v=20261224a"></script>
 <script src="device.js?v=20261130b"></script><script src="diecut.js?v=20261202a" type="text/xv-defer"></script><script src="glr.js?v=20261212a"></script>
-<script src="world.js?v=20261224a" type="text/xv-defer"></script><script src="case3d.js?v=20261210a" type="text/xv-defer"></script><script src="hands.js?v=20261206b" type="text/xv-defer"></script><script src="photohands.js?v=20261206i" type="text/xv-defer"></script><script src="coinworld.js?v=20261224a" type="text/xv-defer"></script><script src="games.js?v=20261207d" type="text/xv-defer"></script><script src="qr.js?v=1" type="text/xv-defer"></script><script src="app.js?v=20261224c" type="text/xv-defer"></script><script>
+<script src="world.js?v=20261224tv" type="text/xv-defer"></script><script src="case3d.js?v=20261210a" type="text/xv-defer"></script><script src="hands.js?v=20261206b" type="text/xv-defer"></script><script src="photohands.js?v=20261206i" type="text/xv-defer"></script><script src="coinworld.js?v=20261224d" type="text/xv-defer"></script><script src="games.js?v=20261207d" type="text/xv-defer"></script><script src="qr.js?v=1" type="text/xv-defer"></script><script src="app.js?v=20261224seq" type="text/xv-defer"></script><script>
 /* Start-up: paint the loading screen (and any crash report from the last run) first, then bring the app's scripts in one at a time, in order,
    so a slow device shows progress instead of a frozen 0% while the shop is built. */
 (function(){
@@ -126,7 +132,6 @@
   <div id="target" class="target" hidden><small id="targetType"></small><b id="targetTitle"></b><span id="targetKey"></span></div>
   <div class="touchControls"><div id="joy" aria-label="Movement joystick"><div id="knob"></div></div><div class="touchButtons"><button id="touch-use" data-action="use">SELECT</button></div></div>
   <div id="focusCard" hidden aria-hidden="true"><img id="targetArt" alt="" hidden><div><small id="fcType"></small><b id="fcTitle"></b><span id="fcKey"></span></div></div>
-  <div id="shelfTags" aria-hidden="true"></div>
   <div id="shelfEnds"></div>
   <canvas id="heldMap" width="760" height="640" hidden role="img" aria-label="Map of the shop, held in your left hand, showing where you are"></canvas>
   <div id="tip" aria-live="polite" role="status"></div>

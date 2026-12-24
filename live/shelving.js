@@ -13,6 +13,8 @@ const bays={
  n:['Anime','#a8344e'],
  /* TMDB's TV-only genres. Every single letter is already a floor tile in the world, so these bays use Greek letters */
  'κ':['Kids','#3f86a8'],'ν':['News','#5a6470'],'ρ':['Reality TV','#a0507a'],'σ':['Soaps','#8a4a6a'],'τ':['Talk Shows','#7a6a2a'],
+ /* film series: every film with a sequel, in order of release, by kind (see series.js and seriesTogether in app.js) */
+ 'α':['Action Sequels','#8a3f2a'],'β':['Sci-Fi Sequels','#355a8c'],'γ':['Horror Sequels','#6a2a45'],'δ':['Comedy Sequels','#9a6a24'],'ε':['Family Sequels','#3f7d5a'],'ζ':['Crime & Drama Sequels','#4f4a63'],
  /* personal list bays (favourites, watching now, each Trakt / Letterboxd list): renamed to the list's name once it is known */
  h:['Your list','#4a6a8a'],l:['Your list','#6a4a7a'],o:['Your list','#3f6f5f'],p:['Your list','#7a5a3a'],r:['Your list','#5a4a8a'],t:['Your list','#7a3f4f'],y:['Your list','#4f6a3a']
 };
@@ -46,6 +48,8 @@ function labels(movie,record){
   const hint=Object.prototype.hasOwnProperty.call(old,movie.s)?old[movie.s]:movie.s;
   primary=(!checked&&set.has(hint)&&hint)||(comedyFirst&&'C')||(familyFirst&&'F')||priority.find(code=>set.has(code))||'&';
  }
+ /* films whose genre tags put them in the wrong place are shelved by hand (shelf-fixes.js) */
+ const byHand=window.XV_SHELF?.[movie.id];if(byHand&&bays[byHand])primary=byHand;
  set.add(primary);
  return {...movie,shelf:primary,shelves:[...set],genreProvider:checked?'TMDB':'Catalogue'};
 }
@@ -70,5 +74,15 @@ function fits(m,code){
  if(code==='D'&&(!sh.length||sh.every(s=>s==='&')))return true;   /* no genre known at all: Drama stays its home */
  return false
 }
-window.xvShelving={bays,labels,lists,fits,PERSONAL,GENRE_CODES};
+/* Extra shelves of a category you like: up to three bays of it in all. Each extra bay has a code of its own (a private character),
+   saved with the shop layout as {code: category}; it wears the category's name, colour and icon, and shares its films. */
+const EXTRA=Array.from({length:18},(_,i)=>String.fromCharCode(0xE100+i)),extra={},MORE=['More','Even More'];
+const moreName=(base,k)=>`${MORE[k]||MORE[1]} ${(bays[base]||[base])[0]}`;
+try{const j=JSON.parse(localStorage.getItem('xvLayout')||'null'),n={};
+ for(const c of String(j?.slots||''))if(j.extra?.[c]&&EXTRA.includes(c)&&bays[j.extra[c]]&&!extra[c]&&(n[j.extra[c]]||0)<2){const b=j.extra[c],k=n[b]=(n[b]||0)+1;extra[c]=b;bays[c]=[moreName(b,k-1),bays[b][1]]}}catch(e){}
+const baseOf=c=>extra[c]||c,extrasOf=b=>Object.keys(extra).filter(c=>extra[c]===b);
+const SEQUELS=['α','β','γ','δ','ε','ζ'];
+/* the sequel shelves wear the icon and lettering of the category they go with */
+const ICON={'α':'A','β':'N','γ':'H','δ':'C','ε':'F','ζ':'X'},iconOf=c=>ICON[baseOf(c)]||baseOf(c);
+window.xvShelving={SEQUELS,iconOf,EXTRA,extra,moreName,baseOf,extrasOf,bays,labels,lists,fits,PERSONAL,GENRE_CODES};
 })();

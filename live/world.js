@@ -811,8 +811,10 @@ function arrowShape(c,x,y,s,dir){
  c.lineJoin='round';c.lineWidth=Math.max(3,s*.12);c.strokeStyle='#170f0c';c.stroke();c.fillStyle='#ffd45c';c.fill();c.restore()
 }
 // one board per category: its own icon, name and an arrow towards that bay
+/* hanging boards are drawn from a smaller, averaged copy when they are far away: picking single pixels out of the lettering turned it into bars */
+function signSoft(w,h,f){const t=texture(w,h,f);t._mipOK=true;t._sign=true;return t}
 function bayTex(name,dir,code){
- return texture(320,60,(c,w,h)=>{
+ return signSoft(320,60,(c,w,h)=>{
   c.fillStyle='#170f0c';c.fillRect(0,0,w,h);c.fillStyle='#8f2f28';c.fillRect(4,4,w-8,h-8);
   c.fillStyle='#e7bd61';c.fillRect(4,4,w-8,3);c.fillRect(4,h-7,w-8,3);
   c.fillStyle='rgba(255,255,255,.07)';c.fillRect(4,7,w-8,h*.22);
@@ -967,6 +969,7 @@ const shelfPanel=texture(128,256,(c,w,h)=>{   // real-wood end panel: same world
  c.fillStyle='rgba(40,22,10,.30)';c.fillRect(0,128,w,1);c.fillStyle='#4a3220';c.fillRect(0,h-21,w,21);c.fillStyle='#7a5a38';c.fillRect(0,h-21,w,2)});
 // small flat genre icons in the same gold-on-dark outline as the sign arrows (drawn, so phones can't swap in coloured emoji)
 function genreIcon(c,code,x,y,sz){
+ code=window.xvShelving.iconOf(code);   /* an extra shelf wears its category's icon */
  c.save();c.translate(x,y);c.scale(sz,sz);c.lineJoin='round';c.lineCap='round';
  const GOLD='#ffd45c',INK='#170f0c',RED='#c0392b',CREAM='#f4efe0';
  const fin=(col=GOLD)=>{c.lineWidth=.13;c.strokeStyle=INK;c.stroke();c.fillStyle=col;c.fill()};
@@ -1027,7 +1030,7 @@ function iconLine(c,str,cx,y,maxW,size,weight,fill,code,isz,face){
  genreIcon(c,code,start+isz/2,y,isz);popText(c,str,start+isz+gap+tw/2,ty,1e4,sz,weight,fill,undefined,face)
 }
 const CAT_FONT={'κ':'Chewy','ν':'Oswald','ρ':'Bebas Neue','σ':'Playfair Display','τ':'Lilita One',n:'Chewy',N:'Orbitron',A:'Anton',E:'Pirata One',W:'Chewy',C:'Luckiest Guy',X:'Oswald',G:'Barlow Condensed',D:'Cinzel',F:'Lilita One',S:'MedievalSharp',B:'Cinzel',H:'Creepster',I:'Limelight',M:'Monoton',Y:'Special Elite',R:'Playfair Display',K:'Bebas Neue',Z:'Teko',c:'Bebas Neue',f:'Cinzel',V:'Press Start 2P',P:'Barlow Condensed',Q:'Black Ops One',J:'Rye',O:'Playfair Display','%':'Playfair Display'};
-const AUTO_FONTS=['Lilita One','Bebas Neue','Chewy','Anton','Oswald','Luckiest Guy'];const catFont=code=>CAT_FONT[code]||(LAYOUT_DEF.includes(code)?undefined:AUTO_FONTS)?.[[...String(code)].reduce((a,ch)=>a+ch.codePointAt(0),0)%AUTO_FONTS.length];   /* a new shelf gets a display face of its own automatically, the same one every launch */
+const AUTO_FONTS=['Lilita One','Bebas Neue','Chewy','Anton','Oswald','Luckiest Guy'];const catFont=code=>(code=window.xvShelving.iconOf(code),CAT_FONT[code])||(LAYOUT_DEF.includes(code)?undefined:AUTO_FONTS)?.[[...String(code)].reduce((a,ch)=>a+ch.codePointAt(0),0)%AUTO_FONTS.length];   /* a new shelf gets a display face of its own automatically, the same one every launch */
 const shelf=(code,part)=>{const SS=window.FireTV?.5:1;return texture(256*SS,256*SS,(c,w,h)=>{if(SS!==1){c.scale(SS,SS);w/=SS;h/=SS}
  grad(c,w,h,['#5b6168','#3a4047','#6a7076','#3a4047','#454b52']);c.fillStyle='#243044';c.fillRect(9,32,238,190);
  for(let y=36;y<222;y+=6)for(let x=12;x<246;x+=6){c.fillStyle='#0d1522';c.fillRect(x,y,2,2);c.fillStyle='#3a4c68';c.fillRect(x,y+2,2,1)}
@@ -1099,7 +1102,7 @@ const imgFlying=new Set();
 // covers that could not be fetched (an error, or the watchdog gave up) wait at the back and are tried again,
 // up to three times, once everything else in the queue has loaded
 const imgRetry=[];let imgRetryAt=0;
-function imgFailed(im){im.__fails=(im.__fails||0)+1;if(im.__fails<6&&/^(https?|blob):/.test(im.__src||'')&&!imgRetry.includes(im))imgRetry.push(im)}   // a bundled picture that is missing will not turn up later: only downloads are retried
+function imgFailed(im){im.__fails=(im.__fails||0)+1;if(im.__fails<6&&(/^(https?|blob):/.test(im.__src||'')||window.XV_COVERS?.has(im.__src))&&!imgRetry.includes(im))imgRetry.push(im)}   // a bundled picture that is missing will not turn up later: only downloads are retried
 function imgPump(){const now=performance.now();for(const im of imgFlying)if(now-im.__t>15000){   /* 15 s: a cover still coming over a slow connection is not a failure */imgFlying.delete(im);if(im.__held){im.__held=0;imgBusy--}imgFailed(im)}
  if(!imgQ.length&&!imgBusy&&imgRetry.length&&now>imgRetryAt){imgRetryAt=now+4000;   // a short pause between retry rounds
   for(const im of imgRetry.splice(0)){if(im.__cv||(im.complete&&im.naturalWidth))continue;const s=im.__src,again=/^https?:/.test(s)?s+(s.includes('?')?'&':'?')+'retry='+im.__fails:s;im.__pri=60;im.__seen=shellClock;im.onerror=()=>{imgFailed(im);imgDone(im)};im.onload=()=>imgLoaded(im);try{im.removeAttribute('src')}catch(e){}im.__queued=true;imgQ.push([im,again])}}
@@ -1631,8 +1634,8 @@ let BX3=null;
 const _avg3=new Map();function avgTop3(t){let v=_avg3.get(t);if(!v){const m=/(\d+)\D+(\d+)\D+(\d+)/.exec(avgTop(t))||[0,106,110,116];v=[m[1]/255,m[2]/255,m[3]/255,1];_avg3.set(t,v)}return v}
 function box3(e){const b=e.bx,x0=b[0],y0=b[1],x1=b[2],y1=b[3],T=e.tex,fn=typeof T==='function';
  _xs[0]=x0;_ys[0]=y0;_xs[1]=x1;_ys[1]=y0;_xs[2]=x1;_ys[2]=y1;_xs[3]=x0;_ys[3]=y1;if(!vis3(4))return;
- const face=(ax,ay,bx_,by_,side,sy,sx,fb)=>{const t=fn?T(side,sy,sx):T;if(!t)return;const n=side===1&&e.rep>1?e.rep:1;
-  for(let k=0;k<n;k++){const a0=k/n,a1=(k+1)/n;vq(t,ax+(bx_-ax)*a0,ay+(by_-ay)*a0,ax+(bx_-ax)*a1,ay+(by_-ay)*a1,e.h0,e.h1,0,0,1,1,fb,0)}};
+ const face=(ax,ay,bx_,by_,side,sy,sx,fb)=>{let t=fn?T(side,sy,sx):T;if(!t)return;const soft=t._sign?1:0;if(soft)t=mipFor(t,H*(e.h1-e.h0)/Math.max(.3,Math.hypot((x0+x1)/2-C3x,(y0+y1)/2-C3y)));const n=side===1&&e.rep>1?e.rep:1;
+  for(let k=0;k<n;k++){const a0=k/n,a1=(k+1)/n;vq(t,ax+(bx_-ax)*a0,ay+(by_-ay)*a0,ax+(bx_-ax)*a1,ay+(by_-ay)*a1,e.h0,e.h1,0,0,1,1,fb,soft)}};
  if(C3y<y0)face(x1,y0,x0,y0,1,1,0,.02);
  if(C3y>y1)face(x0,y1,x1,y1,1,-1,0,.02);
  if(C3x<x0)face(x0,y0,x0,y1,0,0,1,.17);
@@ -1657,7 +1660,7 @@ function boxFace(x,rx,ry,bx,tex,h0,h1,top,rep=1,fog=1){
  if(side?ry>0:rx<0)u=1-u;
  if(rep>1&&side===1)u=(u*rep)%1;
  ctx.fillStyle='#1c1816';ctx.fillRect(x,ytop,1,Math.max(1,ybot-ytop));   // solid backing: nothing behind a prop may show through gaps in its texture
- strip(typeof tex==='function'?tex(side,ry,rx):tex,u,x,ytop,ybot-ytop);
+ {const T=typeof tex==='function'?tex(side,ry,rx):tex;if(T._sign)ctx.imageSmoothingEnabled=true;strip(T,u,x,ytop,ybot-ytop);if(T._sign)ctx.imageSmoothingEnabled=false}
  // distance fog as a fixed colour + globalAlpha: same blend, but no new colour string to build and parse for every box in every column
  {const ga=ctx.globalAlpha;ctx.fillStyle='#0d0d13';ctx.globalAlpha=ga*clamp((tn*.058+(side?.02:.17))*fog,.05,.77);ctx.fillRect(x,ytop,1,Math.max(1,ybot-ytop));ctx.globalAlpha=ga}
  return {tn,ytop,ybot,ph,u,side}
@@ -2804,8 +2807,8 @@ function drawSign(x,rx,ry,ch,gx,gy){
   boxFace(x,rx,ry,board,(side,r)=>side?(r>0?signB[ch]:signA[ch]):edgeTex,.86,.99,null,1,.45);return
  }
  const k=ch+gx,yc=gy+.5;if(!signA[k])return;
- const n=signA[k].length,BH=.1,BG=.01,TOP=.92,low=TOP-n*BH-(n-1)*BG;
- for(const wx of [gx+.14,gx+.86])boxFace(x,rx,ry,[wx-.012,yc-.012,wx+.012,yc+.012],wireTex,low,1,null,1,.4);
+ const n=signA[k].length,BH=.13,BG=.008,TOP=1.09,low=TOP-n*BH-(n-1)*BG;
+ for(const wx of [gx+.14,gx+.86])boxFace(x,rx,ry,[wx-.012,yc-.012,wx+.012,yc+.012],wireTex,low,1+RAISE,null,1,.4);
  for(let i=0;i<n;i++){const z1=TOP-i*(BH+BG);boxFace(x,rx,ry,[gx+.08,yc-.03,gx+.92,yc+.03],(side,r)=>side?(r>0?signB[k][i]:signA[k][i]):edgeTex,z1-BH,z1,null,1,.45)}
 }
 
@@ -3002,7 +3005,7 @@ function bay3(B){const code=B.code,x0=B.x0,gy=B.gy;
      const sh=((_fnow/850)%1.7)-.35;if(sh>-.09&&sh<1.09){const s0=Math.max(0,sh-.09),s1=Math.min(1,sh+.09),w=b-a+2*ea,S0=WX(a-ea+w*s0),S1=WX(a-ea+w*s1),p1=WY(ins-.069),p0=WY(ins-.009);
       quad4(S0,p0,zT,S1,p0,zT,S1,p1,zB,S0,p1,zB);emit(null,0,0,1,1,-1,0,SHINE3)}
     }else{case3(t,isArt,m,xa,xb,yT,yB,zt,zb,sg,dc,.025,fill);
-     if(near&&m&&thick3(m))for(const [q0,q1,col] of [[.16,.178,GOLD1],[.80,.814,GOLD2]]){const za=zt-q0*(zt-zb),zc=zt-q1*(zt-zb),ya=WY(ins+.064-q0*.066),yc=WY(ins+.064-q1*.066);quad4(xa,ya,za,xb,ya,za,xb,yc,zc,xa,yc,zc);emit(null,0,0,1,1,.025,0,col)}}
+}   /* no gold stripes on box sets and series: side by side they joined into yellow lines across the covers */
    }}
  }
  // end caps: a wooden slab with the stepped arch profile, the navy banner end above it
@@ -3186,7 +3189,6 @@ function draw(){
      const thick=m.boxset||m.type==='series'||/collection|trilogy|box ?set|season|complete|series/i.test(m.title||'')||(m.year&&m.year<1992);
      ctx.imageSmoothingEnabled=true;
      _artD=d;strip(d<LAZYD?shell(m):(cases.get(m)?.img||fillerSleeve(face,r,cl)),pt,x,yy,hh,thick?2:1);_artD=50;   // widen to the right only: a stripe painted onto the previous column would overwrite props already drawn there
-     if(thick){ctx.fillStyle='#e9bf62';ctx.fillRect(x, yy+hh*.16, 2, Math.max(1,hh*.018));ctx.fillStyle='#f7e6b4';ctx.fillRect(x,yy+hh*.80,2,Math.max(1,hh*.014))}
      ctx.imageSmoothingEnabled=false
     }else continue   /* empty slot: bare shelf */
     if(isSel){   // bright cyan frame and a white shine sweeping across the case
@@ -3394,18 +3396,7 @@ function shelfEnds(){
   for(const side of ['l','r']){const north=(side==='l')===(capHit.sx>0),gy=north?C.gy-1:C.gy+1;let opp=null;for(let k=2;k<=4&&!opp;k++)opp=BAYS.find(b=>b.gy===(north?C.gy-k:C.gy+k)&&b.x0===C.x0);
    const q=project(capHit.sx>0?C.x0:C.x0+3,north?C.gy:C.gy+1,.6);out.push({side,x:clamp(q?q.x:(side==='r'?.9:.1),.06,.94),name:bayName(C.code),sub:opp?'facing '+bayName(opp.code):'',code:C.code,back:north,at:capHit.sx>0?C.x0:C.x0+3,cap:true})}}
  return out}
-/* names of the shelves you can see from where you stand, for the crisp tags drawn over the picture (the picture itself is too small to
-   read lettering in the distance). Hidden behind another shelf = no tag. */
-function clearTo(x,y,own){let gx=Math.floor(p.x),gy=Math.floor(p.y);const rx=x-p.x,ry=y-p.y,ex=Math.abs(1/(rx||1e-9)),ey=Math.abs(1/(ry||1e-9)),sx=rx<0?-1:1,sy=ry<0?-1:1;let tx=(sx<0?p.x-gx:gx+1-p.x)*ex,ty=(sy<0?p.y-gy:gy+1-p.y)*ey;
- for(let i=0;i<70;i++){let t;if(tx<ty){t=tx;tx+=ex;gx+=sx}else{t=ty;ty+=ey;gy+=sy}if(t>=.995)return true;const k=tkey(gy,gx);if(bayAt.has(k)&&bayAt.get(k)!==own)return false}return true}
-function tags(){const out=[];if(BRW.on)return out;
- for(const B of BAYS){const south=p.y>B.gy+.5,Y=south?B.gy+1:B.gy;if(Math.abs(p.y-(B.gy+.5))<.7)continue;const q=project(B.x0+1.5,Y,1.0);if(!q||q.d<NEARD-1.4||q.d>26||q.x<-.02||q.x>1.02)continue;if(Math.abs(Y-p.y)<Math.abs(B.x0+1.5-p.x)*.16)continue;   /* seen almost edge-on */
-  if(clearTo(B.x0+1.5,Y+(south?.02:-.02),B))out.push({k:B.code,x:q.x,y:q.y,d:q.d,t:bayName(B.code),c:sd[B.code]?.[2]})}
- for(const [i,level] of LEVELS.slice(0,nLevels).entries())for(const [gx,js,ar] of [[9,[2,1,0],-1],[13,[3,4,5],1]]){if(grid[level][gx]!==signCodes[i])continue;const q=project(gx+.5,level+.5,.78);if(!q||q.d<4.2||q.d>24||q.x<0||q.x>1)continue;if(!clearTo(gx+.5,level+.5))continue;
-  const L=js.map(j=>AISLES[level][j]).filter(c=>c!=='.').map(bayName);if(!L.length)continue;const right=(ar>0)===(Math.sin(p.a)<0);out.push({k:'s'+i+gx,x:q.x,y:q.y,d:q.d,list:L,right})}
- return out.sort((a,b)=>a.d-b.d)}
-
-window.shopWorld={ipodLive,filmAt,browseSelect,browse,browseTo,browseMove,browseTick,browseEnd,browseAim,browsing:()=>BRW.on,browseState:()=>BRW,shelfEnds,tags,stockShelf:()=>fakes.clear(),bayName,layout:()=>{const g=f=>{try{return f()}catch{return null}};   // blueprint export: everything that decides where things stand, in shop tiles (1 tile = 1 unit)
+window.shopWorld={ipodLive,filmAt,browseSelect,browse,browseTo,browseMove,browseTick,browseEnd,browseAim,browsing:()=>BRW.on,browseState:()=>BRW,shelfEnds,stockShelf:()=>fakes.clear(),bayName,layout:()=>{const g=f=>{try{return f()}catch{return null}};   // blueprint export: everything that decides where things stand, in shop tiles (1 tile = 1 unit)
  return{units:'tiles',width,depth,OX,cols,rows,slots:layout,levels:LEVELS.slice(0,nLevels),maxLevels:LEVELS.length,grid:grid.map(r=>{let o='';for(let x=-OX;x<width;x++)o+=r[x]??' ';return o}),bays,aisles:AISLES,zones:Object.fromEntries(Object.entries(sd).filter(([k,v])=>v&&v.length>=6).map(([k,v])=>[k,{name:v[0],sub:v[1],colour:v[2],x:v[3],y:v[4],a:v[5]}])),speakers:g(()=>speakers),
   boxes:Object.fromEntries(Object.entries({binBox:g(()=>binBox),gBinBox:g(()=>gBinBox),clawBox:g(()=>clawBox),comboBox:g(()=>comboBox),machineBox:g(()=>machineBox),regBox:g(()=>regBox),termBox:g(()=>termBox),ipodBox:g(()=>ipodBox),ipodDock:g(()=>ipodDock),spotBox:g(()=>spotBox),counterBox:g(()=>counterBox),AVBOX:g(()=>AVBOX),concCounter:g(()=>CB),concRiser:g(()=>CRISER),slush:g(()=>SL),popBoxes:g(()=>popBoxes)}).filter(([k,v])=>v)),
   cutouts:g(()=>cutoutDefs),tvTiles:g(()=>[...tvTiles]),doorTile:{x:11,y:1},playerRadius:.15,eyeStart:{x:p.x,y:p.y,a:p.a}}},setOutside,stopTurn:()=>{turnV=0},glStats:()=>G?G.stats():null,gpu:()=>!!G,glCrashed:()=>glCrashed,glFrames:()=>glFrames,free,neonState,setBasket:list=>{const n=(list||[]).map(String);if(n.join('|')!==tillItems.join('|')){tillItems=n;paintTill();invalidate()}},setBrowseNet:ok=>{const n=ok==='blocked'?'blocked':ok?'ok':'off';if(n!==browseNet){browseNet=n;paintBrowse()}},ps2Time:()=>ps2T%42,_faces:faces,setCutouts,p,cover:m=>shell(m),sd:ordered,draw,wantsFrame,screenQuad,renameBay,resetBays,artDebug:()=>{const st=[...imgs.values()];return{busy:imgBusy,queued:imgQ.length,retry:imgRetry.length,failedOnce:st.filter(i=>i.__fails).length,failedNow:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).length,giveUp:st.filter(i=>i.__fails>=3&&!(i.__cv||(i.complete&&i.naturalWidth))).map(i=>String(i.__src).slice(-60)).slice(0,8),failSrc:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).slice(0,6).map(i=>String(i.__src).slice(0,90)+' f='+i.__fails),shrunk:st.filter(i=>i.__cv).length,known:imgs.size,held:st.filter(i=>i.__held).length,loaded:st.filter(i=>i.complete&&i.naturalWidth&&i.src).length,heldSrc:st.filter(i=>i.__held).slice(0,3).map(i=>String(i.src).slice(0,70)+' c='+i.complete)}},update,setStock,teleport,speakers,slotStep,mapLayout:shopMapLayout,mapIcon:iconURL,stalePlaceholders,retryArt,coverFailed,

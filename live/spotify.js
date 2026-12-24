@@ -17,7 +17,7 @@ const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').
 const rand=n=>b64(crypto.getRandomValues(new Uint8Array(n)));
 async function token(body){
   const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:cidOf(),...body})});
-  if(!r.ok)throw new Error('token '+r.status);const j=await r.json();
+  if(!r.ok){const x=await r.json().catch(()=>({}));throw new Error(x.error_description||x.error||('error '+r.status))}const j=await r.json();
   tok={a:j.access_token,r:j.refresh_token||tok?.r,e:Date.now()+j.expires_in*1000-30000};ls.set(K.tok,JSON.stringify(tok));return tok;
 }
 async function auth(){
@@ -49,7 +49,7 @@ async function finishLogin(){
   const q=new URLSearchParams(location.search),code=q.get('code');
   if(q.get('error')&&ls.get(K.ver)){status=q.get('error')==='access_denied'?'Spotify sign-in was cancelled.':'Spotify sign-in failed ('+q.get('error')+').';ls.del(K.ver);history.replaceState(null,'',REDIRECT+(window.FireTV?'?tv=1':''));emit();return}
   if(!code||!ls.get(K.ver))return;
-  try{await token({grant_type:'authorization_code',code,redirect_uri:REDIRECT,code_verifier:ls.get(K.ver)});status='Spotify connected.'}catch(e){status='Spotify sign-in failed.'}
+  try{await token({grant_type:'authorization_code',code,redirect_uri:REDIRECT,code_verifier:ls.get(K.ver)});status='Spotify connected.'}catch(e){status='Spotify sign-in failed: '+(/fetch|load failed/i.test(e?.message||'')?'could not reach Spotify.':(e?.message||'unknown error')+'.')}
   ls.del(K.ver);history.replaceState(null,'',REDIRECT+(window.FireTV?'?tv=1':''));emit();poll();   /* the Fire TV page keeps its TV flag */
 }
 function disconnect(){tok=null;now=null;ls.del(K.tok);status='Spotify disconnected.';emit()}
