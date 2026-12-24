@@ -1735,3 +1735,69 @@ body.xvIdleOn .xvBar .xvLogo{transform:translateX(calc(50vw - 50% - 10px))}
 body.xvIdleOn #xvPrompt,body.xvIdleOn #target{visibility:hidden!important;opacity:0!important}
 
 .spotAsk{font-size:.82em;opacity:.8;margin:.35em 0 0}
+
+/* ==== 24 Dec 2026: top bar now playing + map button, map in the hand, shelf arrows and tags, livelier iPod ==== */
+#top.xvBar .nowBar{margin-left:auto;position:relative;display:flex;align-items:center;gap:9px;min-width:0;max-width:min(46vw,380px);height:calc(100% - 12px);max-height:44px;padding:0 12px 0 8px;border-radius:10px;border:1px solid #ffffff1f;background:#ffffff0d;color:#f2ead6;overflow:hidden;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer}
+.nowBar .nbArt{position:relative;flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:5px;overflow:hidden;background:#0006}
+.nowBar .nbArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.nowBar .nbArt img:not([hidden])+.eq{background:#0009;inset:0;position:absolute;padding:6px 5px}
+.eq{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:18px;width:20px}.eq b{flex:1;height:100%;background:#f0c75c;border-radius:1px;transform:scaleY(.14);transform-origin:50% 100%}
+.nowBar.on .eq b{animation:eqBar .62s ease-in-out infinite alternate}.nowBar.on .eq b:nth-child(2){animation-duration:.47s;animation-delay:-.2s}.nowBar.on .eq b:nth-child(3){animation-duration:.55s;animation-delay:-.41s}.nowBar.on .eq b:nth-child(4){animation-duration:.4s;animation-delay:-.13s}
+@keyframes eqBar{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+.nowBar .nbTxt{display:grid;gap:2px;min-width:0;line-height:1.1}.nowBar small{font:600 11px/1.1 "Barlow",system-ui,sans-serif;color:#c9b988}
+.nowBar .nbRun{display:block;overflow:hidden;min-width:0}.nowBar .nbRun b{display:inline-block;white-space:nowrap;font:700 14px/1.15 "Barlow",system-ui,sans-serif}
+.nowBar .nbRun b.run,.ipRun b.run{animation:nbRun var(--runT,8s) ease-in-out 1.4s infinite alternate}@keyframes nbRun{0%,12%{transform:none}88%,100%{transform:translateX(var(--run))}}
+.nowBar .nbBar{position:absolute;left:0;right:0;bottom:0;height:2px;background:#ffffff1c;display:none}.nowBar.hasPos .nbBar{display:block}.nowBar .nbBar u{display:block;height:100%;background:#f0c75c;transform-origin:0 50%;transform:scaleX(0)}
+#top.xvBar .mapBtn{flex:none;width:44px;height:calc(100% - 8px);max-height:44px;min-height:0;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid #ffffff2a;background:#ffffff0d;color:#f2ead6;cursor:pointer}
+#top.xvBar .mapBtn svg{width:24px;height:24px}#top.xvBar .mapBtn[aria-pressed=true]{background:#f0c75c;color:#241a06;border-color:#f0c75c}
+#top.xvBar .nowBar:focus-visible,#top.xvBar .mapBtn:focus-visible{outline:3px solid #f0c75c;outline-offset:-1px}
+.tv #top.xvBar .nowBar{max-height:none;max-width:42vw;gap:calc(9px * var(--k));padding:0 calc(12px * var(--k)) 0 calc(8px * var(--k))}.tv .nowBar .nbArt{width:calc(24px * var(--k));height:calc(24px * var(--k))}.tv .nowBar small{font-size:calc(9.5px * var(--k))}.tv .nowBar .nbRun b{font-size:calc(12.5px * var(--k))}.tv #top.xvBar .mapBtn{width:calc(38px * var(--k));max-height:none}.tv #top.xvBar .mapBtn svg{width:calc(20px * var(--k));height:calc(20px * var(--k))}
+body.xvIdleOn .nowBar,body.xvIdleOn .mapBtn{opacity:0;transition:opacity .4s}
+/* the map in your left hand */
+#heldMap{position:absolute;left:max(-14px,calc(env(safe-area-inset-left) - 14px));bottom:-26px;width:min(43vw,80vh,430px);height:auto;aspect-ratio:760/640;z-index:5;pointer-events:none;transform-origin:20% 100%;transform:translate(-30%,105%) rotate(-24deg);transition:transform .34s cubic-bezier(.2,.9,.3,1.12)}
+#heldMap.up{transform:none}#heldMap[hidden]{display:none}
+@media(max-width:560px){#heldMap{width:min(66vw,300px)}}
+.tv #heldMap{width:min(40vw,74vh)}
+body.mapUp #focusCard,body.mapUp #target{display:none!important}body.xvSky #heldMap{visibility:hidden}
+.mapActs{justify-content:center;margin-top:4px}
+/* arrows at the end of a shelf */
+#shelfEnds{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.endTag{position:absolute;top:40%;display:flex;align-items:center;gap:8px;min-height:48px;margin:0;padding:6px 14px 6px 8px;border:0;border-radius:10px;background:#0b0f16e8;color:#fff;box-shadow:0 0 0 2px #f0c75c,0 8px 20px #0008;pointer-events:auto;cursor:pointer;text-align:left;text-transform:none;letter-spacing:0;animation:endPop .22s cubic-bezier(.2,1.3,.4,1)}
+.endTag[hidden]{display:none}.endTag.r{flex-direction:row-reverse;padding:6px 8px 6px 14px;text-align:right}
+.endTag.u{top:8px;left:max(10px,env(safe-area-inset-left));min-height:44px}
+.endTag b{display:block;font:800 clamp(16px,2.7vh,24px)/1.05 "Barlow Condensed",system-ui,sans-serif;white-space:nowrap}.endTag small{display:block;font:600 clamp(12px,1.7vh,15px)/1.15 "Barlow",system-ui,sans-serif;color:#f0dfa8;white-space:nowrap}.endTag small:empty{display:none}
+.eaArrow{display:grid;place-items:center;width:32px;height:32px;border-radius:7px;background:#f0c75c;color:#1a1405;flex:none}.eaArrow svg{width:22px;height:22px}
+.endTag.l .eaArrow svg{animation:eaL .9s ease-in-out infinite alternate}.endTag.r .eaArrow svg{animation:eaR .9s ease-in-out infinite alternate}.endTag.u .eaArrow svg{animation:eaU .9s ease-in-out infinite alternate}
+@keyframes eaL{to{transform:translateX(-4px)}}@keyframes eaR{to{transform:translateX(4px)}}@keyframes eaU{to{transform:translateY(-4px)}}@keyframes endPop{from{opacity:0;scale:.8}}
+.tv .endTag b{font-size:calc(19px * var(--k))}.tv .endTag small{font-size:calc(12.5px * var(--k))}.tv .eaArrow{width:calc(26px * var(--k));height:calc(26px * var(--k))}
+/* names of the shelves in the distance */
+#shelfTags{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.shelfTag{position:absolute;left:0;top:0;white-space:pre;font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;line-height:1.25;color:#fff3d0;padding:.05em .42em;border-radius:.2em;background:color-mix(in srgb,var(--c,#444) 62%,#0b0f16);box-shadow:0 0 0 1px #f0c75c66;will-change:transform}
+.shelfTag.board{background:#1a0e0ae6;color:#ffe2a0}.shelfTag[hidden]{display:none}
+/* iPod: comes up off the counter, screens slide, the highlight glides, the wheel turns, the case rocks where you press it */
+.ipod{perspective:1100px}
+.ipodBody{position:relative;transition:transform .16s ease-out;will-change:transform}
+.ipodIn .ipodBody{animation:ipRise .62s cubic-bezier(.2,.9,.25,1.08) both}
+@keyframes ipRise{from{transform:translateY(58%) rotateX(38deg) rotateZ(-9deg) scale(.72);opacity:0}60%{opacity:1}to{transform:none}}
+.ipodBody.p-menu{transform:rotateX(5deg)}.ipodBody.p-play{transform:rotateX(-5deg)}.ipodBody.p-prev{transform:rotateY(-6deg)}.ipodBody.p-next{transform:rotateY(6deg)}.ipodBody.p-mid{transform:scale(.985)}
+.ipodIn .ipodBody[class*="p-"]{animation:none}
+.ipShine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}.ipShine::before{content:"";position:absolute;top:-20%;bottom:-20%;width:34%;left:-50%;background:linear-gradient(90deg,#fff0,#ffffff8c,#fff0);transform:skewX(-18deg);animation:ipShine 7s ease-in-out .5s infinite}
+@keyframes ipShine{0%{left:-50%}16%,100%{left:130%}}
+.ipodScreen{position:relative;animation:ipLight .9s ease-out both}@keyframes ipLight{0%{filter:brightness(.18)}45%{filter:brightness(.18)}60%{filter:brightness(1.35)}100%{filter:none}}
+.ipGlass{position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,#ffffff38 0 26%,#fff0 26.5%)}
+#ipView{position:relative}.ipPage{position:absolute;inset:0}.ipPage.fromR{animation:ipFR .27s cubic-bezier(.3,.7,.2,1)}.ipPage.fromL{animation:ipFL .27s cubic-bezier(.3,.7,.2,1)}.ipPage.out.toL{animation:ipTL .27s cubic-bezier(.3,.7,.2,1) both}.ipPage.out.toR{animation:ipTR .27s cubic-bezier(.3,.7,.2,1) both}
+@keyframes ipFR{from{transform:translateX(100%)}}@keyframes ipFL{from{transform:translateX(-100%)}}@keyframes ipTL{to{transform:translateX(-100%)}}@keyframes ipTR{to{transform:translateX(100%)}}
+.ipList{position:relative;scrollbar-width:none}.ipList li{position:relative;z-index:1;gap:2cqw}.ipList li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ipList li.on{background:none!important;color:#fff}.ipList li.on em{animation:eaR .5s ease-in-out infinite alternate}
+.ipSel{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(#4d9be8,#1d62b8);transition:transform .15s cubic-bezier(.3,.8,.3,1)}
+.ipLive{grid-template-columns:auto minmax(0,1fr);gap:1.4cqh 3.4cqw!important;text-align:left!important;align-content:center}
+.ipDisc{width:19cqw;height:19cqw;border-radius:50%;overflow:hidden;box-shadow:0 .6cqw 1.6cqw #0007;animation:ipSpin 5s linear infinite paused}.ipDisc img{width:100%;height:100%;object-fit:cover}.ipDisc i{display:block;width:100%;height:100%;background:radial-gradient(circle,#cfe0ec 0 9%,#7b8a97 9.5% 13%,#fff0 13.5%),repeating-radial-gradient(circle,#0000 0 3px,#ffffff22 3px 4px),conic-gradient(#dfe9f2,#9fd0ea,#f3d9ec,#c9f0d8,#f7edbe,#dfe9f2,#9fd0ea,#f3d9ec,#dfe9f2)}
+.playing .ipDisc{animation-play-state:running}@keyframes ipSpin{to{transform:rotate(360deg)}}
+.ipMeta{display:grid;gap:.4cqh;min-width:0}.ipMeta span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ipRun{display:block;text-overflow:clip!important}.ipRun b{display:inline-block;white-space:nowrap}
+.ipEq,.ipLive .ipBar,.ipLive .ipTimes{grid-column:1/-1}.ipEq{display:flex;align-items:flex-end;gap:1cqw;height:6cqh}.ipEq b{flex:1;height:100%;background:linear-gradient(#5aa7f2,#1d62b8);border-radius:.6cqw .6cqw 0 0;transform:scaleY(.08);transform-origin:50% 100%}
+.playing .ipEq b{animation:eqBar var(--beat,.55s) ease-in-out calc(var(--i) * -.137s) infinite alternate}.playing .ipEq b:nth-child(3n){animation-duration:calc(var(--beat,.55s) * .73)}.playing .ipEq b:nth-child(4n+1){animation-duration:calc(var(--beat,.55s) * 1.31)}
+.ipTimes{display:flex;justify-content:space-between}.ipTimes span{font-size:3.4cqw!important}.ipTimes:has(span:empty){display:none}.ipBar u{transition:width .38s linear}.ipVol .ipBar u{transition:width .12s}
+.wGlow{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .25s;background:conic-gradient(from var(--spin,0deg),#1d62b800 0 60%,#1d62b888 92%,#1d62b800);-webkit-mask:radial-gradient(circle,#0000 42%,#000 43%);mask:radial-gradient(circle,#0000 42%,#000 43%)}.wheel.turning .wGlow{opacity:1}
+.wheel button.hit{color:#1d62b8!important}.wheel .wMid.hit{background:linear-gradient(#d3d4d8,#fafafa)!important}
+.tv .ipShine::before{animation:none}
+@media(prefers-reduced-motion:reduce){.endTag,.endTag *,.eq b,.nbRun b,.ipodBody,.ipodScreen,.ipShine::before,.ipPage,.ipDisc,.ipEq b,.ipRun b,.ipList em{animation:none!important}#heldMap{transition:none}}
+@media(max-height:475px){#panel[data-screen=ipod]{height:94vh!important;width:min(70vw,460px)!important}}
+@media(max-height:475px){.mapKey{display:none}.mapScene .shopMap{height:calc(100vh - 210px);margin-bottom:16px}}

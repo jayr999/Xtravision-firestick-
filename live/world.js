@@ -106,7 +106,7 @@ grid[10][-OX]='u';grid[9][width-1]='v';grid[18][-OX]='w';
 /* a longer shop: the side walls carry on with the same rhythm of posters, and a speaker halfway along each side */
 for(let y=25;y<depth-1;y+=3){if(y===depth-2)continue;grid[y][-OX]=y%2?'#':'*';grid[y][width-1]=y%2?'*':'#'}
 if(EXT>=8){const ym=22+Math.round(EXT/2);grid[ym][-OX]='&';grid[ym][width-1]='&'}
-for(const x of [10,11,12])grid[7][x]='¶';   // the standing shop map, halfway between the doors and the big TV
+/* the standing map board is gone: you carry a live map in your left hand instead (app.js, held map) */
 const speakers=[[-3.55,3.5],[26.55,5.5],[-3.55,22.5+BACK],[26.55,22.5+BACK],...(EXT>=8?[[-3.55,22.5+Math.round(EXT/2)],[26.55,22.5+Math.round(EXT/2)]]:[])];
 let seed=94517;function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 /* textures whose signs use the display faces (Luckiest Guy, Orbitron...): painted again once the font stylesheet has arrived */
@@ -1239,7 +1239,7 @@ function posterCard(m){
  posterCards.set(m,{a,img});return img
 }
 const cases=new WeakMap();
-const LAZYD=4.6;   // lazy box art: a cover only starts loading once it is this close and in view; further away the generic sleeve stands in
+const LAZYD=4.2;   // lazy box art: a cover only starts loading once it is this close and in view; further away the generic sleeve stands in
 
 let _phShell=null;
 // DVD case pictures: 1.5x on the TV (117x165, ~44% less memory each, never shown bigger there), 2x elsewhere
@@ -1470,7 +1470,9 @@ function glShow(){const c=G.canvas;if(!c.isConnected){c.className='xvGlView';c.s
 function initGL(){try{if(!window.xvGL){glFailed=true;return}G=window.xvGL.create({parse:sctx.parse,watch:sctx.watch,floorPx,lanePx,ceilPx,matPx,LG,matRev:()=>matRevN,canvas:()=>cv,onLost:failGL});if(!G)glFailed=true}catch(e){console.warn('gl',e);G=null;glFailed=true}}
 let W=1,H=1,buf,pixels,quality=window.xvSafe?'lite':'auto',streetMode=window.xvSafe?'simple':'auto',exposure=1;
 // adaptive resolution: if frames get slow on a weak phone or TV, drop the internal render size a notch (and win it back when there's headroom)
-const FARD=(!!window.FireTV||/[?&](tv|remote)=1/.test(location.search))?20:1e9;
+/* View distance. Real films within NEARD tiles; past that each shelf is a stand-in picture of itself (one quad or one strip instead
+   of ~70 cases); past FARD tiles the shop ends in a hazy painted backdrop, so the whole floor is never drawn at once. */
+const NEARD=5.6,FARD=14;
 let tvLite=!!window.FireTV||/[?&](tv|remote)=1/.test(location.search),resScale=tvLite?(window.xvProfile&&window.xvProfile.scale)||.62:1,perfEma=0,perfSlow=0,perfN=0,perfPrev=0,perfCool=performance.now()+(tvLite?2500:5000),needSize=false;
 const forcedScale=parseFloat(new URLSearchParams(location.search).get('scale'))||0;if(forcedScale)resScale=forcedScale;
 let boostOn=false;const BOOST_W=640;
@@ -1525,7 +1527,7 @@ const openTile=c=>c==='.'||c==='s'||c==='§'||c==='\u00a4'||(c==='@'&&door)||sig
 const inBox=(px,py,b,m)=>px>b[0]-m&&px<b[2]+m&&py>b[1]-m&&py<b[3]+m;
 function free(x,y){const r=.15;return [-r,r].every(i=>[-r,r].every(j=>{const px=x+i,py=y+j,gx=Math.floor(px),c=grid[Math.floor(py)]?.[gx];
  return c==='j'?px<gx+.72:c==='a'?!(px>gBinBox[0]+.05&&px<gBinBox[2]-.05&&py>gBinBox[1]+.05&&py<gBinBox[3]-.03):c==='z'?!inBox(px,py,CB,.02):c==='~'?!inBox(px,py,AVBOX,.08):c==='?'?!inBox(px,py,clawBox,.02):c==='b'?!inBox(px,py,binBox,.02):c==='¶'?!inBox(px,py,mapBoard,.03):openTile(c)}))}   // the 3D-glasses bin is a box in its tile: walk right round it   // the snack shelf is only a quarter of a tile deep, so you can walk right up to it
-function teleport(code){if(!sd[code])return;[p.x,p.y,p.a]=sd[code].slice(3);p.zone=code}
+function teleport(code){if(!sd[code])return;BRW.on=false;[p.x,p.y,p.a]=sd[code].slice(3);p.zone=code}
 function update(dt,mv,turn,strafe){
  if(!free(p.x,p.y)){   // never stay wedged: if a saved or teleported position lands inside something solid, step out to the nearest open floor
   let best=null,bd=1e9;for(let r=.1;r<=3&&!best;r+=.1)for(let k=0;k<24;k++){const an=k/24*PI*2,nx=p.x+Math.cos(an)*r,ny=p.y+Math.sin(an)*r;if(free(nx,ny)){const d=r;if(d<bd){bd=d;best=[nx,ny]}}}
@@ -2250,7 +2252,7 @@ function mapRows(){const rows={};let tot=0;for(let y=1;y<depth;y++){let k=0;for(
 function shopMapLayout(){const {rows,tot}=mapRows();
  return {blocks:shopMapBlocks(),rows,tot,x0:-OX,cols:width+OX,player:{x:p.x,y:p.y,a:p.a},sign:{x:11.5,y:MAPY}}}
 function paintShopMaps(){if(!mapFront)return;try{paintShopMap(mapFront,true);paintShopMap(mapBack,false)}catch(e){console.warn('shop map',e)}}
-mapFront=texture(MAPW,MAPH,()=>{});mapBack=texture(MAPW,MAPH,()=>{});
+/* no board in the shop any more, so its two pictures are not painted (mapFront stays empty) */
 const mapWood=texture(64,64,(c,w,h)=>{c.fillStyle='#6b4524';c.fillRect(0,0,w,h);c.fillStyle='#ffffff14';for(let i=0;i<h;i+=7)c.fillRect(0,i,w,2);c.fillStyle='#0002';for(let i=3;i<h;i+=11)c.fillRect(0,i,w,1)});
 paintShopMaps();
 function drawShopMap(x,rx,ry,center){
@@ -2375,6 +2377,10 @@ const ipodFront=texture(96,160,(c,w,h)=>{
  c.beginPath();c.moveTo(w/2-9,135);c.lineTo(w/2-2,140);c.lineTo(w/2-9,145);c.fill();c.fillRect(w/2+3,135,2.5,10);c.fillRect(w/2+7,135,2.5,10);
  noise(c,w,h,120,.08)
 });
+/* its little screen is live: song title sliding by, bars and a moving progress line (repainted a few times a second, only when you are near) */
+let ipodKey='';function ipodLive(title,on,t){if(Math.hypot(p.x-21.9,p.y-3.5)>4.5)return;const step=Math.floor(t*4),key=title+on+(on?step:0);if(key===ipodKey)return;ipodKey=key;
+ const c=ipodFront.getContext('2d');c.save();c.beginPath();c.rect(13,13,70,46);c.clip();c.fillStyle='#b9d3c9';c.fillRect(13,13,70,46);c.fillStyle='#223';c.textAlign='left';c.font='700 11px sans-serif';const tw=c.measureText(title).width,x=tw>64?16-((step*5)%(tw+24)):48-tw/2;c.fillText(title,x,27);if(tw>64)c.fillText(title,x+tw+24,27);
+ for(let i=0;i<9;i++){const h=on?3+Math.abs(Math.sin(step*1.7+i*2.1))*13:2;c.fillRect(20+i*6.4,48-h,4,h)}c.fillStyle='#7d978c';c.fillRect(18,52,60,3);c.fillStyle='#1d62b8';c.fillRect(18,52,60*((t/40)%1),3);c.restore();ipodFront._mip=null;invalidate()}
 const ipodSide=texture(48,96,(c,w,h)=>{c.fillStyle='#c9cacd';c.fillRect(0,0,w,h);noise(c,w,h,80,.1)});
 const ipodDock=[21.83,3.49,22.01,3.60];
 // little round Spotify-green sticker card propped in front of the iPod (own artwork: plain wordmark + note, no logo)
@@ -2807,7 +2813,7 @@ function drawSign(x,rx,ry,ch,gx,gy){
 let browseNet='ok';
 const browseTex=texture(1280,188,()=>{});
 function paintBrowse(){
- const c=browseTex.getContext('2d'),w=1280,h=188,bad=browseNet==='off';
+ const c=browseTex.getContext('2d'),w=1280,h=188,bad=browseNet==='off',shut=browseNet==='blocked';
  let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#14202c');g.addColorStop(1,'#080d14');c.fillStyle=g;c.fillRect(0,0,w,h);
  c.textAlign='left';c.fillStyle='#e9f1f7';c.font='800 62px "Barlow Condensed",Impact,sans-serif';c.fillText('REVIEWS & LISTS',44,92,450);
  c.fillStyle='#8ea4b5';c.font='600 26px sans-serif';c.fillText('Browse what people are saying',48,134,440);
@@ -2821,8 +2827,8 @@ function paintBrowse(){
   if(tim&&tim._ok)c.drawImage(tim,x,94-33,tw,66);x+=tw+g1;c.fillText('Trakt',x,110);x+=t1+G2;
   if(lw){c.drawImage(lim,x,94-lh/2,lw,lh);x+=lw+g1}c.fillText('Letterboxd',x,108);c.restore()}
  // wifi status
- const col=bad?'#ff6a5a':'#69d489';
- c.textAlign='center';c.font='700 28px sans-serif';c.fillStyle=col;c.fillText(bad?'NO WI-FI':'ONLINE',1204,150);
+ const col=bad?'#ff6a5a':shut?'#f0c75c':'#69d489';
+ c.textAlign='center';c.font='700 28px sans-serif';c.fillStyle=col;c.fillText(bad?'NO WI-FI':shut?'NOT LIVE HERE':'ONLINE',shut?1180:1204,150,170);
  c.strokeStyle=col;c.lineWidth=6;for(let i=1;i<=3;i++){c.beginPath();c.arc(1204,102,i*19,-2.35,-.8);c.stroke()}
  c.fillStyle=col;c.beginPath();c.arc(1204,102,5,0,7);c.fill();
  if(bad){c.strokeStyle=col;c.lineWidth=6;c.beginPath();c.moveTo(1166,52);c.lineTo(1242,116);c.stroke()}
@@ -2837,8 +2843,45 @@ const FOG1=[],FOG2=[];for(let i=0;i<=48;i++){FOG1.push('rgba(9,14,24,'+(i/48).to
    per column (~30,000 a frame); the 3D pass is ~1,500 quads. ?r3=0 or xv3d(false) puts the old renderer back. */
 let R3=(()=>{try{return new URLSearchParams(location.search).get('r3')!=='0'&&localStorage.getItem('xv3d')!=='0'}catch{return true}})();
 window.__xvG=()=>G;window.xv3d=v=>{if(v!==undefined){R3=!!v;try{localStorage.setItem('xv3d',v?'1':'0')}catch{}rev++;last=null}return R3&&!!(G&&G.d3)};
-const PASS3=new Set(['.','~','$','=','+','b','k','j','?','s','a','z','§','¤','@','¶']),SPEC3=new Set(['|','@','^','q','*']);
+const PASS3=new Set(['.','~','$','=','+','b','k','j','?','s','a','z','§','¤','@','¶']),SPEC3=new Set(['|','@','^','q','*','≈']);
 const pass3=c=>c!=null&&(PASS3.has(c)||signTile(c));
+
+/* every shelf unit, and which one a tile belongs to */
+const BAYS=[],bayAt=new Map();for(const [code,ids] of shelfTiles){let x0=1e9,gy=0;for(const id of ids){const xx=id%KS-OX;gy=Math.floor(id/KS);if(xx<x0)x0=xx}const B={code,x0,gy,keys:[0,1,2].map(i=>tkey(gy,x0+i))};BAYS.push(B);for(const k of B.keys)bayAt.set(k,B)}
+let capHit=null;const BRW={on:false,out:false,path:null,cool:0,dist(){return this.B?Math.abs(this.Y-p.y):9}};
+/* ---- stand-in pictures of far shelves: the whole front of a unit (banner, uprights, rows of cases) as one small picture. Cases use the
+   cover's own tiny copy when that cover has been loaded, and a plain coloured sleeve when not, so a far shelf never starts a download. */
+const fakes=new Map(),FT=isTV?44:80,FHH=Math.round(FT*1.12);let fakeBud=1,fakeClock=-1;
+function fakeBay(B,back){if(fakeClock!==shellClock){fakeClock=shellClock;fakeBud=2}
+ const key=B.code+(back?'b':'f'),mp=back?facesBack:faces,E=fakes.get(key),nm=bayTitle(B.code);
+ const fresh=E&&E.nm===nm&&E.a===mp.get(B.keys[0])&&E.c===mp.get(B.keys[2]);if(fresh&&_fnow-E.t<2500)return E.cv;if(fakeBud<=0)return E?E.cv:null;
+ let n=0;for(const k of B.keys){const it=mp.get(k);if(Array.isArray(it))for(const m of it)if(m&&cover3(m))n++}
+ if(fresh&&n===E.n){E.t=_fnow;return E.cv}fakeBud--;
+ const w=FT*3,h=FHH,cv=E?E.cv:document.createElement('canvas');if(!E){cv.width=w;cv.height=h}const c=cv.getContext('2d',{willReadFrequently:true}),Y=f=>(f+RAISE)/(1+RAISE)*h;c.setTransform(1,0,0,1,0,0);
+ c.fillStyle='#1b2638';c.fillRect(0,0,w,h);
+ for(let i=0;i<3;i++){const it=mp.get(B.keys[back?2-i:i]),x0=i*FT;
+  for(let r=0;r<rows;r++){const a=Y(.152+r*.184),b=Y(.152+r*.184+.17);
+   for(let cl=0;cl<cols;cl++){const m=it?.[r*cols+cl];if(!m)continue;const x=x0+FT*(.06+cl*.88/cols),cw=FT*.88/cols;c.fillStyle='#0b0e14';c.fillRect(x,a,cw,b-a);let im=cover3(m);
+    try{if(im)c.drawImage(im,x+.5,a+.5,cw-1,b-a-2);else{const q=phHash(phKey(m));c.fillStyle=`hsl(${q%360},${28+q%22}%,${26+(q>>4)%18}%)`;c.fillRect(x+.5,a+.5,cw-1,b-a-2);c.fillStyle='rgba(255,240,200,.35)';c.fillRect(x+1,a+(b-a)*.2,cw-2,1)}}catch(e){}}
+   c.fillStyle='#aab2ba';c.fillRect(x0,b,FT,Math.max(1,h*.014));c.fillStyle='#3a4149';c.fillRect(x0,b+Math.max(1,h*.014),FT,Math.max(1,h*.012))}
+  c.fillStyle='#8a5a34';c.fillRect(x0,0,FT*.055,h);c.fillRect(x0+FT*.945,0,FT*.055,h)}
+ const bh=Y(.142);c.fillStyle='#18191e';c.fillRect(0,0,w,bh);c.fillStyle=sd[B.code]?.[2]||'#555';c.fillRect(0,h*.02,w,bh-h*.05);c.fillStyle='#f2c55d';c.fillRect(0,bh-h*.03,w,Math.max(1,h*.014));
+ for(let i=1;i<3;i++){c.fillStyle='#8a5a34';c.fillRect(i*FT-FT*.05,0,FT*.1,h)}
+ c.fillStyle='#fff0c5';c.textAlign='center';c.textBaseline='middle';let fs=bh*.72;c.font=`800 ${fs}px ${SIGN_FONT}`;while(fs>5&&c.measureText(nm).width>FT*.9){fs-=1;c.font=`800 ${fs}px ${SIGN_FONT}`}c.fillText(nm,w/2,bh*.48);
+ c.fillStyle='#1e262e';c.fillRect(0,h*.945,w,h*.055);
+ if(isTV)try{cv.__id=c.getImageData(0,0,w,h)}catch(e){}
+ cv.__d=1;fakes.set(key,{cv,nm,a:mp.get(B.keys[0]),c:mp.get(B.keys[2]),n,t:_fnow});return cv}
+const bayTitle=code=>String(sd[code]?.[0]||names[code]?.[0]||'').toUpperCase();
+/* the far end of the view: a soft, hazy painted picture of more aisles */
+let _bd=null;function backdrop(){if(_bd)return _bd;
+ return _bd=texture(512,96,(c,w,h)=>{const q=document.createElement('canvas');q.width=w;q.height=h;const g=q.getContext('2d');
+  g.fillStyle='#2b3040';g.fillRect(0,0,w,h);let x=0,i=0;const cs=BAYS.map(b=>sd[b.code]?.[2]||'#665544');
+  while(x<w){const bw=[92,86,78][i%3];g.fillStyle='#232c40';g.fillRect(x,h*.1,bw,h*.86);g.fillStyle=cs[(i*7+3)%cs.length]||'#865';g.fillRect(x+2,h*.1,bw-4,h*.14);
+   for(let r=0;r<4;r++){for(let k=0;k<bw-6;k+=5){const v=(i*37+r*53+k*7)%360;g.fillStyle=`hsl(${v},26%,${30+(v%17)}%)`;g.fillRect(x+3+k,h*(.29+r*.165),4,h*.12)}g.fillStyle='#8b949e';g.fillRect(x,h*(.415+r*.165),bw,1.5)}
+   g.fillStyle='#7a5232';g.beginPath();g.moveTo(x+bw,h);g.lineTo(x+bw,h*.3);g.quadraticCurveTo(x+bw+7,h*.02,x+bw+14,h*.3);g.lineTo(x+bw+14,h);g.closePath();g.fill();x+=bw+14;i++}
+  /* softened by drawing it small and stretching it back, then washed with the shop's haze */
+  const s=document.createElement('canvas');s.width=w/4;s.height=h/3;const sc=s.getContext('2d');sc.imageSmoothingEnabled=true;sc.imageSmoothingQuality='high';sc.drawImage(q,0,0,s.width,s.height);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(s,0,0,w,h);
+  c.fillStyle='rgba(38,46,64,.60)';c.fillRect(0,0,w,h);const v=c.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(120,122,120,.35)');v.addColorStop(.18,'rgba(60,66,80,0)');v.addColorStop(.85,'rgba(20,34,58,0)');v.addColorStop(1,'rgba(18,36,66,.75)');c.fillStyle=v;c.fillRect(0,0,w,h)})}
 let walls3=null,bays3=null,win3=null,WIN3=false,C3x=0,C3y=0,C3dx=1,C3dy=0,C3f=1,C3far=40;
 const _xs=new Float64Array(4),_ys=new Float64Array(4),P12=new Float32Array(12),UV8=new Float32Array(8);
 const BK3=.1,CT3=.06,W13=[1,1,1,1],TW3=[.86,.86,.86,1],TD3=[.6,.6,.6,1],DK3=[.063,.075,.11,1],LIPT=[.83,.86,.87,1],LIPB=[.4,.43,.46,1],UNDER3=[.12,.09,.07,1],
@@ -2925,6 +2968,7 @@ function bay3(B){const code=B.code,x0=B.x0,gy=B.gy;
  for(let i=0;i<3;i++){const gx=x0+i,key=B.keys[i],tex=tx[i],it=mp.get(key),WX=uu=>south?gx+uu:gx+1-uu;
   _xs[0]=gx;_ys[0]=Y;_xs[1]=gx+1;_ys[1]=Y;_xs[2]=gx+1;_ys[2]=Y+sg*.45;_xs[3]=gx;_ys[3]=Y+sg*.45;if(!vis3(4))continue;
   const X0=WX(ST),X1=WX(1-ST),loOut=south?i===0:i===2,hiOut=south?i===2:i===0,XA=WX(0),XB=WX(1),td=Math.hypot(gx+.5-C3x,Y-C3y),near=td<8;   /* near: small parts that are a pixel or two wide further away */
+  if(td>NEARD+.6){const F=fakeBay(B,!south);if(F){const j=south?i:2-i;vq(F,XA,Y,XB,Y,0,1+RAISE,j/3,0,(j+1)/3,1,.025,1);continue}}   /* a far shelf: its stand-in picture */
   // tiers: each shelf level a little further back than the one below; the case rows' back panels sit behind the cases
   for(let k=0;k<6;k++){const T=TIERS[k],f0=T[0],f1=T[1],ins=T[2],zt=k?1-f0:1+RAISE,zb=1-f1,bk=k>=1&&k<=4?ins+BK3:ins,yb=WY(bk),yf=WY(ins);
    vq(tex,X0,yb,X1,yb,zb,zt,.033,f0,.967,f1,.025,0);
@@ -2936,7 +2980,7 @@ function bay3(B){const code=B.code,x0=B.x0,gy=B.gy;
    quad4(XA,yb,z,XB,yb,z,XB,ya,z,XA,ya,z);emit(woodC,0,v,1,v+26/256,.025,0,TW3);   // the shelf board the row above stands on
    if(near){const yl=WY(fr-.004);vq(null,XA,yl,XB,yl,z-.028,z+.004,0,0,1,1,.025,0,LIPT,LIPB)}}   // its metal front lip
   // banner stills on the two side tiles (the middle one carries the category name in its texture)
-  if(i!==1){const pk=bannerPosters(code);if(pk.length){const m=pk[i===0?0:2];if(m){const bd=Math.hypot(gx+.5-C3x,Y-C3y);let im=image(m,true)||art(m);const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(bd>3.5&&iw&&ih<=iw*1.1)im=bannerSmall(im)||im;   /* far banners: a 96x34 copy */const
+  if(i!==1){const pk=bannerPosters(code);if(pk.length){const m=pk[i===0?0:2];if(m){_artD=td;const bd=Math.hypot(gx+.5-C3x,Y-C3y);let im=image(m,true)||art(m);const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(bd>3.5&&iw&&ih<=iw*1.1)im=bannerSmall(im)||im;   /* far banners: a 96x34 copy */const
    zA=1+RAISE-(5/256/.152)*(.152+RAISE),zB=1+RAISE-(30/256/.152)*(.152+RAISE),yy=WY(TIERS[0][2]-.004);
    if(iw&&ih<=iw*1.1){if(im.__bsm)vq(im,X0,yy,X1,yy,zB,zA,0,0,1,1,.025,1);else vq(im,X0,yy,X1,yy,zB,zA,0,.2,1,.62,.025,1)}else if(iw&&ih)vq(im,X0,yy,X1,yy,zB,zA,0,.3,1,.46,.025,1);else vq(null,X0,yy,X1,yy,zB,zA,0,0,1,1,.025,0,DK3)   /* a film with only a tall poster shows a strip of it rather than a blank panel */}}}
   // the DVD cases: four rows of six, each leaning back slightly against its tier
@@ -3041,7 +3085,7 @@ function draw(){
     else if(xx>=20.5&&xx<=22.5&&yy>=4.15&&yy<=5.15){const e=Math.min(xx-20.5,22.5-xx,yy-4.15,5.15-yy);v=e<.03?0xff34363a:e<.065?0xff0d0e10:matPx[(((yy-4.15)*128)|0)*256+(((xx-20.5)*.5*256)|0)]}   // matching mat where customers stand to pay, logo facing the counter
     else {const ix=((yy-Y)*128|0)*128+((xx-X)*128|0),lw=laneF(xx,yy);if(lw>.3&&lw<.7){const c=1-Math.abs(lw-.5)/.2,n=(ix*7)&7;v=0xff000000|((Math.min(255,52+c*70+n)|0)<<16)|((Math.min(255,128+c*80+n)|0)<<8)|(Math.min(255,172+c*70+n)|0)}   // brass edging strip where the light runner meets the dark carpet
     else if(lw>=1)v=lanePx[ix];else if(lw<=0)v=floorPx[ix];else{const a=lanePx[ix],b=floorPx[ix],q=1-lw;v=0xff000000|((((a>>>16&255)*lw+(b>>>16&255)*q)|0)<<16)|((((a>>>8&255)*lw+(b>>>8&255)*q)|0)<<8)|(((a&255)*lw+(b&255)*q)|0)}}{const o=(0xff000000|(((v&0xff00ff)*sh>>>8)&0xff00ff)|(((v&0xff00)*sh>>>8)&0xff00))>>>0;pixels[yf+x]=o;if(fs>1&&x+1<W)pixels[yf+x+1]=o}}}
- }window.__tf=performance.now()-_t0;if(G)G.api.reset();else if(SOFT)sctx.reset();else rctx.putImageData(buf,0,0);p.hit=null;newKey='';let facing=null;
+ }window.__tf=performance.now()-_t0;if(G)G.api.reset();else if(SOFT)sctx.reset();else rctx.putImageData(buf,0,0);p.hit=null;newKey='';capHit=null;let facing=null;
  const F3=!!(G&&G.d3&&R3)&&draw3(dx,dy,f),aimCol=Math.round((p.aimX??.5)*(W-1)),ZD=F3?G.api:null;window.__t3=performance.now()-_t0;if(BX3)BX3.clear();BX3=F3?(BX3||new Map()):null;
  for(let x=0;x<W;x++){
   const k=2*(x+.5)/W-1,rx=dx+ax*k,ry=dy+ay*k;let gx=Math.floor(p.x),gy=Math.floor(p.y);
@@ -3052,7 +3096,7 @@ function draw(){
   for(let i=0;i<65;i++){
    if(tx<ty){d=tx;tx+=ex;gx+=sx;side=0}else{d=ty;ty+=ey;gy+=sy;side=1}
    c=grid[gy]?.[gx]||'#';
-   if(d>FARD){c='#';break}
+   if(d>FARD){c='≈';break}   /* end of the view: the painted backdrop */
    if(c==='~'||c==='$'||c==='='||c==='+'||c==='b'||c==='k'||c==='j'||c==='?'||c==='¶'||c==='s'||c==='a'||c==='z'||c==='§'||c==='\u00a4'||signTile(c)||(c==='@'&&(door||doorSlide>.015))){
     if(lastProp!==c||c==='§')(props??=[]).push([c,gx,d,side,gy]);lastProp=c;continue;
    }
@@ -3063,11 +3107,15 @@ function draw(){
   const face=tkey(gy,gx), it=(side&&sy>0?facesBack:faces).get(face), h0=H/Math.max(.08,d), h=h0*(1+RAISE), top=(H-h0)/2-h0*RAISE, center=x===(W>>1);
   let nT=0,nB=0,own3=!F3;
   if(center&&sd[c]&&d<3.6)facing=c;
+  if(center&&!side&&d<2.4&&tileOff.has(face)&&(c in textures))capHit={code:c,gx,gy,d,sx};   /* looking at the wooden end of a shelf */
   if(F3&&tileOff.has(face)&&(c in textures)){   // drawn by the 3D pass: only work out which case the reticle is on
    if(side&&x===aimCol&&d<3.05){const geo=geoAt(d,rx,ry,sy,gx),ayp=(p.aimY??.5)*H;let r2=-1;
     for(let r=0;r<rows;r++){const g=geo[r+1],y0=g.top+g.h*(.152+r*.184),y1=y0+g.h*.184;if(ayp>=y0&&ayp<=y1){r2=r;break}}
     const g2=geo[Math.max(0,r2)+1],tcol=clamp(((g2.u-.033)/.934)*cols|0,0,cols-1),onPost=g2.ur<.06||g2.ur>.94,mm=r2>=0&&!onPost?it?.[r2*cols+tcol]:null;
     p.hit={kind:'shelf',code:c,aim:clamp((top+h*.43)/H,.20,.76),m:mm||null,d,row:r2,gx,gy,col:tcol,back:sy>0};newKey=mm?`${face}:${tcol}:${r2}:${d<1.35?1:0}`:''}
+  }
+  else if(side&&d>NEARD&&(c in textures)&&tileOff.has(face)){   // a far shelf: its stand-in picture, one strip
+   const B=bayAt.get(face),F=fakeBay(B,sy>0);if(F){const t3=sy>0?(2-(gx-B.x0)+u)/3:(gx-B.x0+u)/3;ctx.imageSmoothingEnabled=true;strip(F,t3,x,top,h);ctx.imageSmoothingEnabled=false}
   }
   else if(textures[c]&&tileOff.has(face)){   // only real shelf bays: a perimeter tile that merely shares a bay letter (e.g. the '&' wall speakers) stays a plain brick/wall tile
    const frontFace=!!side;
@@ -3084,7 +3132,7 @@ function draw(){
      else{ctx.fillStyle='rgba(18,9,3,.07)';ctx.fillRect(x,top+h*.06,1,h*.88)}
      ctx.restore()};
     if(cutF>-.119||lipOn){/* slab thickness: march into the cap so the stepped top/side faces show */
-     const T=.17,N=9,ty=Math.floor(wu),aX=Math.abs(rx)||1e-4;
+     const T=.17,N=d>NEARD?2:9,ty=Math.floor(wu),aX=Math.abs(rx)||1e-4;
      for(let k=N;k>=1;k--){const tk=d+(k/N)*T/aX,yy=p.y+tk*ry;if(Math.floor(yy)!==ty)continue;
       const tf=yy-ty,e2=Math.min(tf,1-tf),c2=capShape(e2).cutF,ht=c2<=-.119?1+RAISE:Math.min(1+RAISE,1-c2);
       const yT=H/2+H*(.5-ht)/tk,yB=H/2+H*.5/tk,ya=Math.max(top,yT,y0w+h0*capOuter(e2)),yb=Math.min(yB,yCut);if(yb<=ya||cutF<=-.119)continue;
@@ -3157,6 +3205,7 @@ function draw(){
   }else{
    if(F3){own3=true;ZD.zd(d)}
    if(['|','@','^'].includes(c))pane(c,u,x,top,h,rx,ry,false,gx);
+   else if(c==='≈'){const T=backdrop();if(T){const an=Math.atan2(ry,rx)/(PI*2)*7+((p.x-p.y)*.012);ctx.imageSmoothingEnabled=true;strip(T,an-Math.floor(an),x,top,h);ctx.imageSmoothingEnabled=false}}
    else if(c==='q'){strip(wall,u,x,top,h);const uu=((13-gx)+u)/5;ctx.fillStyle='#07090c';ctx.fillRect(x,top+h*.10,1,h*.80);if(uu>.012&&uu<.988){strip(browseTex,(uu-.012)/.976,x,top+h*.13,h*.74);scrSpan('q',x,top+h*.13,top+h*.87)}}
    else strip(deals[c]||(c==='?'?arcade:c==='&'?speaker:c==='!'?brand:c==='9'?bucketTex[gx]:c==='%'?food:tvTiles.has(c)?(tvTex[c]||wallTV):wallAt(gx,gy)),u,x,top,h);
    if(c==='*'&&it&&u>.10&&u<.90){ctx.fillStyle='#1a1310';ctx.fillRect(x,top+h*.055,1,h*.845);ctx.fillStyle='#3a2a20';ctx.fillRect(x,top+h*.055,1,Math.max(1,h*.006));if(u>.125&&u<.875)strip(posterCard(it),(u-.125)/.75,x,top+h*.068,h*.815)}
@@ -3165,7 +3214,7 @@ function draw(){
     if(center&&tvTiles.has(c)&&d<3.8){facing=c;p.hit={kind:'trailer',code:c,tile:gx+','+gy,aim:clamp((top+h*.40)/H,.22,.70)}}
    /* Only DVDs are targetable. Doors, snacks, posters and arcade props are scenery. */
   }
-  if(own3){ctx.fillStyle=FOG1[Math.round(clamp(d*.050+(side?.025:.13),.03,.78)*48)];if(nB>nT){ctx.fillRect(x,top,1,Math.max(0,nT-top));ctx.fillRect(x,nB,1,Math.max(0,top+h-nB))}else ctx.fillRect(x,top,1,h)}
+  if(own3&&c!=='≈'){ctx.fillStyle=FOG1[Math.round(clamp(d*.050+(side?.025:.13),.03,.78)*48)];if(nB>nT){ctx.fillRect(x,top,1,Math.max(0,nT-top));ctx.fillRect(x,nB,1,Math.max(0,top+h-nB))}else ctx.fillRect(x,top,1,h)}
   if(props)for(let j=props.length-1;j>=0;j--){
    let [ch,g,rr,sdx,pgy]=props[j];   if(ch==='j'){   // snack shelf is only a quarter of a tile deep: slide its front face back toward the wall
     const ex=p.x+rr*rx;let nr=rr;if(ex<g+.75){if(rx<=.0001)continue;nr=rr+(g+.75-ex)/rx}
@@ -3261,16 +3310,105 @@ if(facing)p.zone=facing;_scr=_scrNext;
  if(!_redo)perfNote(performance.now()-_t0,_gap);
  // the highlighted item changed: show it on the next frame instead of drawing this whole frame a second time
  // (turning past a shelf changes the aimed-at case every few frames, which doubled the cost of those frames)
+ if(BRW.on&&BRW.m&&!BRW.out){const f=tkey(BRW.gy,BRW.tx),h=p.hit;p.hit={kind:'shelf',code:BRW.code,aim:h?.aim??.5,m:BRW.m,d:Math.min(BRW.dist(),1.3),row:BRW.row,gx:BRW.tx,gy:BRW.gy,col:BRW.col,back:BRW.back};newKey=`${f}:${BRW.col}:${BRW.row}:1`;facing=BRW.code;p.zone=BRW.code}   /* at a shelf the picked case is the picked case: never whatever a pixel of the picture says */
  if(newKey!==selKey&&!_redo){selKey=newKey;rev++}
 }
 function toggleDoor(){
  if(door&&Math.floor(p.x)===11&&p.y<2.17)return false;
  door=!door;return true
 }
-window.shopWorld={layout:()=>{const g=f=>{try{return f()}catch{return null}};   // blueprint export: everything that decides where things stand, in shop tiles (1 tile = 1 unit)
+
+/* ---- browsing a shelf ------------------------------------------------------------------------------------------------
+   One film is selected and everything follows from it: the view glides to stand square in front of it, and the aim is worked
+   out from where that case really stands (row, column and how far back its shelf sits). Before, the selection was whatever the
+   middle of the picture landed on, so from an angle it skipped cases, and each press redrew the shop up to 40 times to find
+   the next one. Now a press is a table lookup and the walk stays at full speed. */
+const BDIST=.88,SLOT0=.06;
+const slotX=(back,tx,col)=>{const U=SLOT0+(col+.5)/cols*(1-2*SLOT0);return tx+(back?1-U:U)};
+const wrapA=a=>{a%=PI*2;return a>PI?a-PI*2:a<-PI?a+PI*2:a};
+const bayName=code=>String(sd[code]?.[0]||names[code]?.[0]||'');
+function bayFilms(B,back){const mp=back?facesBack:faces,out=[];for(let i=0;i<3;i++){const it=mp.get(B.keys[i]);if(!Array.isArray(it))continue;for(let j=0;j<rows*cols;j++){const m=it[j];if(m)out.push({m,tx:B.x0+i,col:j%cols,row:(j/cols)|0,x:slotX(back,B.x0+i,j%cols)})}}return out}
+const rowBays=gy=>BAYS.filter(b=>b.gy===gy).sort((a,b)=>a.x0-b.x0);
+function nextBay(B,s){let best=null;for(const b of rowBays(B.gy))if((b.x0-B.x0)*s>0&&(!best||(b.x0-best.x0)*s<0))best=b;return best}
+function brSel(o){BRW.m=o.m||null;BRW.tx=o.tx;BRW.col=o.col;BRW.row=o.row;BRW.sx=o.x??slotX(BRW.back,o.tx,o.col)}
+function brSet(B,back,o){BRW.B=B;BRW.code=B.code;BRW.gy=B.gy;BRW.back=back;BRW.Y=back?B.gy:B.gy+1;brSel(o)}
+/* the case to start on: the one asked for, else the nearest film to (x,row), else an empty slot */
+function brPick(B,back,x,row,m){const L=bayFilms(B,back);if(m){const f=L.find(o=>o.m===m);if(f)return f}let b=null,bd=1e9;for(const o of L){const d=Math.abs(o.x-x)+Math.abs(o.row-row)*.6;if(d<bd){bd=d;b=o}}
+ if(b)return b;const tx=clamp(Math.floor(x),B.x0,B.x0+2),u=clamp((x-tx-SLOT0)/(1-2*SLOT0),0,.999),c=(u*cols)|0,col=back?cols-1-c:c;return {m:null,tx,col,row:clamp(row,0,rows-1)}}
+function brCam(){   /* stand in front of the case, but only slide once it nears the edge of the picture, so short steps don't move the view */
+ const f=Math.max(.58,Math.min(1.30,W/H*.49)),slack=Math.min(.55,f*1.15*.5);BRW.cx=clamp(BRW.cx??p.x,BRW.sx-slack,BRW.sx+slack);
+ BRW.cx=clamp(BRW.cx,BRW.B.x0+.35,BRW.B.x0+2.65);BRW.cy=BRW.back?BRW.Y-BDIST:BRW.Y+BDIST;BRW.ca=BRW.back?PI/2:-PI/2}
+function browse(m){   /* start at the shelf being looked at; false when there is none in reach */
+ const h=p.hit;if(BRW.on)return true;if(!h||h.kind!=='shelf'||h.code==='b'||h.gx==null)return false;const B=bayAt.get(tkey(h.gy,h.gx));if(!B)return false;
+ const back=!!h.back,Y=back?B.gy:B.gy+1;if(Math.abs(Y-p.y)>1.75)return false;
+ const x=h.col!=null&&h.row>=0?slotX(back,h.gx,h.col):clamp(p.x,B.x0+.2,B.x0+2.8);
+ BRW.cx=null;brSet(B,back,brPick(B,back,x,h.row>=0?h.row:1,m||h.m));BRW.cx=clamp(p.x,B.x0+.35,B.x0+2.65);brCam();BRW.on=true;BRW.out=false;BRW.path=null;BRW.k=9;turnV=0;rev++;return true}
+function browseTo(code,back,x,row,viaX){   /* walk to another shelf (or the other side of this one), round its end if need be */
+ const B=BAYS.find(b=>b.code===code);if(!B)return false;const from=[p.x,p.y,p.a],was=BRW.on&&!BRW.out;
+ BRW.cx=null;brSet(B,back,brPick(B,back,x??p.x,row??BRW.row??1));BRW.cx=clamp(BRW.sx,B.x0+.6,B.x0+2.4);brCam();
+ const same=was&&Math.abs(from[1]-BRW.cy)<.5;BRW.on=true;BRW.out=false;BRW.k=same?7:14;
+ if(same&&Math.abs(BRW.cx-from[0])<1.1)BRW.path=null;
+ else{const ex=viaX??(from[0]>B.x0+1.5?B.x0+3+(B.x0+3.8<width-1.2?.55:.5):B.x0-.55),da=wrapA(BRW.ca-from[2]);
+  /* swing round the end cap the short way, always turning toward the shelf */
+  const turn=Math.abs(Math.abs(da)-PI)<.35?(((ex>B.x0+1.5)===(from[1]>B.gy+.5))?-1:1)*Math.abs(da)*1:da;
+  BRW.path={t:0,pts:same?[[from[0],from[1]],[BRW.cx,BRW.cy]]:[[from[0],from[1]],[ex,from[1]],[ex,BRW.cy],[BRW.cx,BRW.cy]],a0:from[2],turn};let L=0;const P=BRW.path.pts;BRW.path.len=P.slice(1).map((q,i)=>{const l=Math.hypot(q[0]-P[i][0],q[1]-P[i][1]);L+=l;return l});BRW.path.L=L||1;BRW.path.dur=clamp(.22+L*.115,.35,1.15)}
+ turnV=0;rev++;return true}
+function browseMove(k,fresh=true){   /* one case per press. Returns 'step', 'bay', 'round', 'out' or '' (nothing there) */
+ if(!BRW.on||BRW.out)return '';const wait=()=>{BRW.q=k;return 'step'};const L=bayFilms(BRW.B,BRW.back),near=(list,cost)=>{let b=null,bd=1e9;for(const o of list){const c=cost(o);if(c<bd){bd=c;b=o}}return b};
+ if(k==='left'||k==='right'){const s=(k==='right'?1:-1)*(BRW.back?-1:1),ahead=L.filter(o=>(o.x-BRW.sx)*s>.02),o=near(ahead.filter(o=>o.row===BRW.row),o=>Math.abs(o.x-BRW.sx));
+  if(o){brSel(o);brCam();BRW.k=13;rev++;return 'step'}
+  const N=nextBay(BRW.B,s);if(!fresh)return '';   /* a held key stops at the end of the shelf; press again to go on */
+  if(BRW.path)return wait();   /* pressed while still walking round: done as soon as you arrive, not lost */
+  if(N){browseTo(N.code,BRW.back,s>0?N.x0:N.x0+3,BRW.row);return 'bay'}
+  return browseRound()}
+ const up=k==='up',o=near(L.filter(o=>up?o.row<BRW.row:o.row>BRW.row),o=>Math.abs(o.row-BRW.row)*4+Math.abs(o.x-BRW.sx));
+ if(o){brSel(o);brCam();BRW.k=13;rev++;return 'step'}
+ if(!fresh)return '';if(BRW.path)return wait();if(up)return browseRound();browseEnd(true);return 'out'}
+function browseRound(){const x=BRW.sx;return browseTo(BRW.code,!BRW.back,x,0)?'round':''}
+function browseEnd(step){if(!BRW.on)return;if(step&&!BRW.out){BRW.out=true;BRW.path=null;BRW.k=8;let y=BRW.back?BRW.Y-1.75:BRW.Y+1.75;for(let i=0;i<8&&!free(BRW.cx,y);i++)y+=BRW.back?.1:-.1;BRW.cy=y;BRW.m=null}else{BRW.on=false;BRW.out=false}BRW.path=null;BRW.cool=performance.now()+650;BRW.q=null;p.aimX=.5;p.aimY=.5;rev++}
+const smooth=t=>t*t*(3-2*t);
+function browseTick(dt){   /* moves the view one frame; true while it is still moving */
+ if(!BRW.on)return false;let tx=BRW.cx,ty=BRW.cy,ta=BRW.ca,mv=true;const P=BRW.path;
+ if(P){P.t=Math.min(1,P.t+dt/P.dur);const e=smooth(P.t);let l=e*P.L,i=0;while(i<P.len.length-1&&l>P.len[i]){l-=P.len[i];i++}const q=P.len[i]?Math.min(1,l/P.len[i]):1,A=P.pts[i],Z=P.pts[i+1];tx=A[0]+(Z[0]-A[0])*q;ty=A[1]+(Z[1]-A[1])*q;ta=P.a0+P.turn*e;if(P.t>=1){BRW.path=null;BRW.k=12;if(BRW.q){const q=BRW.q;BRW.q=null;browseMove(q)}}}
+ const k=1-Math.exp(-dt*BRW.k),da=wrapA(ta-p.a),dx=tx-p.x,dy=ty-p.y;
+ if(!P&&Math.abs(da)<.0015&&Math.abs(dx)+Math.abs(dy)<.0025){p.x=tx;p.y=ty;p.a=ta;mv=false;if(BRW.out){BRW.on=false;BRW.out=false}}
+ else{p.x+=dx*k;p.y+=dy*k;p.a+=da*k}
+ const ox=p.aimX,oy=p.aimY;browseAim(dt);return mv||ox!==p.aimX||oy!==p.aimY}
+function project(x,y,z){const dx=Math.cos(p.a),dy=Math.sin(p.a),f=Math.max(.58,Math.min(1.30,W/H*.49)),vx=x-p.x,vy=y-p.y,dp=vx*dx+vy*dy;return dp<.05?null:{x:((-vx*dy+vy*dx)/(dp*f)+1)/2,y:.5-(z-.5)/dp,d:dp}}
+function browseAim(){if(!BRW.on||BRW.out)return;const T=TIERS[BRW.row+1],q=project(BRW.sx,BRW.Y+(BRW.back?1:-1)*T[2],1-(.152+(BRW.row+.5)*.184));if(q){p.aimX=clamp(q.x,.03,.97);p.aimY=clamp(q.y,.06,.94)}}
+/* the film under a point of the picture while standing at a shelf (or 'banner' for the sign above the rows) */
+function filmAt(ax,ay){if(!BRW.on||BRW.out)return null;let best=null,bd=1;const T=TIERS;for(const o of bayFilms(BRW.B,BRW.back)){const q=project(o.x,BRW.Y+(BRW.back?1:-1)*T[o.row+1][2],1-(.152+(o.row+.5)*.184));if(!q)continue;const f=Math.max(.58,Math.min(1.30,W/H*.49)),w=.15/(2*q.d*f),h=.19/q.d,e=Math.max(Math.abs(ax-q.x)/(w*.62),Math.abs(ay-q.y)/(h*.6));if(e<bd){bd=e;best=o}}
+ if(best)return best;const b=project(BRW.sx,BRW.Y,1);return b&&ay<b.y+.07&&ay>b.y-.16?'banner':null}
+function browseSelect(o){if(!BRW.on)return;brSel(o);brCam();BRW.k=13;rev++}
+/* what lies past each end of the shelf in front of you: [{side:'l'|'r', x,y (0..1 of the picture), name, sub, act}] */
+function shelfEnds(){
+ const out=[];if(BRW.on&&(BRW.path||BRW.out))return out;
+ let B=null,back=false,sq=0;if(BRW.on){B=BRW.B;back=BRW.back}else if(p.hit?.kind==='shelf'&&p.hit.gx!=null){B=bayAt.get(tkey(p.hit.gy,p.hit.gx));back=!!p.hit.back;sq=Math.abs(Math.sin(p.a));if(sq<.6||p.hit.d>2.9)B=null}
+ if(B){const Y=back?B.gy:B.gy+1,L=BRW.on?bayFilms(B,back):null;
+  for(const side of ['l','r']){const s=(side==='r'?1:-1)*(back?-1:1),ex=s>0?B.x0+3.08:B.x0-.08,q=project(ex,Y,.6);
+   if(BRW.on){if(L.some(o=>o.row===BRW.row&&(o.x-BRW.sx)*s>.02)&&!(q&&q.x>.03&&q.x<.97))continue}else if(!q||q.x<.03||q.x>.97)continue;
+   const N=nextBay(B,s);out.push({side,x:clamp(q?q.x:(side==='r'?.97:.03),.03,.97),name:N?bayName(N.code):bayName(B.code),sub:N?'':'other side',code:N?N.code:B.code,back:N?back:!back,at:N?(s>0?N.x0:N.x0+3):null})}
+  if(BRW.on&&!L.some(o=>o.row<BRW.row))out.push({side:'u',name:'Other side',sub:bayName(B.code),code:B.code,back:!back,at:null});
+  return out}
+ if(capHit&&!BRW.on){const C=bayAt.get(tkey(capHit.gy,capHit.gx));if(!C||Math.abs(Math.cos(p.a))<.6)return out;
+  for(const side of ['l','r']){const north=(side==='l')===(capHit.sx>0),gy=north?C.gy-1:C.gy+1;let opp=null;for(let k=2;k<=4&&!opp;k++)opp=BAYS.find(b=>b.gy===(north?C.gy-k:C.gy+k)&&b.x0===C.x0);
+   const q=project(capHit.sx>0?C.x0:C.x0+3,north?C.gy:C.gy+1,.6);out.push({side,x:clamp(q?q.x:(side==='r'?.9:.1),.06,.94),name:bayName(C.code),sub:opp?'facing '+bayName(opp.code):'',code:C.code,back:north,at:capHit.sx>0?C.x0:C.x0+3,cap:true})}}
+ return out}
+/* names of the shelves you can see from where you stand, for the crisp tags drawn over the picture (the picture itself is too small to
+   read lettering in the distance). Hidden behind another shelf = no tag. */
+function clearTo(x,y,own){let gx=Math.floor(p.x),gy=Math.floor(p.y);const rx=x-p.x,ry=y-p.y,ex=Math.abs(1/(rx||1e-9)),ey=Math.abs(1/(ry||1e-9)),sx=rx<0?-1:1,sy=ry<0?-1:1;let tx=(sx<0?p.x-gx:gx+1-p.x)*ex,ty=(sy<0?p.y-gy:gy+1-p.y)*ey;
+ for(let i=0;i<70;i++){let t;if(tx<ty){t=tx;tx+=ex;gx+=sx}else{t=ty;ty+=ey;gy+=sy}if(t>=.995)return true;const k=tkey(gy,gx);if(bayAt.has(k)&&bayAt.get(k)!==own)return false}return true}
+function tags(){const out=[];if(BRW.on)return out;
+ for(const B of BAYS){const south=p.y>B.gy+.5,Y=south?B.gy+1:B.gy;if(Math.abs(p.y-(B.gy+.5))<.7)continue;const q=project(B.x0+1.5,Y,1.0);if(!q||q.d<NEARD-1.4||q.d>26||q.x<-.02||q.x>1.02)continue;if(Math.abs(Y-p.y)<Math.abs(B.x0+1.5-p.x)*.16)continue;   /* seen almost edge-on */
+  if(clearTo(B.x0+1.5,Y+(south?.02:-.02),B))out.push({k:B.code,x:q.x,y:q.y,d:q.d,t:bayName(B.code),c:sd[B.code]?.[2]})}
+ for(const [i,level] of LEVELS.slice(0,nLevels).entries())for(const [gx,js,ar] of [[9,[2,1,0],-1],[13,[3,4,5],1]]){if(grid[level][gx]!==signCodes[i])continue;const q=project(gx+.5,level+.5,.78);if(!q||q.d<4.2||q.d>24||q.x<0||q.x>1)continue;if(!clearTo(gx+.5,level+.5))continue;
+  const L=js.map(j=>AISLES[level][j]).filter(c=>c!=='.').map(bayName);if(!L.length)continue;const right=(ar>0)===(Math.sin(p.a)<0);out.push({k:'s'+i+gx,x:q.x,y:q.y,d:q.d,list:L,right})}
+ return out.sort((a,b)=>a.d-b.d)}
+
+window.shopWorld={ipodLive,filmAt,browseSelect,browse,browseTo,browseMove,browseTick,browseEnd,browseAim,browsing:()=>BRW.on,browseState:()=>BRW,shelfEnds,tags,stockShelf:()=>fakes.clear(),bayName,layout:()=>{const g=f=>{try{return f()}catch{return null}};   // blueprint export: everything that decides where things stand, in shop tiles (1 tile = 1 unit)
  return{units:'tiles',width,depth,OX,cols,rows,slots:layout,levels:LEVELS.slice(0,nLevels),maxLevels:LEVELS.length,grid:grid.map(r=>{let o='';for(let x=-OX;x<width;x++)o+=r[x]??' ';return o}),bays,aisles:AISLES,zones:Object.fromEntries(Object.entries(sd).filter(([k,v])=>v&&v.length>=6).map(([k,v])=>[k,{name:v[0],sub:v[1],colour:v[2],x:v[3],y:v[4],a:v[5]}])),speakers:g(()=>speakers),
   boxes:Object.fromEntries(Object.entries({binBox:g(()=>binBox),gBinBox:g(()=>gBinBox),clawBox:g(()=>clawBox),comboBox:g(()=>comboBox),machineBox:g(()=>machineBox),regBox:g(()=>regBox),termBox:g(()=>termBox),ipodBox:g(()=>ipodBox),ipodDock:g(()=>ipodDock),spotBox:g(()=>spotBox),counterBox:g(()=>counterBox),AVBOX:g(()=>AVBOX),concCounter:g(()=>CB),concRiser:g(()=>CRISER),slush:g(()=>SL),popBoxes:g(()=>popBoxes)}).filter(([k,v])=>v)),
-  cutouts:g(()=>cutoutDefs),tvTiles:g(()=>[...tvTiles]),doorTile:{x:11,y:1},playerRadius:.15,eyeStart:{x:p.x,y:p.y,a:p.a}}},setOutside,stopTurn:()=>{turnV=0},glStats:()=>G?G.stats():null,gpu:()=>!!G,glCrashed:()=>glCrashed,glFrames:()=>glFrames,free,neonState,setBasket:list=>{const n=(list||[]).map(String);if(n.join('|')!==tillItems.join('|')){tillItems=n;paintTill();invalidate()}},setBrowseNet:ok=>{const n=ok?'ok':'off';if(n!==browseNet){browseNet=n;paintBrowse()}},ps2Time:()=>ps2T%42,_faces:faces,setCutouts,p,cover:m=>shell(m),sd:ordered,draw,wantsFrame,screenQuad,renameBay,resetBays,artDebug:()=>{const st=[...imgs.values()];return{busy:imgBusy,queued:imgQ.length,retry:imgRetry.length,failedOnce:st.filter(i=>i.__fails).length,failedNow:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).length,giveUp:st.filter(i=>i.__fails>=3&&!(i.__cv||(i.complete&&i.naturalWidth))).map(i=>String(i.__src).slice(-60)).slice(0,8),failSrc:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).slice(0,6).map(i=>String(i.__src).slice(0,90)+' f='+i.__fails),shrunk:st.filter(i=>i.__cv).length,known:imgs.size,held:st.filter(i=>i.__held).length,loaded:st.filter(i=>i.complete&&i.naturalWidth&&i.src).length,heldSrc:st.filter(i=>i.__held).slice(0,3).map(i=>String(i.src).slice(0,70)+' c='+i.complete)}},update,setStock,teleport,speakers,slotStep,mapLayout:shopMapLayout,mapIcon:iconURL,stalePlaceholders,retryArt,coverFailed,
+  cutouts:g(()=>cutoutDefs),tvTiles:g(()=>[...tvTiles]),doorTile:{x:11,y:1},playerRadius:.15,eyeStart:{x:p.x,y:p.y,a:p.a}}},setOutside,stopTurn:()=>{turnV=0},glStats:()=>G?G.stats():null,gpu:()=>!!G,glCrashed:()=>glCrashed,glFrames:()=>glFrames,free,neonState,setBasket:list=>{const n=(list||[]).map(String);if(n.join('|')!==tillItems.join('|')){tillItems=n;paintTill();invalidate()}},setBrowseNet:ok=>{const n=ok==='blocked'?'blocked':ok?'ok':'off';if(n!==browseNet){browseNet=n;paintBrowse()}},ps2Time:()=>ps2T%42,_faces:faces,setCutouts,p,cover:m=>shell(m),sd:ordered,draw,wantsFrame,screenQuad,renameBay,resetBays,artDebug:()=>{const st=[...imgs.values()];return{busy:imgBusy,queued:imgQ.length,retry:imgRetry.length,failedOnce:st.filter(i=>i.__fails).length,failedNow:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).length,giveUp:st.filter(i=>i.__fails>=3&&!(i.__cv||(i.complete&&i.naturalWidth))).map(i=>String(i.__src).slice(-60)).slice(0,8),failSrc:st.filter(i=>i.__fails&&!(i.__cv||(i.complete&&i.naturalWidth))).slice(0,6).map(i=>String(i.__src).slice(0,90)+' f='+i.__fails),shrunk:st.filter(i=>i.__cv).length,known:imgs.size,held:st.filter(i=>i.__held).length,loaded:st.filter(i=>i.complete&&i.naturalWidth&&i.src).length,heldSrc:st.filter(i=>i.__held).slice(0,3).map(i=>String(i.src).slice(0,70)+' c='+i.complete)}},update,setStock,teleport,speakers,slotStep,mapLayout:shopMapLayout,mapIcon:iconURL,stalePlaceholders,retryArt,coverFailed,
  artFailed:m=>{for(const s of [lighter(m.poster),lighter(m.localPoster)]){if(!s)continue;const im=imgs.get(s);if(!im||!im.__fails||im.__cv||(im.complete&&im.naturalWidth))return false}return !!(m.poster||m.localPoster)},   /* every cover address this film has was tried and failed */clock,toggleDoor,restart,rows,cols,door:()=>door,buffer:()=>[W,H],physical:()=>physicalStock.slice(),setTrailers,tvOn:()=>tvOn,
  setOptions(q,s){quality=window.xvSafe?'lite':(q||'auto');if(quality!=='auto'&&!forcedScale)resScale=window.xvSafe?.6:1;streetMode=window.xvSafe?'simple':(s||'auto');clock();size()},poster:image};
 // Loading-screen speed test: try picture sizes from sharp to soft on this very device and keep the sharpest one that holds ~50 fps

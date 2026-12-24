@@ -72,7 +72,7 @@ const TM='https://api.themoviedb.org/3',TI='https://image.tmdb.org/t/p/';
 function setTmdb(k){k=k.trim();const eff=k||XK.tmdb||'';if(eff!==tmdbKey)write('tmdbChecked',false);tmdbKey=eff;write('tmdb',k)}   // empty = use the built-in key
 async function request(url,init={}){
  const stop=new AbortController(), timer=setTimeout(()=>stop.abort(),14000);
- try{return await fetch(url,{...init,signal:stop.signal})}catch(e){throw Error(e.name==='AbortError'?'The service took too long. Please retry.':'Could not reach the service. Check your internet connection.')}finally{clearTimeout(timer)}
+ try{return await fetch(url,{...init,signal:stop.signal})}catch(e){await new Promise(r=>setTimeout(r,30));throw Error(policyBlock?BLOCKED_WHY:e.name==='AbortError'?'The service took too long. Please retry.':'Could not reach the service. Check your internet connection.')}finally{clearTimeout(timer)}
 }
 async function tmdb(route,params={},key=tmdbKey){
  if(!key)throw Error('Add a TMDB key in Settings first.');
@@ -220,11 +220,14 @@ function setTrakt(c,s){
 }
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function trakt(path,opt={}){
- const headers={'Content-Type':'application/json','trakt-api-key':client,'trakt-api-version':'2'};
- if(opt.auth&&token?.access_token)headers.Authorization='Bearer '+token.access_token;
+ /* auth.trakt.tv allows only Content-Type, Authorization and Accept from a web page. Sending it the API's own trakt-api-* headers made the
+    browser refuse every sign-in and every weekly renewal before it left the device, which then looked like "no internet". */
+ const oauth=path.startsWith('/oauth/'),headers=oauth?{'Content-Type':'application/json'}:{'Content-Type':'application/json','trakt-api-key':client,'trakt-api-version':'2'};
+ if(!oauth&&opt.auth&&token?.access_token)headers.Authorization='Bearer '+token.access_token;
  // token exchanges for the built-in app go through the proxy, which adds the client secret
  const base=opt.secretCall&&viaProxy()?String(XK.traktProxy).replace(/\/+$/,''):path.startsWith('/oauth/')?TRAKT_AUTH:TRAKT;
- return request(base+path,{headers,cache:'no-store',method:opt.data?'POST':'GET',...(opt.data?{body:JSON.stringify(opt.data)}:{})})   /* always fresh: a cached answer hid films just added on Trakt */
+ try{return await request(base+path,{headers,cache:'no-store',method:opt.data?'POST':'GET',...(opt.data?{body:JSON.stringify(opt.data)}:{})})}
+ catch(e){if(/reach the service/.test(e?.message||''))throw Error((oauth?'Trakt’s sign-in server':'Trakt')+' did not answer. This is a Trakt problem, not your Wi-Fi. Try again in a minute.');throw e}   /* always fresh: a cached answer hid films just added on Trakt */
 }
 const authData=()=>({client_id:client,...(secret&&!viaProxy()?{client_secret:secret}:{})});
 async function deviceLink(onCode,live){
@@ -374,19 +377,48 @@ async function tj(path){
  if(!r.ok)throw Error('Trakt answered '+r.status+'. Try again in a moment.');
  return r.json()
 }
+/* "Not reachable" has three different causes and only one of them is Wi-Fi: no connection, Trakt itself being down, or this page not
+   being allowed to talk to other sites (a page opened inside Claude never is). The browser says so with a policy event, so the shop
+   can give the real reason instead of blaming the Wi-Fi. */
+let policyBlock=/(^|\.)(claudeusercontent\.com|claude\.ai|claude\.site)$/.test(location.hostname);
+document.addEventListener('securitypolicyviolation',e=>{if(/^(connect|default)-src/.test(e.effectiveDirective||e.violatedDirective||''))policyBlock=true});
+const BLOCKED_WHY='Your Wi-Fi is fine. This copy runs inside Claude, and Claude pages are not allowed to contact Trakt, TMDB or Spotify. Import your Trakt export in Settings instead, or use the Fire Stick app for live syncing.';
+const hit=async(url,ms)=>{const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),ms);try{await fetch(url,{mode:'no-cors',cache:'no-store',signal:stop.signal});return true}catch{return false}finally{clearTimeout(timer)}};
 async function netProbe(){
  const conn=navigator.connection||{};
  if(navigator.onLine===false)return {online:false,why:'No Wi-Fi or network connection detected. Live reviews, lists, posters and trailers will not load until you reconnect.'};
  const t0=Date.now();
- try{
-  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),5000);
-  try{await fetch('https://api.trakt.tv/',{mode:'no-cors',cache:'no-store',signal:stop.signal})}finally{clearTimeout(timer)}
+ if(await hit('https://api.trakt.tv/',5000)||(!policyBlock&&(await new Promise(r=>setTimeout(r,700)),!policyBlock)&&await hit('https://api.trakt.tv/',8000))){   /* a second try: the first request after the TV wakes often fails */
   const ms=Date.now()-t0,slow=ms>2500||/(^|-)2g$/.test(conn.effectiveType||'')||conn.saveData;
-  return {online:true,slow,ms,why:slow?'Connected, but the connection is slow. Lists and posters may take a while to load.':''}
- }catch{
-  return {online:false,why:'The device says it is connected, but the film services could not be reached. The Wi-Fi may have no internet access, or this page is blocked from reaching outside sites.'}
- }
+  return {online:true,slow,ms,why:slow?'Connected, but the connection is slow. Lists and posters may take a while to load.':''}}
+ if(policyBlock)return {online:false,blocked:true,why:BLOCKED_WHY};
+ if(await hit('https://api.themoviedb.org/',5000)||await hit('https://www.gstatic.com/generate_204',5000))return {online:true,slow:true,traktDown:true,why:'Your internet works, but Trakt is not answering right now. Trakt lists and reviews may not load until it is back.'};
+ return {online:false,why:'The device says it is connected, but nothing on the internet answered. Check that the Wi-Fi has internet access.'}
 }
+/* a Trakt data export (Trakt website, Settings, Data): a ZIP of JSON files, or any one of those files */
+async function unzipJson(buf){
+ const d=new DataView(buf),u=new Uint8Array(buf),out=[],dec=new TextDecoder();let e=u.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;
+ if(e<0)throw Error('That ZIP could not be read.');let o=d.getUint32(e+16,true);const n=d.getUint16(e+10,true);
+ for(let i=0;i<n&&o+46<=u.length&&d.getUint32(o,true)===0x02014b50;i++){const how=d.getUint16(o+10,true),cs=d.getUint32(o+20,true),nl=d.getUint16(o+28,true),xl=d.getUint16(o+30,true),cl=d.getUint16(o+32,true),lo=d.getUint32(o+42,true),name=dec.decode(u.subarray(o+46,o+46+nl));o+=46+nl+xl+cl;
+  if(!/\.json$/i.test(name)||/__MACOSX/.test(name)||cs>40e6)continue;const st=lo+30+d.getUint16(lo+26,true)+d.getUint16(lo+28,true),raw=u.subarray(st,st+cs);
+  let bytes=raw;if(how===8){if(!window.DecompressionStream)throw Error('This browser cannot open ZIP files. Unzip it first and choose the JSON files.');bytes=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else if(how!==0)continue;
+  out.push([name,dec.decode(bytes)])}
+ return out}
+async function importTrakt(files){
+ const texts=[];for(const f of files){if(f.size>60e6)throw Error(f.name+' is too large.');if(/\.zip$/i.test(f.name)||/zip/.test(f.type||''))texts.push(...await unzipJson(await f.arrayBuffer()));else texts.push([f.name,await f.text()])}
+ const groups=[],tidy=n=>n.replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).trim();let bad=0;
+ const rowsOf=j=>Array.isArray(j)?j:Array.isArray(j?.items)?j.items:[];
+ for(const [name,text] of texts){let j;try{j=JSON.parse(text)}catch{bad++;continue}
+  const rows=rowsOf(j).filter(r=>r&&(r.movie?.title||r.show?.title)).map(r=>r.movie?{movie:r.movie}:{show:r.show});if(!rows.length)continue;
+  const path=name.toLowerCase(),base=path.split('/').pop().replace(/\.json$/,'');if(/hidden|dropped|comment|likes|follower|friend/.test(path))continue;
+  const kind=/watchlist/.test(base)?'watchlist':/favou?rite/.test(base)?'fav':/watching|playback|progress/.test(base)?'now':/(^|\/)lists?\//.test(path)||/^list/.test(base)?'list':/show/.test(base)?'shows':'films';
+  const note=kind==='watchlist'?'Trakt watchlist':kind==='fav'?'Favourites':kind==='now'?'Watching now':kind==='list'?tidy(j.name||base.replace(/^lists?[-_]?/,''))||'My list':kind==='shows'?'Watched shows':'Watched films';
+  groups.push([{watchlist:0,now:1,fav:2,list:3,films:4,shows:5}[kind],kind,note,list(rows,note)])}
+ if(!groups.length)throw Error(bad?'Those files could not be read as a Trakt export.':'No films or shows found in there. Choose the ZIP from your Trakt data export, or its watchlist and watched JSON files.');
+ groups.sort((a,b)=>a[0]-b[0]);const all=dedupe(groups.flatMap(g=>g[3])),tags=new Map(),fav=new Set(),now=new Set();
+ for(const [,kind,note,ms] of groups)for(const m of ms){const k=alias(m);if(kind==='list')(tags.get(k)||tags.set(k,new Set()).get(k)).add(note);if(kind==='fav')fav.add(k);if(kind==='now')now.add(k)}
+ for(const m of all){const k=alias(m);if(tags.has(k))m.lists=[...tags.get(k)];if(fav.has(k))m.fav=true;if(now.has(k))m.watching=true}
+ return all}
 const clip=(t,n=380)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n).replace(/\s\S*$/,'')+'…':t};
 const traktReviews=async()=>(await tj('/comments/trending/reviews/movies?limit=20')).map(r=>({user:r.comment?.user?.username,rating:r.comment?.user_rating,text:clip(r.comment?.comment),spoiler:!!r.comment?.spoiler,film:r.movie?.title,year:r.movie?.year,url:r.movie?.ids?.slug?`https://trakt.tv/movies/${r.movie.ids.slug}`:''}));
 const traktPopularLists=async()=>(await tj('/lists/popular?limit=20')).map(r=>({id:r.list?.ids?.trakt,name:r.list?.name,user:r.list?.user?.ids?.slug||r.list?.user?.username,count:r.list?.item_count,likes:r.list?.likes,desc:clip(r.list?.description,160)}));
@@ -403,5 +435,5 @@ async function letterboxdFeed(u){
   return {film:g(it,'letterboxd:filmTitle')||g(it,'title'),year:g(it,'letterboxd:filmYear'),rating:g(it,'letterboxd:memberRating'),text:clip(body.replace(/^\s*Watched on .*?\.\s*/i,'')),url:g(it,'link'),date:g(it,'letterboxd:watchedDate')}
  })
 }
-window.xvs={netProbe,traktReviews,traktPopularLists,traktUserLists,traktListItems,traktUserReviews,letterboxdFeed,read,write,saves:()=>({native:!!disk,errors:saveErrors.size}),getId,sameMovie,dedupe,importCsv,lookup,cacheMovie,loadDetails,saveDetails,stremioURL,setTmdb,tmdb,tmdbKey:()=>tmdbKey,ownTmdb,traktOwnClient:()=>read('traktClient',''),traktBuiltIn:()=>!!XK.traktId&&client===XK.traktId,builtIn:{tmdb:!!XK.tmdb,trakt:!!XK.traktId,spotify:!!XK.spotifyId},setTrakt,deviceLink,syncTrakt,watchingNow,traktCharts,myLists,traktLists:()=>read('traktLists',[]),disconnect,traktClient:()=>client,traktHasSecret:()=>!!secret,traktLinked:()=>!!token?.access_token,traktKeepAlive,traktKeepNote:()=>keepNote};
+window.xvs={netProbe,blocked:()=>policyBlock,blockedWhy:BLOCKED_WHY,importTrakt,traktReviews,traktPopularLists,traktUserLists,traktListItems,traktUserReviews,letterboxdFeed,read,write,saves:()=>({native:!!disk,errors:saveErrors.size}),getId,sameMovie,dedupe,importCsv,lookup,cacheMovie,loadDetails,saveDetails,stremioURL,setTmdb,tmdb,tmdbKey:()=>tmdbKey,ownTmdb,traktOwnClient:()=>read('traktClient',''),traktBuiltIn:()=>!!XK.traktId&&client===XK.traktId,builtIn:{tmdb:!!XK.tmdb,trakt:!!XK.traktId,spotify:!!XK.spotifyId},setTrakt,deviceLink,syncTrakt,watchingNow,traktCharts,myLists,traktLists:()=>read('traktLists',[]),disconnect,traktClient:()=>client,traktHasSecret:()=>!!secret,traktLinked:()=>!!token?.access_token,traktKeepAlive,traktKeepNote:()=>keepNote};
 })();

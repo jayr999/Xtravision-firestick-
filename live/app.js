@@ -723,6 +723,8 @@ function show(kind,options={},remember=false,returnTo=null){if(kind==='shop'){re
 }
 function back(){if($('tip')?.classList.contains('on')&&screen==='shop'){clearTimeout(timer);$('tip').classList.remove('on');return}
  if(screen==='shop'&&held){heldClear();sfx(false);return}
+ if(screen==='shop'&&world.browsing()){world.browseEnd(true);sfx(false);return}   /* Back steps away from the shelf */
+ if(screen==='shop'&&mapUp()){heldMapSet(false);return}
  if(screen==='layout'&&(state.adding!=null||state.carry!=null)){state.adding=null;state.carry=null;paint();sfx(false);return}   /* Back puts a lifted shelf down where it was / closes the add list */   /* Back closes the picked-up film's box (Add to basket / Inspect / To the TV) instead of opening the menu */
  if(screen==='shop'){show('basket');return}
  if(screen==='stopped')return;
@@ -839,11 +841,11 @@ function ipodSfx(kind,lvl=50){
 }
 function ipodPaint(out){
  const Sp=window.xvSpotify,live=Sp?.connected;
- out.innerHTML=`<div class="ipod"><div class="ipodBody"><div class="ipodScreen"><div class="ipTop"><span id="ipPlay">▶</span><b id="ipHead">iPod</b><span class="ipBatt"></span></div><div id="ipView"></div></div>
-  <div class="wheel" id="ipWheel"><button data-ip="menu" class="wMenu">MENU</button><button data-ip="next" class="wNext" aria-label="Next">▶▶</button><button data-ip="prev" class="wPrev" aria-label="Previous">◀◀</button><button data-ip="play" class="wPlay" aria-label="Play or pause">▶ II</button><button data-ip="mid" class="wMid" aria-label="Select"></button></div></div>
+ out.innerHTML=`<div class="ipod ipodIn"><div class="ipodBody"><i class="ipShine" aria-hidden="true"></i><div class="ipodScreen"><div class="ipTop"><span id="ipPlay">▶</span><b id="ipHead">iPod</b><span class="ipBatt"></span></div><div id="ipView"></div><i class="ipGlass" aria-hidden="true"></i></div>
+  <div class="wheel" id="ipWheel"><i class="wGlow" aria-hidden="true"></i><button data-ip="menu" class="wMenu">MENU</button><button data-ip="next" class="wNext" aria-label="Next">▶▶</button><button data-ip="prev" class="wPrev" aria-label="Previous">◀◀</button><button data-ip="play" class="wPlay" aria-label="Play or pause">▶ II</button><button data-ip="mid" class="wMid" aria-label="Select"></button></div></div>
   <button class="ipodX" data-action="close" aria-label="Close iPod">✕</button></div>`;
- const view=$('ipView'),head=$('ipHead');
- let stack=['main'],sel=0;
+ const view=$('ipView'),head=$('ipHead'),bodyEl=out.querySelector('.ipodBody'),wheel=$('ipWheel');
+ let stack=state.page==='now'?['main','now']:['main'],sel=0,spin=0,shownKey='',nowKey2='';
  // Spotify gets its own menu: a now-playing screen with album art and a real progress bar, transport, liked songs and your playlists
  let lists=null;
  const menus={main:()=>['Now Playing','Spotify','Music','Volume','Settings','Close'],music:()=>musicStation.tracks.map(t=>t.name||t.title),
@@ -853,46 +855,62 @@ function ipodPaint(out){
  const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
  const vol=()=>live?Sp.baseVol:cfg.music;   /* your chosen volume, not the speaker-distance level of the moment */
  const setVol=v=>{v=Math.max(0,Math.min(100,v));if(live)Sp.volume(v);else{cfg.music=v;S.write('config',cfg);soundRefresh()}};
- const cur=()=>{const n=Sp?.now;if(live)return{t:n?n.title:'Nothing playing',a:n?n.artist:(Sp.status||'Search a film to start'),on:!!n?.playing};const t=musicStation.tracks[trackIndex];return{t:t?.title||t?.name||'Store radio',a:t?.by||'Xtra-Vision FM',on:cfg.enabled}};
- const paint=()=>{const s=stack[stack.length-1];head.textContent=title[s]||'iPod';$('ipPlay').textContent=cur().on?'▶':'❚❚';
-  if(s==='now'){const c=cur(),n=live?Sp.now:null;
-   if(n&&n.dur){const pos=Math.min(n.dur,n.pos+(n.playing?Date.now()-n.at:0));   // real Spotify position, moved on locally between polls
-    view.innerHTML=`<div class="ipNow ipSpot">${n.art?`<img class="ipArt" src="${E(n.art)}" alt="">`:''}<div><b>${E(n.title)}</b><span>${E(n.artist)}</span><span class="ipAlb">${E(n.album||'')}</span></div><i class="ipBar"><u style="width:${(100*pos/n.dur).toFixed(1)}%"></u></i><span class="ipTimes"><span>${mmss(pos)}</span><span>-${mmss(n.dur-pos)}</span></span>${n.device?`<span class="ipDev">on ${E(n.device)}</span>`:''}</div>`}
-   else view.innerHTML=`<div class="ipNow"><b>${E(c.t)}</b><span>${E(c.a)}</span><i class="ipBar"><u style="width:${Math.min(100,(Date.now()/400)%100)}%"></u></i></div>`}
-  else if(s==='volume'){view.innerHTML=`<div class="ipNow"><b>Volume</b><i class="ipBar"><u style="width:${vol()}%"></u></i><span>Turn the wheel · ${vol()}%</span></div>`}
-  else{const m=menus[s]();sel=Math.max(0,Math.min(m.length-1,sel));view.innerHTML=`<ul class="ipList">${m.map((x,k)=>`<li class="${k===sel?'on':''}" data-k="${k}">${x}<em>${s==='main'&&x!=='Close'?'›':''}</em></li>`).join('')}</ul>`;view.querySelectorAll('li').forEach(li=>li.onclick=()=>{sel=+li.dataset.k;choose()});view.querySelector('li.on')?.scrollIntoView({block:'nearest'})}};
- const go=s=>{stack.push(s);sel=0;paint()};
+ const cur=()=>{const n=Sp?.now;if(live)return{t:n?n.title:'Nothing playing',a:n?n.artist:(Sp.status||'Search a film to start'),on:!!n?.playing,bpm:112};const t=musicStation.tracks[trackIndex];return{t:t?.title||t?.name||'Store radio',a:t?.by||'Xtra-Vision FM',on:cfg.enabled,bpm:t?.bpm||110}};
+ /* a new screen slides in from the right going deeper and from the left going back, like the real one */
+ const swap=(html,dir)=>{const old=view.lastElementChild;view.querySelectorAll('.ipPage.out').forEach(x=>x.remove());const pg=document.createElement('div');pg.className='ipPage'+(dir?dir>0?' fromR':' fromL':'');pg.innerHTML=html;view.appendChild(pg);
+  if(old&&dir){old.className='ipPage out '+(dir>0?'toL':'toR');setTimeout(()=>old.remove(),280)}else old?.remove();return pg};
+ const bars=Array.from({length:18},(_,i)=>`<b style="--i:${i}"></b>`).join('');
+ const paint=(dir=0)=>{const s=stack[stack.length-1],c=cur();if(head.textContent!==(title[s]||'iPod'))head.textContent=title[s]||'iPod';$('ipPlay').textContent=c.on?'▶':'❚❚';
+  bodyEl.classList.toggle('playing',!!c.on);bodyEl.style.setProperty('--beat',(60/c.bpm).toFixed(3)+'s');
+  if(s==='now'){const n=live?Sp.now:null,key=c.t+'|'+c.a+'|'+(n?.art||'')+'|'+!!n?.dur;
+   if(dir||shownKey!=='now'||nowKey2!==key){nowKey2=key;shownKey='now';
+    const pg=swap(`<div class="ipNow ipLive"><div class="ipDisc">${n?.art?`<img src="${E(n.art)}" alt="">`:'<i></i>'}</div><div class="ipMeta"><span class="ipRun"><b>${E(c.t)}</b></span><span>${E(c.a)}</span>${n?.album?`<span class="ipAlb">${E(n.album)}</span>`:''}</div><div class="ipEq" aria-hidden="true">${bars}</div><i class="ipBar"><u></u></i><span class="ipTimes"><span></span><span></span></span></div>`,dir);
+    requestAnimationFrame(()=>{const b=pg.querySelector('.ipRun b');if(!b)return;const over=b.scrollWidth-b.parentElement.clientWidth;if(over>3){b.style.setProperty('--run',-over-4+'px');b.classList.add('run')}})}
+   const pg=view.lastElementChild,u=pg.querySelector('.ipBar u'),tm=pg.querySelectorAll('.ipTimes span');
+   if(n?.dur){const pos=Math.min(n.dur,n.pos+(n.playing?Date.now()-n.at:0));u.style.width=(100*pos/n.dur).toFixed(1)+'%';tm[0].textContent=mmss(pos);tm[1].textContent='-'+mmss(n.dur-pos)}   // real Spotify position, moved on locally between polls
+   else{u.style.width=c.on?Math.min(100,(Date.now()/400)%100)+'%':'0%'}}
+  else if(s==='volume'){if(dir||shownKey!=='volume'){shownKey='volume';swap('<div class="ipNow ipVol"><b>Volume</b><i class="ipBar"><u></u></i><span></span></div>',dir)}const pg=view.lastElementChild;pg.querySelector('u').style.width=vol()+'%';pg.querySelector('span').textContent=`Turn the wheel · ${vol()}%`}
+  else{const m=menus[s]();sel=Math.max(0,Math.min(m.length-1,sel));const key=s+'|'+m.join('|');
+   if(dir||shownKey!==key){shownKey=key;const pg=swap(`<ul class="ipList"><i class="ipSel"></i>${m.map((x,k)=>`<li data-k="${k}"><span>${E(x)}</span><em>${s==='main'&&x!=='Close'?'›':''}</em></li>`).join('')}</ul>`,dir);
+    pg.querySelectorAll('li').forEach(li=>li.onclick=()=>{sel=+li.dataset.k;ipodSfx('press');choose()})}
+   /* one highlight bar that glides from line to line */
+   const ul=view.lastElementChild.querySelector('.ipList'),li=ul.querySelectorAll('li');li.forEach((x,k)=>x.classList.toggle('on',k===sel));const on=li[sel],bar=ul.querySelector('.ipSel');if(on){bar.style.height=on.offsetHeight+'px';bar.style.transform=`translateY(${on.offsetTop}px)`;
+    const a=on.offsetTop,b=a+on.offsetHeight;if(a<ul.scrollTop)ul.scrollTop=a;else if(b>ul.scrollTop+ul.clientHeight)ul.scrollTop=b-ul.clientHeight}}};
+ const go=s=>{stack.push(s);sel=0;paint(1)};
+ const pop=()=>{stack.pop();sel=0;paint(-1)};
  const choose=()=>{const s=stack[stack.length-1];
-  if(s==='main'){const x=menus.main()[sel];if(x==='Now Playing')go('now');else if(x==='Spotify')go('spotify');else if(x==='Music')go('music');else if(x==='Volume')go('volume');else if(x==='Settings')show('settings',{},true);else closeAll()}
-  else if(s==='spotify'){
+  if(s==='main'){const x=menus.main()[sel];if(x==='Now Playing')go('now');else if(x==='Spotify')go('spotify');else if(x==='Music')go('music');else if(x==='Volume')go('volume');else if(x==='Settings')show('settings',{},true);else closeAll();return}
+  if(s==='spotify'){
    if(!live){if(Sp&&(Sp.clientId()||Sp.builtIn?.()))Sp.connect();else{message('Add a Spotify Client ID in Settings, then connect.');show('settings',{},true)}return}
    const x=menus.spotify()[sel];
    if(x==='Now Playing'){Sp.poll();go('now')}else if(x==='Play / Pause')Sp.toggle();else if(x==='Next Track')Sp.next();else if(x==='Previous Track')Sp.prev();
-   else if(x==='Liked Songs'){Sp.playLiked().then(()=>Sp.poll());stack.push('now');paint()}
+   else if(x==='Liked Songs'){Sp.playLiked().then(()=>Sp.poll());go('now')}
    else if(x==='Your Playlists'){lists=null;go('lists');Sp.playlists().then(r=>{lists=r;if(screen==='ipod'&&stack[stack.length-1]==='lists')paint()})}
    paint()}
-  else if(s==='lists'){const l=lists&&lists[sel];if(l){Sp.playUri(l.uri);message('Spotify: playing '+l.name);stack.push('now');paint()}}
-  else if(s==='music'){trackIndex=sel;beat=0;nextNote=0;cfg.track=sel;cfg.enabled=true;S.write('config',cfg);soundRefresh();trackDisplay();stack.push('now');paint()}
-  else if(s==='now')cur().on!==undefined&&(live?Sp.toggle():(cfg.enabled=!cfg.enabled,S.write('config',cfg),soundRefresh()));paint()};
- const scroll=d=>{const s=stack[stack.length-1];ipodSfx('tick',vol());if(s==='volume'){setVol(vol()+d*5)}else if(s==='now'){setVol(vol()+d*5)}else sel+=d;paint()};
+  else if(s==='lists'){const l=lists&&lists[sel];if(l){Sp.playUri(l.uri);message('Spotify: playing '+l.name);go('now')}}
+  else if(s==='music'){trackIndex=sel;beat=0;nextNote=0;cfg.track=sel;cfg.enabled=true;S.write('config',cfg);soundRefresh();trackDisplay();go('now')}
+  else if(s==='now'){live?Sp.toggle():(cfg.enabled=!cfg.enabled,S.write('config',cfg),soundRefresh());paint()}};
+ const turn=d=>{spin+=d*24;wheel.style.setProperty('--spin',spin+'deg');wheel.classList.add('turning');clearTimeout(wheel._t);wheel._t=setTimeout(()=>wheel.classList.remove('turning'),420)};
+ const press=k=>{const b=wheel.querySelector(`[data-ip="${k}"]`);if(!b)return;const cl='p-'+k;bodyEl.classList.remove('p-menu','p-next','p-prev','p-play','p-mid');void bodyEl.offsetWidth;bodyEl.classList.add(cl);b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');clearTimeout(bodyEl._t);bodyEl._t=setTimeout(()=>{bodyEl.classList.remove(cl);b.classList.remove('hit')},260)};
+ const scroll=d=>{const s=stack[stack.length-1],n=s==='volume'||s==='now'?0:menus[s]().length,edge=n&&(sel+d<0||sel+d>=n);ipodSfx(edge?'limit':'tick',vol());turn(d);if(s==='volume'||s==='now'){setVol(vol()+d*5);if(s==='now'){message('Volume '+vol()+'%')}}else sel+=d;paint()};
  ipodOff?.();ipodOff=live?Sp.on(()=>{if(screen==='ipod')paint()}):null;
- const tick=setInterval(()=>{if(screen!=='ipod'||!$('ipView')){clearInterval(tick);return}if(stack[stack.length-1]==='now')paint()},400);
- out.querySelectorAll('[data-ip]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const k=b.dataset.ip;ipodSfx(k==='menu'?'back':k==='mid'||k==='play'?'press':'skip');
-  if(k==='menu'){if(stack.length>1){stack.pop();sel=0;paint()}}
+ const tick=setInterval(()=>{if(screen!=='ipod'||!$('ipView')||$('ipView')!==view){clearInterval(tick);return}if(stack[stack.length-1]==='now')paint()},400);
+ out.querySelectorAll('[data-ip]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const k=b.dataset.ip;press(k);ipodSfx(k==='menu'?'back':k==='mid'||k==='play'?'press':'skip');
+  if(k==='menu'){if(stack.length>1)pop()}
   else if(k==='mid')choose();
   else if(k==='play'){live?Sp.toggle():(cfg.enabled=!cfg.enabled,S.write('config',cfg),soundRefresh());paint()}
   else if(live){(k==='next'?Sp.next:Sp.prev)()}
-  else{toneOnGesture();trackNext();if(k==='prev'){trackNext();for(let n=musicStation.tracks.length-2;n>0;n--)trackNext()}nextNote=0;cfg.track=trackIndex;S.write('config',cfg);paint()}});
+  else{toneOnGesture();trackNext();if(k==='prev'){trackNext();for(let n=musicStation.tracks.length-2;n>0;n--)trackNext()}nextNote=0;cfg.track=trackIndex;S.write('config',cfg);if(stack[stack.length-1]==='now')paint(k==='next'?1:-1);else paint()}});
  // spin a finger round the wheel ring to scroll, like the real thing
- const w=$('ipWheel');let last=null,acc=0;
+ const w=wheel;let last=null,acc=0;
  const ang=e=>{const r=w.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
  const dist=e=>{const r=w.getBoundingClientRect();return Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))/(r.width/2)};
- w.addEventListener('pointerdown',e=>{if(dist(e)>.38&&dist(e)<1){last=ang(e);acc=0;try{w.setPointerCapture(e.pointerId)}catch{}}});
- w.addEventListener('pointermove',e=>{if(last==null)return;const a=ang(e);let d=a-last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;last=a;acc+=d;while(Math.abs(acc)>.5){scroll(acc>0?1:-1);acc-=Math.sign(acc)*.5;sfx()}});
+ w.addEventListener('pointerdown',e=>{if(dist(e)>.38&&dist(e)<1){last=ang(e);acc=0}});
+ w.addEventListener('pointermove',e=>{if(last==null)return;const a=ang(e);let d=a-last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;last=a;acc+=d;while(Math.abs(acc)>.5){try{w.setPointerCapture(e.pointerId)}catch{}const s=Math.sign(acc);acc-=s*.5;scroll(s)}});
  const up=()=>{last=null};w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up);
  w.addEventListener('wheel',e=>{e.preventDefault();scroll(e.deltaY>0?1:-1)},{passive:false});
- window.xvIpodKey=k=>{const s=stack[stack.length-1];if(k==='ArrowDown')scroll(1);else if(k==='ArrowUp')scroll(-1);else if(k==='ArrowRight'||k==='FastForward'){if(s==='volume'||s==='now')scroll(1);else if(k==='FastForward')out.querySelector('[data-ip=next]').click();else choose()}else if(k==='ArrowLeft'||k==='Rewind'){if(s==='volume'||s==='now')scroll(-1);else if(stack.length>1){stack.pop();sel=0;paint()}else closeAll()}else if(k==='Enter'){choose()}else if(k==='MediaPlayPause'){out.querySelector('[data-ip=play]').click()}};
- window.xvIpodBack=()=>{if(stack.length>1){stack.pop();sel=0;ipodSfx('back');paint();return true}return false};
+ window.xvIpodKey=k=>{const s=stack[stack.length-1];if(k==='ArrowDown')scroll(1);else if(k==='ArrowUp')scroll(-1);else if(k==='ArrowRight'||k==='FastForward'){if(k==='FastForward')out.querySelector('[data-ip=next]').click();else if(s==='volume'||s==='now')scroll(1);else{press('mid');choose()}}else if(k==='ArrowLeft'||k==='Rewind'){if(k==='Rewind'&&s==='now')out.querySelector('[data-ip=prev]').click();else if(s==='volume'||s==='now')scroll(-1);else if(stack.length>1){press('menu');pop()}else closeAll()}else if(k==='Enter'){press('mid');ipodSfx('press');choose()}else if(k==='MediaPlayPause'){out.querySelector('[data-ip=play]').click()}};
+ window.xvIpodBack=()=>{if(stack.length>1){press('menu');ipodSfx('back');pop();return true}return false};
  ipodSfx('open');paint();
 }
 function gamesPaint(out){
@@ -931,8 +949,8 @@ function remotePaint(out){
  out.innerHTML=(remote?'':`<p>Walk the aisles, open a whole shelf, or choose what to watch together.</p>`)+
   `<div class="menuCols">`+groups.map(([head,tiles])=>`<div class="menuGroup"><span class="eyebrow">${head}</span><div class="menuList">${tiles.map(([a,b,c])=>`<button data-action="${a}">${menuIcon(a)}<span><b>${b}</b><small>${c}</small></span></button>`).join('')}</div></div>`).join('')+`</div>`
 }
-/* the store map from the standing sign: the whole shop with each section marked; pick one to walk straight there.
-   Drawn as you see the sign from the doors: the entrance at the bottom, the back wall at the top. */
+/* the full-size store map, opened from the map in your hand: the whole shop with each section marked; pick one to walk straight there.
+   Drawn as you see it from the doors: the entrance at the bottom, the back wall at the top. */
 function mapPaint(out){
  const L=world.mapLayout(),Z=world.layout().zones,pct=v=>(v*100).toFixed(2)+'%';
  const box=(x0,x1,y,y1)=>{const r=L.rows[y]||[0,0],r1=L.rows[y1??y]||r,top=1-(r1[0]+r1[1])/L.tot,bot=1-r[0]/L.tot;return {l:1-(x1-L.x0)/L.cols,w:(x1-x0)/L.cols,t:top,h:bot-top}};
@@ -944,7 +962,7 @@ function mapPaint(out){
  const key=[['@','Doors'],['$','Tills'],['~','Big TV'],['?','Claw machine'],['b','Bargain bin'],['q','Reviews'],['L','Letterboxd'],['T','Trakt']].filter(([c])=>L.blocks.some(b=>b[0]===c)).map(([c,n])=>`<span>${ico(c)}${n}</span>`).join('')+'<span><b class="keyYou">➤</b>You</span><span><i class="keySh"></i>A shelf: press OK to walk there</span><span><b class="keyYou">☰</b>Menu button: arrange the shelves</span>';
  /* you are here: the player's spot, with an arrow the way you face (the map is turned so the doors are at the bottom) */
  const py=Math.floor(p.y),r=L.rows[py]||[0,.55],fy=1-(r[0]+(p.y-py)*r[1])/L.tot,fx=1-(p.x-L.x0)/L.cols,ang=Math.atan2(-Math.sin(p.a),-Math.cos(p.a))*180/Math.PI;
- out.innerHTML=`<div class="mapScene"><div class="mapKey" aria-label="Map key"><em>Key</em>${key}</div><div class="shopMap" role="group" aria-label="Map of the shop">${blocks}<i class="mapYou" style="left:${pct(fx)};top:${pct(fy)}"><b style="transform:rotate(${ang.toFixed(0)}deg)">➤</b></i><i class="mapDoorLabel">Entrance</i></div></div>`;
+ out.innerHTML=`<div class="mapScene"><div class="mapKey" aria-label="Map key"><em>Key</em>${key}</div><div class="shopMap" role="group" aria-label="Map of the shop">${blocks}<i class="mapYou" style="left:${pct(fx)};top:${pct(fy)}"><b style="transform:rotate(${ang.toFixed(0)}deg)">➤</b></i><i class="mapDoorLabel">Entrance</i></div><div class="actions mapActs"><button data-action="storeMenu">Store menu</button><button data-action="layout">Arrange shelves</button></div></div>`;
  /* every name fits its block whole: shrink the text until it does (no words broken in half) */
  const fitMap=()=>{for(const b of out.querySelectorAll('.mapBlock')){const s=b.firstElementChild;if(!s||!b.clientWidth)continue;let fs=parseFloat(getComputedStyle(s).fontSize)||14;
   while(fs>7&&(s.scrollWidth>b.clientWidth-12||s.scrollHeight>b.clientHeight-2)){fs-=.5;s.style.fontSize=fs+'px'}}};requestAnimationFrame(fitMap);setTimeout(fitMap,400);try{document.fonts?.ready?.then(fitMap)}catch{}   /* again once the panel has opened and the serif font is in */
@@ -1428,13 +1446,13 @@ function showHeld(){let t=$('heldDisc');if(!held){t?.remove();return}
  t.innerHTML=`<div class="heldCase">${image(held,'eager')}</div><div class="heldInfo"><b>${E(held.title)}</b><small>${E(held.year||'')}</small><div class="heldBtns"><button data-action="heldBasket" class="primary heldAdd">＋ Add to basket</button><button data-action="heldInspect">Inspect</button><button data-action="heldTV">To the TV</button><button data-action="heldBack">Put back</button></div>${remote||TV?'<small class="heldHint">◀ ▶ choose · OK confirm · Back puts it back</small>':''}</div>`}
 // the up-close box goes away (the film goes back on the shelf) as soon as you walk away from where you picked it up
 let heldAt=null;
-function heldWalkCheck(){if(held&&heldAt&&Math.hypot(p.x-heldAt[0],p.y-heldAt[1])>1.05){heldClear();message('Put back on the shelf.')}}
-function pickFromShelf(m){held=labelMovie(m);heldAt=[p.x,p.y];showHeld();sfx();const snap=()=>{if(held)$('heldDisc')?.querySelector('button')?.focus({preventScroll:true})};requestAnimationFrame(snap);setTimeout(snap,120);setTimeout(snap,400)}   /* no 'Picked up' message: the box itself says what you hold, and the remote lands on Add to basket */
+function heldWalkCheck(){if(held&&heldAt&&!world.browsing()&&Math.hypot(p.x-heldAt[0],p.y-heldAt[1])>1.05){heldClear();message('Put back on the shelf.')}}
+function pickFromShelf(m){held=labelMovie(m);{const b=world.browsing()&&world.browseState();heldAt=b?[b.cx,b.cy]:[p.x,p.y]}heldMapSet(false);showHeld();sfx();const snap=()=>{if(held)$('heldDisc')?.querySelector('button')?.focus({preventScroll:true})};requestAnimationFrame(snap);setTimeout(snap,120);setTimeout(snap,400)}   /* no 'Picked up' message: the box itself says what you hold, and the remote lands on Add to basket */
 function heldClear(){held=null;showHeld()}
 function heldInspect(){const m=held;heldClear();if(m)openCase(m)}
 function discToBasket(){const m=held;if(!m)return;if(!picks.some(x=>sameMovie(x,m)))picks.push(m);S.write('picks',picks);syncBasketBadge();heldClear();sfx();message(`${m.title} added to your basket.`)}
 // "To the TV" walks you straight there: you land in front of the big TV in the middle aisle, holding the film
-function toBigTV(){p.x=11.5;p.y=11.05;p.a=Math.PI/2;world.draw();updateHUD(true)}
+function toBigTV(){world.browseEnd();p.x=11.5;p.y=11.05;p.a=Math.PI/2;world.draw();updateHUD(true)}
 function heldTV(){const m=held;if(!m)return;carry=labelMovie(m);heldClear();showCarry();toBigTV();message(`${carry.title} is ready. Press ${remote?'Select':'Enter / tap'} to play it on the big TV.`)}
 function carryTV(){const m=state.m||re4Cur?.();if(!m)return;carry=labelMovie(m);closeAll();showCarry();toBigTV();message(`${carry.title} is ready. Press ${remote?'Select':'Enter / tap'} to play it on the big TV.`)}
 function launchOnTV(){
@@ -2027,7 +2045,12 @@ function settingsPaint(out){
  $('traktSync').onclick=()=>{if(busy)return;if($('traktId').value.trim())S.setTrakt($('traktId').value,$('traktSecret').value);$('traktSecret').value='';$('traktSecret').placeholder=S.traktHasSecret()?'Saved on this device':'';syncTrakt()};
  $('traktDisconnect').onclick=()=>{++authGeneration;busy=false;codeView=null;S.disconnect();trakt=[];S.write('trakt',[]);store();$('traktSecret').value='';$('traktCode').replaceChildren();traktUi();traktNote='Signed out. The Trakt shelf was cleared.';setupStatus('traktStatus',traktNote);sortResult='';sortStatus()};
  traktUi();
- if(busy){showTraktCode();setupStatus('traktStatus',codeView?'Waiting for you to approve on your phone…':'Getting a sign-in code…')}
+ $('traktFile').onchange=async e=>{const files=[...e.target.files];if(!files.length)return;setupStatus('traktStatus','Reading your Trakt export…');
+  try{const add=await S.importTrakt(files);trakt=add;S.write('trakt',trakt);store();traktNote=`Imported ${add.length} films and shows from your Trakt export.`;if(!sortJob)sortResult='';sortStatus()}catch(err){traktNote=err.message}
+  setupStatus('traktStatus',traktNote);e.target.value=''};
+ if(S.blocked?.()&&!busy){   /* inside Claude there is no way to sign in: say why, and offer the import instead of a QR code that can never appear */
+  for(const id of ['traktLink','traktSync','traktCharts','traktWatching','traktAdv','traktAdvBox','traktLead'])$(id).hidden=true;setupStatus('traktStatus',traktNote||(trakt.length?`${trakt.length} titles from your Trakt export are on the shelves.`:S.blockedWhy))}
+ else if(busy){showTraktCode();setupStatus('traktStatus',codeView?'Waiting for you to approve on your phone…':'Getting a sign-in code…')}
  else if(S.traktLinked())setupStatus('traktStatus',traktNote||`Signed in to Trakt · ${trakt.length} titles on its shelf.`+(S.traktKeepNote?.()?' '+S.traktKeepNote():''));
  else if(S.traktClient())setTimeout(()=>{if(screen==='settings'&&!busy&&!S.traktLinked()&&$('traktLink'))$('traktLink').click()},300);   /* not signed in: the QR code shows straight away */
  else setupStatus('traktStatus','Add your Trakt app’s Client ID under Trakt app settings to get a sign-in QR code.');
@@ -2053,20 +2076,21 @@ async function syncTrakt(){
 function trailerItem(){return state.movie||featured[tvIndex]}
 
 /* ---- back-wall browse screen: Trakt / Letterboxd reviews and lists, with a Wi-Fi check ---- */
-let netState={online:navigator.onLine!==false,why:'',slow:false};
+let netState={online:navigator.onLine!==false,why:'',slow:false},netAgain=0;
 async function checkNet(){
  try{netState=await S.netProbe()}catch{netState={online:navigator.onLine!==false,why:''}}
- try{world.setBrowseNet(netState.online)}catch{}
+ try{world.setBrowseNet(netState.blocked?'blocked':netState.online)}catch{}
+ clearTimeout(netAgain);if(!netState.online&&!netState.blocked)netAgain=setTimeout(()=>{if(!document.hidden)checkNet().then(()=>{netBanner();if(netState.online&&S.traktLinked?.())syncTrakt()})},20000);   /* one failed check used to say NO WI-FI until the app was restarted */
  return netState
 }
 function netBanner(){
  const el=$('netBar');if(!el)return;
- el.className='netBar '+(!netState.online?'bad':netState.slow?'warn':'good');
- el.textContent=!netState.online?'⚠ '+netState.why:netState.slow?'⚠ '+netState.why:'✓ Online. Live lists and reviews can load.'
+ el.className='netBar '+(netState.blocked?'warn':!netState.online?'bad':netState.slow?'warn':'good');
+ el.textContent=netState.blocked?netState.why:!netState.online?'⚠ '+netState.why:netState.slow?'⚠ '+netState.why:'✓ Online. Live lists and reviews can load.'
 }
 window.addEventListener('offline',()=>{netState={online:false,why:'No Wi-Fi or network connection detected. Live reviews, lists, posters and trailers will not load until you reconnect.'};try{world.setBrowseNet(false)}catch{};netBanner();message('Wi-Fi dropped. Reviews, lists and posters may not load until you reconnect.')});
 window.addEventListener('online',()=>{checkNet().then(netBanner)});
-setTimeout(()=>checkNet().then(()=>{if(!netState.online)message('No internet detected. Posters, lists and reviews may not load.')}),2500);
+setTimeout(()=>checkNet().then(()=>{if(netState.blocked){let seen=false;try{seen=localStorage.getItem('xvBlockedNote')==='1';localStorage.setItem('xvBlockedNote','1')}catch{}if(!seen)message('Live Trakt and posters can’t load inside Claude. Your Wi-Fi is fine. Import your Trakt export in Settings.')}else if(!netState.online)message('No internet detected. Posters, lists and reviews may not load.')}),2500);
 function browsePaint(out){
  const keyT='browseTrakt',keyL='browseLb';
  out.innerHTML=`<div id="netBar" class="netBar">Checking connection…</div>
@@ -2076,7 +2100,7 @@ function browsePaint(out){
  const bOut=$('bOut'),tools=$('bTools');
  const busy=t=>{bOut.innerHTML=`<p class="bNote">${E(t)}</p>`};
  const fail=e=>{
-  const m=e?.message==='NOCLIENT'?'Trakt needs a Client ID before it can load public lists and reviews. Add one in Settings (Control Panel → Trakt).':!netState.online?netState.why:(e?.message||'That did not load.');
+  const m=netState.blocked?netState.why:e?.message==='NOCLIENT'?'Trakt needs a Client ID before it can load public lists and reviews. Add one in Settings (Control Panel → Trakt).':!netState.online?netState.why:(e?.message||'That did not load.');
   bOut.innerHTML=`<p class="bNote bad">${E(m)}</p>`;if(!navigator.onLine)checkNet().then(netBanner)
  };
  const stars=r=>r?` · ${E(r)}${Number(r)>5?'/10':'★'}`:'';
@@ -2154,9 +2178,12 @@ function nextTrailer(){stopTrailer();tvIndex=(tvIndex+1)%Math.max(1,featured.len
 function use(fromView=false){
  if(grabbing||screen!=='shop')return;
  if(fromView&&p.hit?.kind==='trailer')return;
- if(!p.hit){message('Walk closer and aim at a shelf, poster, door, counter, TV or claw machine.');return}
+ if(mapUp()&&!tapping&&!world.browsing()){heldMapTap();return}   /* OK with the map in your hand opens it, whatever is behind it */
+ if(world.browsing()){const st=world.browseState();if(st.m){pickFromShelf(st.m);return}showShelf(st.code);return}
+ if(!p.hit){if(mapUp()){heldMapTap();return}message('Walk closer and aim at a shelf, poster, door, counter, TV or claw machine.');return}
  if(p.hit.kind==='shelf'&&p.hit.code==='b'){sfx(false);show('fish',{});return}
- if(p.hit.kind==='shelf'){sfx(false);if(p.hit.m&&p.hit.code!=='b'&&(p.hit.d??0)<1.35)pickFromShelf(p.hit.m);else showShelf(p.hit.code)}   // close up: inspect that DVD; further back: the whole shelf
+ if(p.hit.kind==='shelf'){const m=p.hit.m,near=(p.hit.d??9)<(tapping?2.1:1.35),code=p.hit.code;sfx(false);   // the film is fixed first, then the view squares up to the shelf, so turning can never swap it for its neighbour
+  if(world.browse(m)){keyMap.clear();if(m&&near)pickFromShelf(m);updateHUD(true)}else showShelf(code)}   // further back: the whole shelf
  else if(p.hit.kind==='poster'){sfx();openCase(p.hit.m)}
  else if(p.hit.kind==='centreTV'){sfx();
   if(carry){launchOnTV();return}
@@ -2168,15 +2195,15 @@ function use(fromView=false){
  else if(p.hit.kind==='browse'){sfx();show('browse')}
  else if(p.hit.kind==='door'){if(world.toggleDoor()){sfx(false);world.draw();updateHUD(true);message(world.door()?'Front door open. Step up to the threshold.':'Front door closed.')}else message('Step clear of the doorway first.')}
  else if(p.hit.kind==='ipod'){sfx();show('ipod')}
- else if(p.hit.kind==='map'){sfx();show('map')}
  else if(p.hit.kind==='terminal'){sfx();show('settings')}
  else if(p.hit.kind==='snacks'){sfx();show('snacks')}
  else if(p.hit.kind==='claw'){sfx();show('claw')}
  else if(p.hit.kind==='deal'){sfx();show('deal',{code:p.hit.code})}
 }
-function goTo(spot){grabbing=false;world.teleport(spot);if(screen!=='shop')returnShop();else{world.draw();updateHUD(true)}document.activeElement?.blur()}
+function goTo(spot){grabbing=false;world.browseEnd();heldMapSet(false);world.teleport(spot);if(screen!=='shop')returnShop();if(Shelving.bays[spot]&&world.browseTo(spot,false)){const b=world.browseState();b.path=null;p.x=b.cx;p.y=b.cy;p.a=b.ca;world.browseTick(.016)}   /* arrive standing square in front of the shelf, ready to pick */
+ else{world.draw();updateHUD(true)}document.activeElement?.blur()}
 function fromMenu(name){show(name,{},screen==='remoteMenu'||screen==='games'||screen==='shelf'||name==='collections'&&screen!=='shop')}
-const ops={layout:()=>show('layout',{},screen!=='shop'),laySlot,layAdd,layApply,layReset,layAddCancel:()=>{state.adding=null;paint()},heldInspect,heldBasket:discToBasket,heldTV,heldBack:()=>{heldClear();sfx(false)},linkDb:()=>show('settings',{},true),enterRoom:()=>{runeSfx();teleportRoom()},wake:()=>{slurpSfx();setTimeout(wakeRoom,900)},ipod:()=>show('ipod',{},screen==='remoteMenu'),games:()=>show('games',{},screen==='remoteMenu'),padDemo:()=>{closeAll();window.xvPadDemo(true)},inventory:()=>fromMenu('inventory'),directory:()=>fromMenu('directory'),collections:()=>fromMenu('collections'),front:()=>goTo('@'),settings:()=>fromMenu('settings'),trailer:()=>fromMenu('trailer'),wheel:()=>fromMenu('wheel'),menu:()=>show('basket'),carryTV,re4Sel:re4Sel_,re4Rotate,re4Drop,re4Inspect,close:closeAll,use:()=>use(),shelfPrev:()=>shelfPage(-1),shelfNext:()=>shelfPage(1),casePrev:()=>switchCase(-1),caseNext:()=>switchCase(1),openCase:toggleCase,turnLeft:()=>turnCase(-1),turnRight:()=>turnCase(1),save:savePick,stremio:handoff,spin,more:()=>{state.limit=(state.limit||96)+96;listPaint()},wheelInspect:()=>state.winner&&openCase(state.winner),caseTrailer:()=>show('trailer',{movie:state.m},true),playTrailer,nextTrailer,
+const ops={map:()=>heldMapTap(),mapBtn:()=>heldMapSet(),storeMenu:()=>show('remoteMenu',{},screen!=='shop'),nowPlaying:()=>show('ipod',{page:'now'}),layout:()=>show('layout',{},screen!=='shop'),laySlot,layAdd,layApply,layReset,layAddCancel:()=>{state.adding=null;paint()},heldInspect,heldBasket:discToBasket,heldTV,heldBack:()=>{heldClear();sfx(false)},linkDb:()=>show('settings',{},true),enterRoom:()=>{runeSfx();teleportRoom()},wake:()=>{slurpSfx();setTimeout(wakeRoom,900)},ipod:()=>show('ipod',{},screen==='remoteMenu'),games:()=>show('games',{},screen==='remoteMenu'),padDemo:()=>{closeAll();window.xvPadDemo(true)},inventory:()=>fromMenu('inventory'),directory:()=>fromMenu('directory'),collections:()=>fromMenu('collections'),front:()=>goTo('@'),settings:()=>fromMenu('settings'),trailer:()=>fromMenu('trailer'),wheel:()=>fromMenu('wheel'),menu:()=>show('basket'),carryTV,re4Sel:re4Sel_,re4Rotate,re4Drop,re4Inspect,close:closeAll,use:()=>use(),shelfPrev:()=>shelfPage(-1),shelfNext:()=>shelfPage(1),casePrev:()=>switchCase(-1),caseNext:()=>switchCase(1),openCase:toggleCase,turnLeft:()=>turnCase(-1),turnRight:()=>turnCase(1),save:savePick,stremio:handoff,spin,more:()=>{state.limit=(state.limit||96)+96;listPaint()},wheelInspect:()=>state.winner&&openCase(state.winner),caseTrailer:()=>show('trailer',{movie:state.m},true),playTrailer,nextTrailer,
  bargain:()=>showShelf('b'),loadTitle:loadCurrentTitle,qrTmdb:()=>show('qr',{service:'tmdb'},true),qrLetter:()=>show('qr',{service:'letter'},true),qrTraktApp:()=>show('qr',{service:'traktApp'},true),qrTrakt:()=>show('qr',{service:'trakt'},true),
  synopsis:()=>show('synopsis',{inspection:state},true),
  vote:()=>fromMenu('vote'),nominate:()=>{addNominee(state.m);if(screen==='case')show('vote',{},true)},
@@ -2258,6 +2285,7 @@ function focusMove(dir){
  const sc=o=>o.gap+o.cross*4+o.off*.3;let best=pool[0];for(const o of pool)if(sc(o)<sc(best))best=o;
  best.el.focus()
 }
+let menuAt=0;
 const moveKeys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'];
 function key(k,down,repeat=false){
  if(down&&!repeat)window.xvCrumb?.('key '+k+' on '+screen+(p.hit?' at '+p.hit.kind:''));   // crash log trail
@@ -2265,7 +2293,8 @@ function key(k,down,repeat=false){
  toneOnGesture();
  if(k==='Escape'||k==='Back'){if(!repeat)back();return true}
  if(k==='ContextMenu'||k==='Menu'||k==='m'||k==='r'){
-  if(!repeat){if(screen==='shop'&&(k==='ContextMenu'||k==='Menu')&&(held||(p.hit?.m&&p.hit.code!=='b'))){const m=held||p.hit.m;if(held)discToBasket();else if(picks.some(x=>sameMovie(x,m)))message(`${m.title} is already in your basket.`);else{picks.push(labelMovie(m));S.write('picks',picks);syncBasketBadge();sfx();message(`${m.title} added to your basket.`)}}   /* the remote's menu button drops the film you are holding or looking at into the basket */
+  if(screen==='shop'&&k!=='r'&&!held){if(!repeat){menuAt=performance.now();heldMapSet()}else if(menuAt&&performance.now()-menuAt>550){menuAt=0;heldMapSet(false);show('remoteMenu')}return true}   /* the three-lines button takes out / puts away the map; held down it opens the store menu */
+  if(!repeat){if(screen==='shop'&&(k==='ContextMenu'||k==='Menu')&&held){const m=held;if(held)discToBasket();else if(picks.some(x=>sameMovie(x,m)))message(`${m.title} is already in your basket.`);else{picks.push(labelMovie(m));S.write('picks',picks);syncBasketBadge();sfx();message(`${m.title} added to your basket.`)}}   /* the remote's menu button drops the film you are holding or looking at into the basket */
    else if(screen==='map'&&k!=='r')show('layout',{},true);   /* the store map's menu button: arrange the shelves */
     else if(screen==='layout'&&k!=='r')layRemoveFocused();
     else if(screen==='shop')show('remoteMenu');else closeAll()}return true
@@ -2386,22 +2415,23 @@ cv.onpointermove=e=>{
  if(touchLook?.id===e.pointerId){
   const dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;
   touchLook.x=e.clientX;touchLook.y=e.clientY;touchLook.n+=Math.abs(dx)+Math.abs(dy);
+  if(world.browsing()){swipeShelf(touchLook,dx,dy);return}   /* at a shelf a swipe moves along the films instead of turning you away from them */
   p.a+=dx*.0058;
   return
  }
- if(screen==='shop'&&touchCamera?.id===e.pointerId){const dx=e.clientX-touchCamera.x,dy=e.clientY-touchCamera.y;touchCamera.x=e.clientX;touchCamera.y=e.clientY;touchCamera.n+=Math.hypot(dx,dy);p.a+=dx*.0048}
+ if(screen==='shop'&&touchCamera?.id===e.pointerId){const dx=e.clientX-touchCamera.x,dy=e.clientY-touchCamera.y;touchCamera.x=e.clientX;touchCamera.y=e.clientY;touchCamera.n+=Math.hypot(dx,dy);if(world.browsing()){swipeShelf(touchCamera,dx,dy);return}p.a+=dx*.0048}
 };
-const setAim=e=>{if(screen!=='shop')return;const r=cv.getBoundingClientRect();if(!r.width)return;p.aimX=Math.min(.98,Math.max(.02,(e.clientX-r.left)/r.width));p.aimY=Math.min(.95,Math.max(.05,(e.clientY-r.top)/r.height));if(!aimRaf)aimRaf=requestAnimationFrame(()=>{aimRaf=0;try{world.draw()}catch{}})};let aimRaf=0;
+const setAim=e=>{if(screen!=='shop'||world.browsing())return;const r=cv.getBoundingClientRect();if(!r.width)return;p.aimX=Math.min(.98,Math.max(.02,(e.clientX-r.left)/r.width));p.aimY=Math.min(.95,Math.max(.05,(e.clientY-r.top)/r.height));if(!aimRaf)aimRaf=requestAnimationFrame(()=>{aimRaf=0;try{world.draw()}catch{}})};let aimRaf=0;
 cv.addEventListener('pointerdown',setAim);cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons===0)setAim(e)});
 cv.onpointerup=e=>{
- if(touchWalk?.id===e.pointerId){touchWalk=null;joy={x:0,y:0,id:null};walkKnob?.classList.remove('on');return}
+ if(touchWalk?.id===e.pointerId){const still=Math.hypot(e.clientX-touchWalk.ox,e.clientY-touchWalk.oy)<9;touchWalk=null;joy={x:0,y:0,id:null};walkKnob?.classList.remove('on');if(still){if(onHeldMap(e))heldMapTap();else if(world.browsing())tapShop(e)}return}
  if(touchLook?.id===e.pointerId){
   const moved=touchLook.n+Math.hypot(e.clientX-touchLook.x,e.clientY-touchLook.y);
-  touchLook=null;if(moved<12)use();return
+  touchLook=null;if(moved<12)tapShop(e);return
  }
  if(touchCamera?.id!==e.pointerId)return;
  const moved=touchCamera.n+Math.hypot(e.clientX-touchCamera.x,e.clientY-touchCamera.y);
- touchCamera=null;if(moved<8&&joy.id===null)use(true)
+ touchCamera=null;if(moved<8&&joy.id===null)tapShop(e,true)
 };
 cv.onpointercancel=e=>{if(touchWalk?.id===e.pointerId){touchWalk=null;joy={x:0,y:0,id:null};walkKnob?.classList.remove('on')}if(touchLook?.id===e.pointerId)touchLook=null;if(touchCamera?.id===e.pointerId)touchCamera=null};
 cv.onlostpointercapture=e=>{if(touchCamera?.id===e.pointerId)touchCamera=null};
@@ -2414,13 +2444,13 @@ function warmBay(code){
 function updateHUD(force=false){
  heldWalkCheck();
  {const n=(typeof picks!=='undefined'&&picks)?picks.length:0;if(window.__pn>0&&n===0&&carry){carry=null;showCarry()}window.__pn=n}   // emptying the basket drops the 'carrying … to the big TV' tag
- const zone=world.sd[p.zone], hit=p.hit, tgt=hit?.m?.title||({shelf:world.sd[hit?.code]?.[0],trailer:'Trailer TV',browse:'Reviews & lists screen',centreTV:carry?`Play ${carry.title}`:'Big screen TV',terminal:'Windows 97 PC',ipod:'iPod music player',map:'Store map · fast travel',snacks:'Popcorn & snacks',door:world.door()?'Close front door':'Open front door',claw:'Xtra-Grab claw machine',deal:world.sd[hit?.code]?.[0]}[hit?.kind]||''), emptyBay=hit?.kind==='shelf'&&!hit.m&&hit.code&&hit.code!=='b'&&!catalogue.some(m=>!m.noArt&&(m.displayShelf===hit.code||m.alsoOn?.includes(hit.code))), target=hit?hit.kind+tgt+(emptyBay?'!':''):'';   /* a bay with nothing on it at all: the prompt says how to stock it */
+ const zone=world.sd[p.zone], hit=p.hit, tgt=hit?.m?.title||({shelf:world.sd[hit?.code]?.[0],trailer:'Trailer TV',browse:'Reviews & lists screen',centreTV:carry?`Play ${carry.title}`:'Big screen TV',terminal:'Windows 97 PC',ipod:'iPod music player',snacks:'Popcorn & snacks',door:world.door()?'Close front door':'Open front door',claw:'Xtra-Grab claw machine',deal:world.sd[hit?.code]?.[0]}[hit?.kind]||''), emptyBay=hit?.kind==='shelf'&&!hit.m&&hit.code&&hit.code!=='b'&&!catalogue.some(m=>!m.noArt&&(m.displayShelf===hit.code||m.alsoOn?.includes(hit.code))), target=hit?hit.kind+tgt+(emptyBay?'!':''):'';   /* a bay with nothing on it at all: the prompt says how to stock it */
  if(zone&&(force||area!==p.zone)){area=p.zone;$('area').textContent=zone[0];$('areaLine').textContent=zone[1];if(Shelving.bays[p.zone]||p.zone==='b')warmBay(p.zone)}
- $('reticle').style.top=`${(shelfLock()?(p.aimY??.5):(hit?.aim||.5))*100}%`;$('reticle').style.left=`${(p.aimX??.5)*100}%`;   // the aiming dot follows the picked case
+ $('reticle').style.top=`${(world.browsing()?(p.aimY??.5):(hit?.aim||.5))*100}%`;$('reticle').style.left=`${(p.aimX??.5)*100}%`;   // the aiming dot follows the picked case
  if(force||targetKey!==target){targetKey=target;$('target').hidden=!tgt;$('reticle').style.opacity=tgt?'1':'.52';
-  $('targetType').textContent=hit?.code==='b'?'Clearance':({shelf:'DVD shelf',poster:'Wall poster',door:'High street',snacks:'Concessions',trailer:'Preview station',browse:'Trakt & Letterboxd',centreTV:'Movie night',terminal:'Store PC',ipod:'Shop music',map:'Find your way',claw:'Free play arcade',deal:'Promotional poster'}[hit?.kind]||'');
+  $('targetType').textContent=hit?.code==='b'?'Clearance':({shelf:'DVD shelf',poster:'Wall poster',door:'High street',snacks:'Concessions',trailer:'Preview station',browse:'Trakt & Letterboxd',centreTV:'Movie night',terminal:'Store PC',ipod:'Shop music',claw:'Free play arcade',deal:'Promotional poster'}[hit?.kind]||'');
   const select=remote?'Select':matchMedia('(pointer: coarse)').matches?'Tap SELECT':'Enter';
-  const verb=hit?.kind==='shelf'&&hit.m&&hit.code!=='b'&&(hit.d??9)<1.35?'inspect':hit?.kind==='shelf'&&hit.code==='b'?'go fishing':hit?.kind==='shelf'||hit?.kind==='b'?'browse':hit?.kind==='door'?'door':hit?.kind==='trailer'||hit?.kind==='browse'?(hit.kind==='browse'?'browse':'watch'):hit?.kind==='trailer'?'watch':hit?.kind==='centreTV'?(carry?'play':'look'):hit?.kind==='map'?'open map':'inspect';
+  const verb=hit?.kind==='shelf'&&hit.m&&hit.code!=='b'&&(hit.d??9)<1.35?'inspect':hit?.kind==='shelf'&&hit.code==='b'?'go fishing':hit?.kind==='shelf'||hit?.kind==='b'?'browse':hit?.kind==='door'?'door':hit?.kind==='trailer'||hit?.kind==='browse'?(hit.kind==='browse'?'browse':'watch'):hit?.kind==='trailer'?'watch':hit?.kind==='centreTV'?(carry?'play':'look'):'inspect';
   {const im=$('targetArt'),u=hit?.m&&(hit.m.poster||hit.m.localPoster);if(im){if(u){if(im.dataset.u!==u){im.dataset.u=u;im.hidden=true;im.onload=()=>{if(im.dataset.u===u)im.hidden=false};im.onerror=()=>{im.hidden=true};im.removeAttribute('src');im.src=u}}else{im.hidden=true;im.dataset.u=''}}}   /* the old picture never shows under a new title: hidden until the right one has loaded */$('targetTitle').textContent=tgt;$('targetKey').textContent=emptyBay?'Empty: link Trakt, then TMDB in Settings':`${select} · ${verb}`;{const fc=$('focusCard');if(fc){fc.hidden=!tgt||screen!=='shop'||!overlay.hidden;$('fcTitle').textContent=tgt||'';$('fcType').textContent=$('targetType').textContent;$('fcKey').textContent=`${select} · ${verb}`}}
    // button prompt in the style of big open-world games: a round button glyph and the action, popping up while something is in reach
    {let pr=$('xvPrompt');if(!pr){pr=document.createElement('div');pr.id='xvPrompt';pr.setAttribute('aria-hidden','true');pr.innerHTML='<span class="pBtn"></span><span class="pTxt"><b></b><small></small></span>';$('stage').appendChild(pr)}
@@ -2606,57 +2636,135 @@ setInterval(()=>{try{paintHeldBasket()}catch(e){}},900);
 let basketWalking=false;
 function setWalking(on){if(on!==basketWalking){basketWalking=on;heldBasket.classList.toggle('walking',on)}}
 const clamp=(v)=>Math.max(-1,Math.min(1,v)), k=x=>keyMap.has(x)?1:0;
-/* Picking a film at a shelf with the Fire TV remote: you are "at" a shelf when you stand close, facing its front.
-   Then every D-pad press moves the selection by one case (left/right) or one shelf row (up/down) instead of walking.
-   Past the screen edge left/right turns you a little to carry on along the bay; Up at the top row does nothing (no
-   walking into the shelf by accident); Down at the bottom row steps you back from the shelf. */
-function shelfLock(){return screen==='shop'&&p.hit?.kind==='shelf'&&p.hit.code!=='b'&&(p.hit.d??9)<1.0&&Math.abs(Math.sin(p.a))>.8}   // no film needed under the aim: an empty slot or an upright must not switch the D-pad back to walking
+/* ---- choosing a film at a shelf. The shelf itself is handled in world.js (browse…): one selected film, the view glides to face it
+   square on. Remote and keys: arrows pick, Up on the top row walks round to the other side, Down on the bottom row or Back steps away.
+   Touch: tap a film to take it, swipe to move along, the joystick walks off. ---- */
+const shelfLock=()=>screen==='shop'&&world.browsing();
+const KEYDIR={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
 let pickT=0;
+/* standing close and roughly facing a shelf front: how far away it is (or 9) */
+function shelfNear(){const h=p.hit;if(!h||h.kind!=='shelf'||h.code==='b'||h.gx==null)return 9;return Math.abs((h.back?h.gy:h.gy+1)-p.y)}
+function shelfSnap(){if(!world.browse())return false;keyMap.clear();heldMapSet(false);try{ipodSfx('tick',30)}catch{}updateHUD(true);return true}
+function shelfMoveBy(dir,fresh){const r=world.browseMove(dir,fresh);if(r){try{ipodSfx(r==='step'?'tick':'press',30)}catch{}window.xvMoveT=performance.now()}return r}
+function goEnd(o){if(!o)return;const s=world.browseState();if(world.browseTo(o.code,o.back,o.at??undefined,o.side==='u'?0:s.row??1,o.cap?p.x:undefined)){keyMap.clear();heldMapSet(false);try{ipodSfx('press',30)}catch{}window.xvMoveT=performance.now();updateHUD(true)}}
 function shelfPick(k,repeat){
- if(!shelfLock())return false;
- const now=performance.now();if(repeat&&now-pickT<140)return true;pickT=now;   // held key: about 7 cases a second
- const d=Math.max(.6,p.hit.d||1),sx=Math.min(.2,Math.max(.06,.125/d)),sy=Math.min(.24,Math.max(.08,.18/d));
- const ax=p.aimX??.5,ay=p.aimY??.5;
- keyMap.delete('ArrowUp');keyMap.delete('ArrowDown');keyMap.delete('ArrowLeft');keyMap.delete('ArrowRight');
- if(k==='ArrowLeft'||k==='ArrowRight'){
-  const dir=k==='ArrowLeft'?-1:1,from=p.hit?.m;
-  // exactly one case per press: walk the aim in half-case steps until a different film is under it (an upright or an
-  // empty slot is stepped over), then half a case more so it sits in the middle of that film. The old fixed step was
-  // about 1.7 cases wide, so every other press skipped a film.
-  const fo=Math.max(.58,Math.min(1.3,innerWidth/Math.max(1,innerHeight)*.49)),cf=Math.max(.025,.1467/(2*fo*(d+.08))),hs=cf*.5;
-  /* small steps (a third of a case) so a narrow case is never stepped over; the next film's two edges are found and the aim
-     is centred between them, as Up/Down does for rows: exactly one film per press (half-case steps skipped some) */
-  const q=cf*.3;let nx=null,first=0,last=0,turned=false;void hs;
-  if(world.slotStep?.(dir)){world.draw()}   /* exact: the next slot with a film in this row (world.js knows where every case stands) */
-  else for(let i=0;i<40;i++){const a=p.aimX??.5;if(dir<0?a-q<.08:a+q>.92){if(nx)break;{const D=Math.max(.15,p.hit?.d||.5),o=(a-.5)*2*fo*D,cx=Math.cos(p.a),cy=Math.sin(p.a);p.x+=cy*o;p.y-=cx*o;p.aimX=.5;turned=true}}else p.aimX=a+dir*q;world.draw();   /* at the screen edge: step sideways along the shelf so the aimed spot comes to the middle, still facing the shelf (turning swung you away from it close up, and the lock dropped) */
-   if(!shelfLock())break;const m=p.hit?.m;
-   if(!nx){if(m&&m!==from){nx=m;first=last=p.aimX??.5}}else if(m===nx)last=p.aimX??.5;else break}
-  if(nx){p.aimX=(first+last)/2;world.draw();if(p.hit?.m!==nx){p.aimX=first;world.draw()}}
- }
- else if(k==='ArrowUp'||k==='ArrowDown'){
-  /* exactly one row per press: the old fixed step (a fraction of the screen) was taller than a row close up, so it jumped
-     from the 2nd row straight to the 4th. Walk the aim down/up until the next row is under it, then centre it on that row. */
-  const dir=k==='ArrowUp'?-1:1,r0=p.hit?.row??-1;let y=ay,first=null,last=null,rowT=-1;
-  for(let i=0;i<40;i++){y+=dir*.016;if(y<.2||y>.8)break;p.aimY=y;world.draw();if(!shelfLock())break;const r=p.hit?.row??-1;
-   if(rowT<0){if(r>=0&&r!==r0){rowT=r;first=last=y}}else if(r===rowT)last=y;else break}
-  if(first!==null)p.aimY=(first+last)/2;
-  else if(dir>0){p.aimY=.8;keyMap.add('ArrowDown');return true}   // bottom row + Down: step back
-  else p.aimY=ay;
- }
- try{ipodSfx('tick',30)}catch{}world.draw();updateHUD(true);return true
+ const now=performance.now(),dir=KEYDIR[k];if(!dir)return false;
+ if(world.browsing()){if(world.browseState().out){world.browseEnd();return false}
+  if(repeat&&now-pickT<115)return true;pickT=now;shelfMoveBy(dir,!repeat);return true}
+ if(keyMap.size)return false;   /* already walking or turning: leave it alone */
+ const cap=!repeat&&(dir==='left'||dir==='right')?world.shelfEnds().find(e=>e.cap&&e.side===dir[0]):null;if(cap&&world.browseState().cool<now){goEnd(cap);return true}
+ const d=shelfNear();if(repeat||dir==='down'||now<world.browseState().cool||d>(dir==='up'?1:1.2)||Math.abs(Math.sin(p.a))<.7)return false;
+ return shelfSnap()
 }
+function swipeShelf(t,dx,dy){
+ if(!t.ax){if(Math.abs(t.sx=(t.sx||0)+dx)+Math.abs(t.sy=(t.sy||0)+dy)<14)return;t.ax=Math.abs(t.sx)>=Math.abs(t.sy)?'x':'y';t.acc=0;t.fresh=true}
+ t.acc+=t.ax==='x'?dx:dy;const stepPx=t.ax==='x'?46:58;
+ while(Math.abs(t.acc)>=stepPx){const s=Math.sign(t.acc);t.acc-=s*stepPx;if(!world.browsing())return;shelfMoveBy(t.ax==='x'?(s<0?'right':'left'):(s<0?'down':'up'),t.fresh);t.fresh=false}}
+/* a tap that opens something: the browser follows it with a click on whatever has just appeared under the finger. That stray click pressed buttons
+   nobody chose (a shelf on the map, Put back on the film you had just picked up), so it is dropped. */
+let eatTill=0,tapping=false;const eatClick=()=>{eatTill=performance.now()+380};
+document.addEventListener('click',e=>{if(performance.now()<eatTill&&e.isTrusted&&e.detail){eatTill=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+function tapShop(e,fromView){
+ eatClick();
+ if(screen!=='shop'||grabbing)return;const r=cv.getBoundingClientRect(),ax=(e.clientX-r.left)/r.width,ay=(e.clientY-r.top)/r.height;
+ if(world.browsing()){if(held){return}const f=world.filmAt(ax,ay);if(f==='banner'){showShelf(world.browseState().code);return}if(f){world.browseSelect(f);pickFromShelf(f.m);world.draw();updateHUD(true)}return}
+ p.aimX=Math.min(.98,Math.max(.02,ax));p.aimY=Math.min(.95,Math.max(.05,ay));world.draw();tapping=true;try{use(fromView)}finally{tapping=false}}   /* aim and redraw first: the tap used to act on whatever was under the previous aim */
 function step(dt){
- window.xvShelfBoost=shelfLock();   /* world.js draws a sharper picture while you browse a shelf */
+ const at=world.browsing();
+ window.xvShelfBoost=at;   /* world.js draws a sharper picture while you browse a shelf */
  world.clock(dt);heldBasket.style.visibility=screen==='shop'?'visible':'hidden';
  if(screen!=='shop'||grabbing){pollPad(true);setWalking(false);return}
- const gp=pollPad();let fw=clamp(k('ArrowUp')+k('w')-k('ArrowDown')-k('s')+joy.y+gp.y),tu=clamp(k('ArrowRight')-k('ArrowLeft')+joy.x+gp.turn),sd2=clamp(k('d')-k('a')+gp.x);if(fw||tu||sd2)window.xvMoveT=performance.now();if((fw||tu||sd2)&&screen==='shop'&&(!audio||audio.state!=='running'))window.xvUnlock?.();{const lk=shelfLock();if(lk){tu=0;world.stopTurn?.()}   /* locked on a shelf: no eased turn left over to drift the view *//* only when facing the shelf front (shelves run along x): at an aisle end, looking at the wall past an end cap used to lock walking */if(lk){sd2=0;const ay=p.aimY??.5;if(fw>0)p.aimY=Math.max(.2,ay-fw*dt*.55);else if(fw<0&&ay<.8){p.aimY=Math.min(.8,ay-fw*dt*.55);fw=0}   /* locked at a shelf: up/down picks the DVD row; keep pressing down past the bottom row to step away */ if(fw>0)fw=0}else if(remote&&screen==='shop'&&!(p.hit?.kind==='shelf')){if(p.aimY!=null&&Math.abs((p.aimY??.5)-.5)>.01)p.aimY=.5;if(p.aimX!=null&&Math.abs((p.aimX??.5)-.5)>.01)p.aimX=.5}}world.update(dt,fw,tu,sd2);setWalking(Math.abs(fw)+Math.abs(sd2)>.08)
+ const gp=pollPad();let fw=clamp(k('ArrowUp')+k('w')-k('ArrowDown')-k('s')+joy.y+gp.y),tu=clamp(k('ArrowRight')-k('ArrowLeft')+joy.x+gp.turn),sd2=clamp(k('d')-k('a')+gp.x);
+ const now=performance.now();if(fw||tu||sd2)window.xvMoveT=now;
+ if((fw||tu||sd2)&&(!audio||audio.state!=='running'))window.xvUnlock?.();
+ if(at){
+  const off=fw<-.4||Math.abs(joy.x)>.62||Math.abs(tu)>.7||k('a')||k('d');   /* pulling away: joystick back or to the side, or the walking keys */
+  if(off&&now-browseAt>450)world.browseEnd();
+  else{if(Math.abs(gp.x)>.55&&now-pickT>210){pickT=now;shelfMoveBy(gp.x>0?'right':'left',false)}
+   if(world.browseTick(dt))window.xvMoveT=now;setWalking(!!world.browseState().path||world.browseState().out);return}
+ }else browseAt=now;
+ if(fw>0&&!at&&now>world.browseState().cool&&shelfNear()<.98&&Math.abs(Math.sin(p.a))>.8&&shelfSnap())return;   /* walked right up to a shelf: stand in front of it */
+ if(remote&&p.hit?.kind!=='shelf'){if(p.aimY!=null&&Math.abs((p.aimY??.5)-.5)>.01)p.aimY=.5;if(p.aimX!=null&&Math.abs((p.aimX??.5)-.5)>.01)p.aimX=.5}
+ world.update(dt,fw,tu,sd2);setWalking(Math.abs(fw)+Math.abs(sd2)>.08)
 }
+let browseAt=0;
+/* ---- drawn over the picture after each frame: shelf-end arrows, names of far shelves, the map in your hand, the top bar ---- */
+const endBox=$('shelfEnds'),tagBox=$('shelfTags'),endEls={},tagEls=new Map();let overKey='',overT=0,endKey='',nowT=0,tagW=new Map();
+for(const s of ['l','r','u']){const b=document.createElement('button');b.type='button';b.className='endTag '+s;b.tabIndex=-1;b.hidden=true;
+ b.innerHTML=`<span class="eaArrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${s==='l'?'M15 4 7 12l8 8':s==='r'?'M9 4l8 8-8 8':'M4 15l8-8 8 8'}" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="eaTxt"><b></b><small></small></span>`;
+ for(const ev of ['pointerdown','touchstart','mousedown'])b.addEventListener(ev,e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();goEnd(b._o)};endBox.appendChild(b);endEls[s]=b}
+function endsPaint(list){
+ const key=list.map(o=>o.side+o.name+o.sub+Math.round(o.x*60)).join('|');if(key===endKey)return;endKey=key;
+ for(const s of ['l','r','u']){const b=endEls[s],o=list.find(q=>q.side===s);b._o=o;if(!o){b.hidden=true;continue}
+  b.querySelector('b').textContent=o.name;b.querySelector('small').textContent=o.sub;b.setAttribute('aria-label',(s==='l'?'Left: ':s==='r'?'Right: ':'Up: ')+o.name+(o.sub?', '+o.sub:''));b.hidden=false;
+  if(s!=='u')b.style[s==='l'?'left':'right']=`max(8px,${((s==='l'?o.x:1-o.x)*100-(o.cap?6:4)).toFixed(1)}%)`}}
+function tagsPaint(list){
+ const W=stageBoxW,H=stageBoxH,used=[],seen=new Set();let n=0;
+ for(const o of list){if(n>=11)break;const fs=Math.max(o.list?9.5:10.5,Math.min(o.list?15:19,(remote?H/540:1)*(o.list?64:92)/o.d)),lines=o.list?o.list.length:1,wide=(o.list?Math.max(...o.list.map(s=>s.length))+3:o.t.length+2)*fs*.52,high=fs*1.32*lines+4;
+  const x=o.x*W,y=o.y*H-(o.list?0:high*.5),box=[x-wide/2-3,y-2,x+wide/2+3,y+high+2];if(box[0]<-wide*.4||box[2]>W+wide*.4||used.some(u=>box[0]<u[2]&&box[2]>u[0]&&box[1]<u[3]&&box[3]>u[1]))continue;
+  used.push(box);seen.add(o.k);n++;let el=tagEls.get(o.k);if(!el){el=document.createElement('span');tagEls.set(o.k,el);tagBox.appendChild(el)}
+  const txt=o.list?o.list.map(s=>o.right?s+' ›':'‹ '+s).join('\n'):o.t;if(el._t!==txt){el._t=txt;el.textContent=txt;el.className='shelfTag'+(o.list?' board':'');if(o.c)el.style.setProperty('--c',o.c)}
+  const near=o.list?5:5.2,op=Math.min(1,Math.max(0,(o.d-near+.9)/.9))*(o.d>17?.72:o.d>12?.86:1);
+  el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`;el.style.fontSize=fs.toFixed(1)+'px';el.style.opacity=op.toFixed(2);el.hidden=false}
+ for(const [k,el] of tagEls)if(!seen.has(k)&&!el.hidden)el.hidden=true}
+let stageBoxW=1,stageBoxH=1,stageBoxT=0;
+function afterDraw(t){
+ if(t-stageBoxT>600){stageBoxT=t;const s=$('stage');stageBoxW=s.clientWidth;stageBoxH=s.clientHeight}
+ if(screen!=='shop'||window.xvIdle){if(overKey!=='off'){overKey='off';endsPaint([]);tagsPaint([])}}
+ else{const key=p.x.toFixed(3)+p.y.toFixed(3)+p.a.toFixed(4)+(world.browsing()?world.browseState().sx+'.'+world.browseState().row+!!world.browseState().path:'')+stageBoxW+(held?1:0)+hmOn;
+  if(key!==overKey||t-overT>700){overKey=key;overT=t;endsPaint(held||hmOn?[]:world.shelfEnds());tagsPaint(world.tags())}
+  heldMapPaint(t)}
+ if(t-nowT>250){nowT=t;nowPaint();try{const c=nowInfo();if(screen==='shop')world.ipodLive(c.title,c.on,t/1000)}catch{}}}
+/* ---- now playing, in the top bar: Spotify when it is linked and playing, else the shop's own music ---- */
+function nowInfo(){const Sp=window.xvSpotify,n=Sp?.connected?Sp.now:null;
+ if(n)return {src:n.playing?'Spotify':'Spotify, paused',title:n.title+(n.artist?' · '+n.artist:''),on:!!n.playing,art:n.art||'',pos:n.dur?Math.min(1,(n.pos+(n.playing?Date.now()-n.at:0))/n.dur):null};
+ const tr=musicStation.tracks[trackIndex];return {src:cfg.enabled?'Xtra-Vision FM':'Shop music is off',title:(tr?.name||'Store radio')+(tr?.by?' · '+tr.by.replace(/^Original\s*•\s*/,''):''),on:!!cfg.enabled&&cfg.music>0,art:'',pos:null}}
+let nowKey='';
+function nowPaint(){const b=$('nowBar');if(!b)return;const c=nowInfo(),key=c.src+c.title+c.on+c.art;
+ if(c.pos!=null)$('nbPos').style.transform=`scaleX(${c.pos.toFixed(3)})`;if(key===nowKey)return;nowKey=key;
+ b.classList.toggle('on',c.on);b.classList.toggle('hasPos',c.pos!=null);$('nbSrc').textContent=c.src;const T=$('nbTitle');T.textContent=c.title;const im=$('nbImg');if(c.art){im.src=c.art;im.hidden=false}else im.hidden=true;
+ T.classList.remove('run');requestAnimationFrame(()=>{const over=T.scrollWidth-T.parentElement.clientWidth;if(over>4){T.style.setProperty('--run',-over-6+'px');T.style.setProperty('--runT',Math.max(5,over/16+4)+'s');T.classList.add('run')}})}
+setInterval(()=>{const Sp=window.xvSpotify;if(Sp?.connected&&!document.hidden&&screen!=='ipod')Sp.poll()},15000);   /* so the bar follows songs changed on your phone */
+/* ---- the map in your left hand. Same way up as the full map (doors at the bottom); it slides along with you and the arrow turns as you turn. ---- */
+const hm=$('heldMap'),hmHand=new Image();hmHand.src='art/ph-relax.png';let hmOn=false,hmKey='',hmT=0,hmL=null,hmLT=0,hmPaper=null;
+function mapUp(){return hmOn}
+function heldMapSet(on=!hmOn){if(on===hmOn)return;if(on&&held)heldClear();if(on&&world.browsing())world.browseEnd(true);hmOn=on;hmKey='';$('mapBtn')?.setAttribute('aria-pressed',String(on));document.body.classList.toggle('mapUp',on);
+ clearTimeout(hm._t);if(on){hm.hidden=false;heldMapPaint(performance.now()+1e6);requestAnimationFrame(()=>requestAnimationFrame(()=>hm.classList.add('up')))}else{hm.classList.remove('up');hm._t=setTimeout(()=>{hm.hidden=true},360)}
+ try{gameSfx('rustle')}catch{}}
+function heldMapTap(){eatClick();show('map')}
+function onHeldMap(e){if(!hmOn)return false;const r=hm.getBoundingClientRect();return e.clientX>r.left+r.width*.1&&e.clientX<r.right-r.width*.03&&e.clientY>r.top+r.height*.04&&e.clientY<r.top+r.height*.86}
+function hmPaperMake(w,h){const q=document.createElement('canvas');q.width=w;q.height=h;const c=q.getContext('2d');let g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#f3e7c4');g.addColorStop(.55,'#ead9ab');g.addColorStop(1,'#d9c08a');c.fillStyle=g;c.fillRect(0,0,w,h);
+ let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<1500;i++){c.fillStyle=r()<.5?'rgba(100,70,30,.08)':'rgba(255,250,225,.14)';c.fillRect(r()*w,r()*h,1.6,1.6)}
+ for(const x of [w/3,w*2/3]){g=c.createLinearGradient(x-22,0,x+22,0);g.addColorStop(0,'rgba(90,60,25,0)');g.addColorStop(.48,'rgba(90,60,25,.20)');g.addColorStop(.52,'rgba(255,250,225,.35)');g.addColorStop(1,'rgba(255,250,225,0)');c.fillStyle=g;c.fillRect(x-22,0,44,h)}
+ g=c.createLinearGradient(0,h/2-18,0,h/2+18);g.addColorStop(0,'rgba(90,60,25,0)');g.addColorStop(.5,'rgba(90,60,25,.14)');g.addColorStop(1,'rgba(90,60,25,0)');c.fillStyle=g;c.fillRect(0,h/2-18,w,36);return q}
+function heldMapPaint(t){
+ if(!hmOn||t-hmT<90)return;const key=p.x.toFixed(2)+'|'+p.y.toFixed(2)+'|'+p.a.toFixed(2)+'|'+p.zone+hmHand.complete;if(key===hmKey)return;hmKey=key;hmT=t>1e6+performance.now()-1e3?0:t;
+ if(!hmL||t-hmLT>4000||t<hmLT){hmL=world.mapLayout();hmL.H=world.layout().depth;hmLT=t}
+ const c=hm.getContext('2d'),PW=640,PH=500,X0=96,Y0=26,S=52,L=hmL,W=L.cols,H=L.H;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,760,640);
+ const hand=front=>{if(!hmHand.complete||!hmHand.naturalWidth)return;c.save();c.translate(212,404);c.scale(-.62,.62);c.rotate(.12);if(front){c.beginPath();for(const [i,q] of [[-6,98],[40,86],[78,108],[112,160],[150,214],[196,262],[214,330],[150,330],[96,262],[36,196],[-8,150]].entries())i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);c.closePath();c.clip()}else{c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=14;c.shadowOffsetY=6}c.drawImage(hmHand,0,0);c.restore()};
+ hand(false);
+ c.save();c.translate(X0,Y0);c.rotate(-.025);c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=22;c.shadowOffsetY=10;hmPaper||=hmPaperMake(PW,PH);c.drawImage(hmPaper,0,0);c.shadowColor='transparent';
+ c.strokeStyle='#5a3a1e';c.lineWidth=3;c.strokeRect(12,12,PW-24,PH-24);c.beginPath();c.rect(14,14,PW-28,PH-28);c.clip();
+ /* the window on the shop: centred on you, stopping at the walls */
+ const vw=(PW-28)/S,vh=(PH-28)/S,mx=W-(p.x-L.x0),my=H-p.y,ox=Math.max(-.4,Math.min(W-vw+.4,mx-vw/2)),oy=Math.max(-.4,Math.min(H-vh+.4,my-vh*.55)),px=x=>14+(x-ox)*S,py=y=>14+(y-oy)*S;
+ c.strokeStyle='#5a3a1e';c.lineWidth=5;c.strokeRect(px(1),py(1),(W-2)*S,(H-2)*S);
+ c.textAlign='center';c.textBaseline='middle';
+ for(const [code,lab,col,x0,x1,y] of L.blocks){const l=px(W-(x1-L.x0)),r=px(W-(x0-L.x0)),top=py(H-y-1)-S*.22,h=S*1.44;if(r<0||l>PW||top>PH||top+h<0)continue;const here=code===p.zone;
+  c.globalAlpha=here?.95:.42;c.fillStyle=here?'#f0c75c':col;c.fillRect(l+3,top,r-l-6,h);c.globalAlpha=1;c.strokeStyle=here?'#8a1b17':'#4a2f17';c.lineWidth=here?5:2.4;c.strokeRect(l+3,top,r-l-6,h);
+  const words=lab.toUpperCase(),fit=(s,m)=>{let f=m;do{c.font=`800 ${f}px "Barlow Condensed",sans-serif`;if(c.measureText(s).width<=r-l-14)break;f--}while(f>12);return f};c.fillStyle='#24150a';
+  let f=fit(words,34),two=f<25&&words.includes(' ');if(two){const sp=words.split(' '),half=Math.ceil(sp.length/2),A=sp.slice(0,half).join(' '),B=sp.slice(half).join(' ');f=Math.min(fit(A,30),fit(B,30));c.font=`800 ${f}px "Barlow Condensed",sans-serif`;c.fillText(A,(l+r)/2,top+h/2-f*.5);c.fillText(B,(l+r)/2,top+h/2+f*.52)}else c.fillText(words,(l+r)/2,top+h/2+1)}
+ /* you, with the way you are facing */
+ const ux=px(mx),uy=py(my),an=Math.atan2(-Math.cos(p.a),Math.sin(p.a));c.save();c.translate(ux,uy);c.rotate(an);let g=c.createRadialGradient(0,0,8,0,0,120);g.addColorStop(0,'rgba(214,40,40,.42)');g.addColorStop(1,'rgba(214,40,40,0)');c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.arc(0,0,120,-Math.PI/2-.5,-Math.PI/2+.5);c.closePath();c.fill();
+ c.beginPath();c.moveTo(0,-25);c.lineTo(17,17);c.lineTo(0,8);c.lineTo(-17,17);c.closePath();c.fillStyle='#d62828';c.fill();c.strokeStyle='#fff';c.lineWidth=4;c.lineJoin='round';c.stroke();c.restore();
+ c.fillStyle='rgba(43,26,12,.86)';c.fillRect(12,PH-50,PW-24,38);c.fillStyle='#f6e7bd';c.font='700 24px "Barlow Condensed",sans-serif';c.textAlign='left';c.fillText(world.sd[p.zone]?.[0]||'Shop floor',150,PH-30,190);c.textAlign='right';c.fillText(remote?'OK: go to · Hold ☰: menu':'Tap to go to a shelf',PW-26,PH-30,255);
+ c.restore();hand(true)}
 // one bad frame must never stop the game: the loop always schedules the next frame (an error in the HUD used to freeze
 // all movement for good, e.g. when facing a wall poster, whose zone has no area name)
 function loop(t){try{loopBody(t)}catch(e){try{window.xvCrumb?.('loop error: '+(e&&e.message))}catch{}console.warn('loop',e)}requestAnimationFrame(loop)}
 function loopBody(t){
  if(!t0){t0=t;tStat=t}const dt=Math.min(.05,(t-t0)/1000);t0=t;window.xvStill=t-(window.xvMoveT||0)>350;   // standing still: new box art may be painted three times faster, nothing is moving to stutter
  step(dt);
+ afterDraw(t);
  if(screen==='shop'&&!window.xvIdle){acc=Math.min(.05,acc+dt);const lk=window.xvLockFps(),gap=lk===30?.0325:lk===60?.0155:(TV?.0155:.028);if(acc>=gap&&world.wantsFrame()){acc%=gap;world.draw();if(t-hudT>=90){hudT=t;updateHUD()}}}
  if(t-tStat>=750){tStat=t;if(screen==='shop'){soundRefresh();updateHUD()}}
 }
